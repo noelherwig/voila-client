@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.0](https://github.com/noelherwig/voila-client/compare/v0.3.0...v0.4.0) (2026-12-20)
+
+
+### Features
+
+* show the late percentage with the order count ([#39](https://github.com/noelherwig/voila-client/issues/39)) ([b54a536](https://github.com/noelherwig/voila-client/commit/b54a536baa5893ffe51cc62c753b8c1c2d732d7b))
+
 ## [0.3.0](https://github.com/noelherwig/voila-client/compare/v0.2.0...v0.3.0) (2026-12-20)
 
 
