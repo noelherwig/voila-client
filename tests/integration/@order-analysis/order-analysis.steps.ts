@@ -1,4 +1,9 @@
-import type { AnsweredQuestion, AskRequest, ErrorBody } from '@open-api/voila-server';
+import type {
+  AnsweredQuestion,
+  AskRequest,
+  ErrorBody,
+  UnsupportedQuestion,
+} from '@open-api/voila-server';
 import { expect, Given, type Page, selectOrderFile, Then, When } from '../../fixtures';
 
 /** A small order file. The fixed answers of the server do not depend on its content. */
@@ -34,6 +39,22 @@ const LATE_PERCENTAGE_PER_BRANCH: AnsweredQuestion = {
     'Ik heb per vestiging het percentage te late leveringen berekend. De vestiging Zwolle heeft het hoogste percentage: 40,0% (4 van 10 leveringen).',
 };
 
+/** The answer of the server to a question about the revenue, in the format of the server. */
+const MISSING_REVENUE: UnsupportedQuestion = {
+  status: 'unsupported',
+  missingData: ['omzet per order'],
+  explanation:
+    'Deze vraag kan ik niet beantwoorden met dit bestand. Er ontbreekt: omzet per order. Het bestand bevat alleen de kolommen: vestiging, vervoerder, beloofde_leverdatum, werkelijke_leverdatum.',
+};
+
+/** The answer of the server to an unsupported question when the agent names no missing data. */
+const MISSING_UNKNOWN_DATA: UnsupportedQuestion = {
+  status: 'unsupported',
+  missingData: [],
+  explanation:
+    'Deze vraag kan ik niet beantwoorden met dit bestand. Er ontbreekt: gegevens die niet in het bestand staan. Het bestand bevat alleen de kolommen: vestiging, vervoerder, beloofde_leverdatum, werkelijke_leverdatum.',
+};
+
 /** The answer of the server to a wrong access code. */
 const WRONG_ACCESS_CODE_ERROR: ErrorBody = {
   error: 'De toegangscode is onjuist.',
@@ -63,6 +84,14 @@ Given('the server answers with the late orders per branch', async ({ page }) => 
 
 Given('the server answers with the late percentage per branch', async ({ page }) => {
   await page.route('**/api/ask', (route) => route.fulfill({ json: LATE_PERCENTAGE_PER_BRANCH }));
+});
+
+Given('the server answers that the revenue is missing', async ({ page }) => {
+  await page.route('**/api/ask', (route) => route.fulfill({ json: MISSING_REVENUE }));
+});
+
+Given('the server answers that unknown data is missing', async ({ page }) => {
+  await page.route('**/api/ask', (route) => route.fulfill({ json: MISSING_UNKNOWN_DATA }));
 });
 
 Given('the server rejects the access code', async ({ page }) => {
@@ -147,6 +176,26 @@ Then(
   },
 );
 
+Then('I see that the question cannot be answered', async ({ page }) => {
+  await expect(getUnsupportedQuestion(page)).toBeVisible();
+});
+
+Then('I see the missing data {string}', async ({ page }, missingDataItem: string) => {
+  await expect(getMissingDataList(page).getByText(missingDataItem, { exact: true })).toBeVisible();
+});
+
+Then('I see the explanation of the unsupported question', async ({ page }) => {
+  await expect(getUnsupportedQuestion(page)).toContainText(MISSING_REVENUE.explanation);
+});
+
+Then('I do not see a list of missing data', async ({ page }) => {
+  await expect(getUnsupportedQuestion(page).getByRole('list')).toBeHidden();
+});
+
+Then('I do not see a chart', async ({ page }) => {
+  await expect(getChart(page)).toBeHidden();
+});
+
 async function askQuestion(page: Page, question: string): Promise<void> {
   await page.getByLabel('Typ je vraag', { exact: true }).fill(question);
   await page.getByRole('button', { name: 'Vraag stellen' }).click();
@@ -160,14 +209,26 @@ function getSelectedOrderFile(page: Page) {
   return page.getByRole('group', { name: 'Gekozen CSV-bestand' });
 }
 
+function getChart(page: Page) {
+  return page.getByRole('figure', { name: / te late orders per / });
+}
+
 // The chart figure contains the drawn bars and a table with the same groups in the same order.
 // The bars have no accessible names, so the steps read the table.
 function getChartTable(page: Page) {
-  return page.getByRole('figure', { name: / te late orders per / }).getByRole('table');
+  return getChart(page).getByRole('table');
 }
 
 function getCalculationExplanation(page: Page) {
   return page.getByRole('region', { name: 'Uitleg' });
+}
+
+function getUnsupportedQuestion(page: Page) {
+  return page.getByRole('region', { name: 'Niet te beantwoorden' });
+}
+
+function getMissingDataList(page: Page) {
+  return getUnsupportedQuestion(page).getByRole('list', { name: 'Ontbrekende gegevens' });
 }
 
 function getEarlierQuestionList(page: Page) {

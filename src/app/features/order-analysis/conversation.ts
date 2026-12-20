@@ -64,6 +64,13 @@ export class Conversation {
       : null;
   });
 
+  readonly unsupportedQuestion = computed(() => {
+    const questionState = this.questionState();
+    return questionState.status === 'answered' && questionState.answer.status === 'unsupported'
+      ? questionState.answer
+      : null;
+  });
+
   readonly deliveredOrderCount = computed(
     () =>
       this.answeredQuestion()?.groups.reduce(

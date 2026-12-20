@@ -15,13 +15,15 @@ import { Conversation } from '../conversation';
 import { CalculationExplanation } from './calculation-explanation/calculation-explanation';
 import { EarlierQuestionList } from './earlier-question-list/earlier-question-list';
 import { LateOrderChart } from './late-order-chart/late-order-chart';
+import { MissingDataExplanation } from './missing-data-explanation/missing-data-explanation';
 import { OrderFilePicker } from './order-file-picker/order-file-picker';
 import { QuestionForm } from './question-form/question-form';
 
 /**
  * The order analysis: it provides the conversation and shows its parts: the order file, the
  * earlier questions, the question, the chart of the answer and the explanation of the calculation.
- * It asks for the access code until the user saves one.
+ * For an unsupported question, it shows the missing data in place of the chart. It asks for the
+ * access code until the user saves one.
  */
 @Component({
   selector: 'app-order-analysis-board',
@@ -31,6 +33,7 @@ import { QuestionForm } from './question-form/question-form';
     EarlierQuestionList,
     HlmButtonImports,
     LateOrderChart,
+    MissingDataExplanation,
     OrderFilePicker,
     QuestionForm,
   ],
