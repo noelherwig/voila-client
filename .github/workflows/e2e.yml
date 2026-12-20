@@ -1,15 +1,20 @@
-# Runs the e2e scenarios against the real voila-server after each push to main. The scenarios call
-# the Claude API, so they do not run on pull requests. The Pages deployment does not wait for them.
+# Runs the e2e scenarios against the real voila-server. The workflow "Deploy" calls this workflow
+# after CI passes on main, and deploys only when the scenarios pass. The scenarios call the Claude
+# API, so they do not run on pull requests. A manual run tests the default branch.
 name: E2E
 
 on:
-  push:
-    branches: [main]
+  workflow_call:
+    inputs:
+      ref:
+        description: The commit to test. Empty means the default branch.
+        type: string
+        required: false
+        default: ''
+    secrets:
+      VOILA_ACCESS_CODE:
+        required: true
   workflow_dispatch:
-
-concurrency:
-  group: e2e
-  cancel-in-progress: false
 
 permissions:
   contents: read
@@ -20,6 +25,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref }}
       - uses: ./.github/actions/setup
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm test:e2e

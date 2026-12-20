@@ -13,3 +13,5 @@ an idea to the [roadmap](roadmap.md) or removes it.
 | Stored conversations | Store the order file and the conversation on the server. The client then sends the file one time. | A large file then goes to the server only one time.                              |
 | Export               | Export the chart and the explanation as an image or a PDF for the client.                         | The client can keep the answer after the intake.                                 |
 | Example questions    | Show example questions as buttons in the empty answer.                                            | A new user sees which questions the app can answer.                              |
+| Nightly build        | Build `main` each night and run the e2e scenarios against the real server.                        | A change of voila-server does not start a run in this repository.                |
+| Contract check       | Check the fixtures of the integration scenarios against `src/open-api/voila-server.ts`.           | A pull request then finds a change of the API contract, without the real server. |
