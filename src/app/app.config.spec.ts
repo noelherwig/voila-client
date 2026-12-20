@@ -30,12 +30,13 @@ describe('appConfig', () => {
         { provide: SERVER_URL, useValue: 'https://server.example' },
       ],
     });
+    const httpClient = TestBed.inject(HttpClient);
     const httpBackend = TestBed.inject(HttpTestingController);
 
-    TestBed.inject(HttpClient).post('https://server.example/api/ask', {}).subscribe();
+    httpClient.post('https://server.example/api/ask', {}).subscribe();
 
-    const askRequest = httpBackend.expectOne('https://server.example/api/ask');
-
-    expect(askRequest.request.headers.get('X-Access-Code')).toBe('obvious-fake-access-code');
+    expect(
+      httpBackend.expectOne('https://server.example/api/ask').request.headers.get('X-Access-Code'),
+    ).toBe('obvious-fake-access-code');
   });
 });

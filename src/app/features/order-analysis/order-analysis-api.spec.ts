@@ -21,14 +21,9 @@ describe('OrderAnalysisApi', () => {
       .ask({ csv: 'vestiging\nUtrecht\n', question: 'Welke vestiging?', earlierQuestions: [] })
       .subscribe();
 
-    const askRequest = httpBackend.expectOne('https://server.example/api/ask');
-
-    expect(askRequest.request.method).toBe('POST');
-    expect(askRequest.request.body).toEqual({
-      csv: 'vestiging\nUtrecht\n',
-      question: 'Welke vestiging?',
-      earlierQuestions: [],
-    });
+    expect(
+      httpBackend.expectOne({ method: 'POST', url: 'https://server.example/api/ask' }).request.body,
+    ).toEqual({ csv: 'vestiging\nUtrecht\n', question: 'Welke vestiging?', earlierQuestions: [] });
   });
 
   it('should give the answer of the server', () => {

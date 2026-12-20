@@ -18,9 +18,9 @@ describe('accessCodeInterceptor', () => {
 
       httpClient.post(ASK_URL, {}).subscribe();
 
-      const askRequest = httpBackend.expectOne(ASK_URL);
-
-      expect(askRequest.request.headers.get('X-Access-Code')).toBe('obvious-fake-access-code');
+      expect(httpBackend.expectOne(ASK_URL).request.headers.get('X-Access-Code')).toBe(
+        'obvious-fake-access-code',
+      );
     });
 
     it('should not add a header when no access code is saved', () => {
