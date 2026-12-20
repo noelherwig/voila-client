@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.8.0](https://github.com/noelherwig/voila-client/compare/v0.7.0...v0.8.0) (2026-12-20)
+
+
+### Features
+
+* show clear messages for errors and slow answers ([#50](https://github.com/noelherwig/voila-client/issues/50)) ([4bb8187](https://github.com/noelherwig/voila-client/commit/4bb81873e5e40a820a0d46c55a062045e72b0369))
+
 ## [0.7.0](https://github.com/noelherwig/voila-client/compare/v0.6.0...v0.7.0) (2026-12-20)
 
 
