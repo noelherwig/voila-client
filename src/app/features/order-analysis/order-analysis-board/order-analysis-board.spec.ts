@@ -177,6 +177,20 @@ describe('OrderAnalysisBoard', () => {
       expect(within(chart).getByRole('cell', { name: '3 van 12 orders' })).toBeInTheDocument();
     });
 
+    it('should explain the calculation of the answer under the chart', async () => {
+      const user = userEvent.setup();
+      await renderBoard({ storedAccessCode: 'obvious-fake-access-code' });
+      await user.upload(screen.getByLabelText('CSV-bestand kiezen'), createFile('orders.csv'));
+      await user.type(screen.getByLabelText('Typ je vraag'), QUESTION);
+
+      await user.click(screen.getByRole('button', { name: 'Vraag stellen' }));
+      const explanation = await screen.findByRole('region', { name: 'Uitleg' });
+
+      expect(within(explanation).getByText(LATE_ORDERS_PER_BRANCH.explanation)).toBeInTheDocument();
+      expect(within(explanation).getByText('90 geleverde orders tellen mee')).toBeInTheDocument();
+      expect(within(explanation).getByText('12 open orders tellen niet mee')).toBeInTheDocument();
+    });
+
     it('should ask for an order file when the user asks a question without one', async () => {
       const user = userEvent.setup();
       const { askSpy } = await renderBoard({ storedAccessCode: 'obvious-fake-access-code' });

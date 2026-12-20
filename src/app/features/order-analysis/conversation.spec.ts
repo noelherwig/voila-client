@@ -172,6 +172,20 @@ describe('Conversation', () => {
     });
   });
 
+  describe('Delivered orders', () => {
+    it('should have no delivered orders before an answer', () => {
+      const { conversation } = createConversation();
+
+      expect(conversation.deliveredOrderCount()).toBe(0);
+    });
+
+    it('should count the delivered orders of all groups in the answer', async () => {
+      const { conversation } = await createAnsweredConversation();
+
+      expect(conversation.deliveredOrderCount()).toBe(100);
+    });
+  });
+
   describe('Missing order file', () => {
     it('should ask for an order file when the user asks a question without one', () => {
       const { conversation, askSpy } = createConversation();

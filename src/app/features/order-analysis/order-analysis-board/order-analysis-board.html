@@ -37,6 +37,12 @@
         [groupBy]="answeredQuestion.groupBy"
         [metric]="answeredQuestion.metric"
       />
+
+      <app-calculation-explanation
+        [explanation]="answeredQuestion.explanation"
+        [deliveredOrderCount]="conversation.deliveredOrderCount()"
+        [openOrderCount]="answeredQuestion.openOrderCount"
+      />
     }
   }
 </div>

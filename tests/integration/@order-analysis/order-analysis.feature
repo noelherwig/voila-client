@@ -114,3 +114,34 @@ Feature: Order analysis
       And I ask "En bij welke vestiging is het percentage te late leveringen het hoogst?"
       Then the first bar of the chart is "Zwolle"
       And the page has no accessibility violations
+
+  Rule: Explain the calculation
+    Under the chart, the app shows the explanation of the server. It also shows how many delivered
+    orders count and how many open orders do not count.
+
+    Scenario: Show the explanation of the calculation
+      Given I open the dashboard
+      And I saved the access code "obvious-fake-access-code"
+      And the server answers with the late orders per branch
+      When I select the order file "orders.csv"
+      And I ask "Welke vestiging heeft de meeste orders te laat geleverd?"
+      Then I see the explanation of the answer
+      And the page has no accessibility violations
+
+    Scenario: Show the open orders that do not count
+      Given I open the dashboard
+      And I saved the access code "obvious-fake-access-code"
+      And the server answers with the late orders per branch
+      When I select the order file "orders.csv"
+      And I ask "Welke vestiging heeft de meeste orders te laat geleverd?"
+      Then the explanation shows "12 open orders tellen niet mee"
+      And the page has no accessibility violations
+
+    Scenario: Show the delivered orders that count
+      Given I open the dashboard
+      And I saved the access code "obvious-fake-access-code"
+      And the server answers with the late orders per branch
+      When I select the order file "orders.csv"
+      And I ask "Welke vestiging heeft de meeste orders te laat geleverd?"
+      Then the explanation shows "100 geleverde orders tellen mee"
+      And the page has no accessibility violations
