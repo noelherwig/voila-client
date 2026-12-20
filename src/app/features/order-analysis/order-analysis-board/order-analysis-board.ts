@@ -1,14 +1,57 @@
-import { Component, inject } from '@angular/core';
+import {
+  afterNextRender,
+  Component,
+  computed,
+  type ElementRef,
+  inject,
+  Injector,
+  signal,
+  viewChild,
+} from '@angular/core';
+import { AccessCodeForm } from '@core/access-code/access-code-form/access-code-form';
+import { AccessCodeStore } from '@core/access-code/access-code-store';
+import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { Conversation } from '../conversation';
 import { OrderFilePicker } from './order-file-picker/order-file-picker';
 
-/** The order analysis: it provides the conversation and shows its parts. */
+/**
+ * The order analysis: it provides the conversation and shows its parts. It asks for the access code
+ * until the user saves one.
+ */
 @Component({
   selector: 'app-order-analysis-board',
-  imports: [OrderFilePicker],
+  imports: [AccessCodeForm, HlmButtonImports, OrderFilePicker],
   providers: [Conversation],
   templateUrl: './order-analysis-board.html',
 })
 export class OrderAnalysisBoard {
   protected readonly conversation = inject(Conversation);
+  protected readonly accessCodeStore = inject(AccessCodeStore);
+  private readonly injector = inject(Injector);
+
+  private readonly isChangingAccessCode = signal(false);
+
+  protected readonly isAccessCodeFormShown = computed(
+    () => !this.accessCodeStore.hasAccessCode() || this.isChangingAccessCode(),
+  );
+
+  private readonly changeAccessCodeButton =
+    viewChild.required<ElementRef<HTMLButtonElement>>('changeAccessCodeButton');
+
+  protected openAccessCodeForm(): void {
+    this.isChangingAccessCode.set(true);
+  }
+
+  protected saveAccessCode(accessCode: string): void {
+    this.accessCodeStore.saveAccessCode(accessCode);
+    this.closeAccessCodeForm();
+  }
+
+  protected closeAccessCodeForm(): void {
+    this.isChangingAccessCode.set(false);
+    // The form disappears with the keyboard focus in it. Keep the focus at the access code.
+    afterNextRender(() => this.changeAccessCodeButton().nativeElement.focus(), {
+      injector: this.injector,
+    });
+  }
 }

@@ -1,8 +1,10 @@
 import { provideRouter } from '@angular/router';
 import { render, screen } from '@testing-library/angular';
+import { LOCAL_STORAGE } from '@shared/browser-tokens';
 import { FakeMediaQuery } from '@testing/fake-media-query';
+import { FakeStorage } from '@testing/fake-storage';
 import { App } from './app';
-import { PREFERS_DARK_QUERY, THEME_STORAGE } from './core/theme/theme-tokens';
+import { PREFERS_DARK_QUERY } from './core/theme/theme-tokens';
 
 describe('App', () => {
   afterEach(() => {
@@ -14,7 +16,7 @@ describe('App', () => {
     await render(App, {
       providers: [
         provideRouter([]),
-        { provide: THEME_STORAGE, useValue: { getItem: () => null, setItem: () => undefined } },
+        { provide: LOCAL_STORAGE, useValue: new FakeStorage() },
         { provide: PREFERS_DARK_QUERY, useValue: new FakeMediaQuery(false) },
       ],
     });

@@ -186,9 +186,11 @@ that state.
 - Put lookups, counts and filters of feature data in a `computed` signal in the state service.
 - Put a display value in a `computed` signal in the component.
 - Let the method of an event binding convert the event value.
+- Do not write HTML comments in a template. Put the reason for the markup in an ADR or in the
+  component class.
 
 ESLint (`local/template-no-logic`) checks the calls. Review checks the other logic in templates,
-for example a comparison.
+for example a comparison, and the HTML comments.
 
 ## Angular
 
@@ -208,7 +210,7 @@ for example a comparison.
   [State of a feature](#state-of-a-feature).
 - Do not use `window`, `document`, `localStorage` or `matchMedia` directly in components or
   services. Inject them through `DOCUMENT` or an `InjectionToken`. An example is
-  `core/theme/theme-tokens.ts`.
+  `shared/browser-tokens.ts`.
 - Write all UI text in Dutch, directly in the templates. This includes `aria-label` and `title`.
   The users of the app are Dutch, and the app needs only one language. A second language later
   needs a translation layer.
@@ -234,8 +236,17 @@ checks the other rules.
 - Put the layout classes of a component on a root element in its template:
   `<div class="flex flex-col gap-6">`. Do not set `host: { class: … }`. The template then shows
   the full markup of the component. ESLint (`no-restricted-syntax`) checks this.
+- The error of a field shows in place of its hint, in a slot of two lines. A new error then does not
+  move the buttons of the form.
+- Give each field with an `hlm-field-error` an `hlm-field-description`. Keep each hint and each
+  error at two lines or less.
+- Write each error so that it tells the user what to do. The hint is not visible while the error
+  shows.
 - The Spartan CLI generates the code in `libs/ui`. Change it only on purpose, and keep the Spartan
   conventions there.
+- Mark each change in `libs/ui` with a comment that links its ADR. Apply the change again after a
+  Spartan update. An example is `hlm-field-error` in
+  [ADR-0004](adr/0004-show-the-error-of-a-form-field-in-place-of-its-hint.md).
 - The review does not check any code in `libs/ui`, also not a change in it. The review and the
   tests check how the app uses the components. axe and the integration scenarios check the rendered
   components.

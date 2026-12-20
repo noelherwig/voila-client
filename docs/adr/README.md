@@ -21,5 +21,7 @@ This folder holds the architecture decisions of the project. Each decision is on
 
 - [ADR-0001](./0001-do-not-review-or-unit-test-the-spartan-code-in-libs-ui.md): Do not review or unit test the Spartan code in libs/ui
 - [ADR-0002](./0002-use-separate-repositories-for-the-client-and-the-server.md): Use separate repositories for the client and the server
+- [ADR-0003](./0003-let-the-user-enter-the-access-code-and-keep-it-in-local-storage.md): Let the user enter the access code and keep it in local storage
+- [ADR-0004](./0004-show-the-error-of-a-form-field-in-place-of-its-hint.md): Show the error of a form field in place of its hint
 
 <!-- adr-index:end -->

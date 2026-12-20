@@ -1,5 +1,6 @@
 import { computed, DestroyRef, DOCUMENT, effect, inject, Service, signal } from '@angular/core';
-import { PREFERS_DARK_QUERY, THEME_STORAGE } from './theme-tokens';
+import { LOCAL_STORAGE } from '@shared/browser-tokens';
+import { PREFERS_DARK_QUERY } from './theme-tokens';
 
 /** Theme that the user chooses: light, dark or the operating system setting. */
 export type ThemePreference = 'light' | 'dark' | 'system';
@@ -19,7 +20,7 @@ export const THEME_STORAGE_KEY = 'theme-preference';
 @Service()
 export class ThemeSettings {
   private readonly document = inject(DOCUMENT);
-  private readonly storage = inject(THEME_STORAGE);
+  private readonly storage = inject(LOCAL_STORAGE);
   private readonly prefersDarkQuery = inject(PREFERS_DARK_QUERY);
 
   private readonly systemPrefersDark = signal(this.prefersDarkQuery.matches);

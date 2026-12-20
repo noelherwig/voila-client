@@ -88,7 +88,13 @@ export class HlmFieldError implements OnDestroy {
     : null;
 
   constructor() {
-    classes(() => 'text-destructive text-sm font-normal');
+    // Voilà change, see docs/adr/0004: the error takes the place and the height of the hint, so a
+    // new error does not move the buttons of the form. The generated classes are
+    // 'text-destructive text-sm font-normal'.
+    classes(
+      () =>
+        'text-destructive text-sm leading-normal font-normal min-h-[2lh] [[data-slot=field-description]+&]:-mt-1',
+    );
   }
 
   ngOnDestroy() {

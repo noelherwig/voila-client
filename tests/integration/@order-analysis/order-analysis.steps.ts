@@ -29,10 +29,6 @@ Then('I do not see an order file', async ({ page }) => {
   await expect(getSelectedOrderFile(page)).toBeHidden();
 });
 
-Then('I see the message {string}', async ({ page }, message: string) => {
-  await expect(page.getByRole('alert')).toHaveText(message);
-});
-
 async function selectOrderFile(page: Page, fileName: string): Promise<void> {
   const fileChooserPromise = page.waitForEvent('filechooser');
   await page.getByLabel('CSV-bestand kiezen').click();
