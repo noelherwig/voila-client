@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.0](https://github.com/noelherwig/voila-client/compare/v0.2.0...v0.3.0) (2026-12-20)
+
+
+### Features
+
+* ask a question about an order file ([#35](https://github.com/noelherwig/voila-client/issues/35)) ([7ad3dd9](https://github.com/noelherwig/voila-client/commit/7ad3dd913d28168405f5c5776e0b1ea5c818e5f0))
+
 ## [0.2.0](https://github.com/noelherwig/voila-client/compare/v0.1.0...v0.2.0) (2026-12-20)
 
 
