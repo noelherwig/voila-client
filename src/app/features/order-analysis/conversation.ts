@@ -13,10 +13,8 @@ export class Conversation {
   private readonly selectedOrderFile = signal<File | null>(null);
   private readonly isSelectedFileRejected = signal(false);
 
-  readonly orderFile = this.selectedOrderFile.asReadonly();
-  readonly isOrderFileRejected = this.isSelectedFileRejected.asReadonly();
-
   readonly orderFileName = computed(() => this.selectedOrderFile()?.name ?? null);
+  readonly isOrderFileRejected = this.isSelectedFileRejected.asReadonly();
 
   /**
    * Selects the order file. The service rejects a file that does not end in ".csv". A rejected

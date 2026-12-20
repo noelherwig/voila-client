@@ -6,18 +6,15 @@ describe('Conversation', () => {
     it('should have no order file at the start', () => {
       const conversation = createConversation();
 
-      expect(conversation.orderFile()).toBeNull();
       expect(conversation.orderFileName()).toBeNull();
       expect(conversation.isOrderFileRejected()).toBe(false);
     });
 
     it('should keep a selected CSV file', () => {
       const conversation = createConversation();
-      const orderFile = createFile('orders.csv');
 
-      conversation.selectOrderFile(orderFile);
+      conversation.selectOrderFile(createFile('orders.csv'));
 
-      expect(conversation.orderFile()).toBe(orderFile);
       expect(conversation.orderFileName()).toBe('orders.csv');
     });
 
@@ -46,7 +43,7 @@ describe('Conversation', () => {
 
       conversation.selectOrderFile(createFile('orders.xlsx'));
 
-      expect(conversation.orderFile()).toBeNull();
+      expect(conversation.orderFileName()).toBeNull();
       expect(conversation.isOrderFileRejected()).toBe(true);
     });
 
@@ -76,7 +73,7 @@ describe('Conversation', () => {
 
       conversation.removeOrderFile();
 
-      expect(conversation.orderFile()).toBeNull();
+      expect(conversation.orderFileName()).toBeNull();
     });
 
     it('should clear the rejection when the user removes the file', () => {
