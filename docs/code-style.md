@@ -38,8 +38,9 @@ This file contains the rules for the code in `src/`. The process rules are in
 - Put a type of the API contract in `src/open-api/voila-server.ts`. The file has the shape of the
   output of openapi-typescript. [ADR-0006](adr/0006-keep-the-api-contract-types-in-src-open-api-in-the-shape-of-openapi-typescript.md)
   records the reasons.
-- Give the type a short alias in the API service of its feature. An example is `AnsweredQuestion`
-  in `order-analysis-api.ts`. The other files of the feature import the alias from there.
+- The file exports a short name for each schema: `Group` for `components['schemas']['Group']`.
+  [ADR-0008](adr/0008-export-short-type-names-from-the-api-contract-file.md) records the reasons.
+- Import the short name from `@open-api/voila-server`. Do not make an alias in a feature.
 - `tests/` imports a type of the API contract from `@open-api/voila-server` with `import type`.
 - Give a type its own type file only when it crosses a layer and no file owns it.
 - A plain function file exports one function. The function name is the file name in camelCase.

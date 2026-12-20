@@ -4,13 +4,9 @@ import { LOCAL_STORAGE } from '@shared/browser-tokens';
 import { render, screen, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { FakeStorage } from '@testing/fake-storage';
+import { type Answer, type AnsweredQuestion, type AskRequest } from '@open-api/voila-server';
 import { type Observable, of } from 'rxjs';
-import {
-  type Answer,
-  type AnsweredQuestion,
-  type AskRequest,
-  OrderAnalysisApi,
-} from '../order-analysis-api';
+import { OrderAnalysisApi } from '../order-analysis-api';
 import { OrderAnalysisBoard } from './order-analysis-board';
 
 const QUESTION = 'Welke vestiging heeft de meeste orders te laat geleverd?';

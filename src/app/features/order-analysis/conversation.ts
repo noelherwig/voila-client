@@ -1,7 +1,8 @@
 import { computed, DestroyRef, inject, Service, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { from, type Subscription, switchMap } from 'rxjs';
-import { type Answer, OrderAnalysisApi } from './order-analysis-api';
+import { type Answer } from '@open-api/voila-server';
+import { OrderAnalysisApi } from './order-analysis-api';
 
 /** State of the order file: no file, a selected CSV file or a rejected file. */
 type OrderFileState =

@@ -42,7 +42,7 @@ The client and the server have separate repositories.
 src/
 ├── main.ts                    bootstrap only
 ├── environments/              build settings: the server URL of each build (ADR-0005)
-├── open-api/                  voila-server.ts: the types of the API contract (ADR-0006)
+├── open-api/                  voila-server.ts: the types of the API contract (ADR-0006, ADR-0008)
 ├── styles.css                 Tailwind and the Spartan theme variables (semantic tokens)
 ├── app/
 │   ├── app.ts, app.html       root component

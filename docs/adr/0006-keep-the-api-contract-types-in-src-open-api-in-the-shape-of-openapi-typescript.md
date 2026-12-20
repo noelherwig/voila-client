@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: superseded by ADR-0008
 date: 2026-12-20
 decision-makers: N.M.G. Herwig
 ---

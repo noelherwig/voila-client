@@ -4,7 +4,7 @@ import { HlmTableImports } from '@spartan-ng/helm/table';
 import { barX, defineChart, text } from '@tanstack/charts';
 import { scaleBand } from '@tanstack/charts/scales/band';
 import { scaleLinear } from '@tanstack/charts/scales/linear';
-import { type Group, type GroupBy } from '../../order-analysis-api';
+import { type Group, type GroupBy } from '@open-api/voila-server';
 
 /** The height of one bar with its gap, in pixels. */
 const BAR_ROW_HEIGHT = 48;

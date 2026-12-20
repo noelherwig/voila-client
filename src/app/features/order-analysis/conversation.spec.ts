@@ -5,9 +5,9 @@ import {
   type Answer,
   type AnsweredQuestion,
   type AskRequest,
-  OrderAnalysisApi,
   type UnsupportedQuestion,
-} from './order-analysis-api';
+} from '@open-api/voila-server';
+import { OrderAnalysisApi } from './order-analysis-api';
 
 const ORDER_FILE_CONTENT = 'vestiging,vervoerder\nUtrecht,BoxKoerier\n';
 const QUESTION = 'Welke vestiging heeft de meeste orders te laat geleverd?';

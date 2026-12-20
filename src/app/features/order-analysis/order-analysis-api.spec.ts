@@ -2,7 +2,8 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { SERVER_URL } from '@core/http/server-url';
-import { type Answer, type AnsweredQuestion, OrderAnalysisApi } from './order-analysis-api';
+import { type Answer, type AnsweredQuestion } from '@open-api/voila-server';
+import { OrderAnalysisApi } from './order-analysis-api';
 
 const LATE_ORDERS_PER_BRANCH: AnsweredQuestion = {
   status: 'answered',

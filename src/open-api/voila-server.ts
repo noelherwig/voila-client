@@ -3,7 +3,7 @@
  *
  * A human writes this file. No tool generates it. It has the shape of the output of
  * openapi-typescript, so a file that a generator makes from an OpenAPI schema of the server can
- * replace it. See ADR-0006 and the README of voila-server. The file contains only types.
+ * replace it. See ADR-0006, ADR-0008 and the README of voila-server. The file contains only types.
  */
 
 /** The endpoints of voila-server. */
@@ -20,9 +20,7 @@ export interface paths {
         /** The answer: answered or unsupported. */
         200: {
           content: {
-            'application/json':
-              | components['schemas']['AnsweredQuestion']
-              | components['schemas']['UnsupportedQuestion'];
+            'application/json': components['schemas']['Answer'];
           };
         };
         /** The request body or the order file is not valid. */
@@ -84,9 +82,36 @@ export interface components {
       missingData: string[];
       explanation: string;
     };
+    /** The reply of the server to a question: answered or unsupported. */
+    Answer:
+      components['schemas']['AnsweredQuestion'] | components['schemas']['UnsupportedQuestion'];
     /** The body of an error response, with a Dutch message. */
     ErrorBody: {
       error: string;
     };
   };
 }
+
+/** The calculation that the agent chooses. */
+export type Metric = components['schemas']['Metric'];
+
+/** The column that splits the orders into groups: `vestiging` or `vervoerder`. */
+export type GroupBy = components['schemas']['GroupBy'];
+
+/** The body of a question to the server: the order file, the question and the earlier questions. */
+export type AskRequest = components['schemas']['AskRequest'];
+
+/** The orders of one branch or one carrier. */
+export type Group = components['schemas']['Group'];
+
+/** An answer with a group for each branch or carrier, sorted by the metric, highest first. */
+export type AnsweredQuestion = components['schemas']['AnsweredQuestion'];
+
+/** An answer to a question that the order file cannot answer. */
+export type UnsupportedQuestion = components['schemas']['UnsupportedQuestion'];
+
+/** The reply of the server to a question: answered or unsupported. */
+export type Answer = components['schemas']['Answer'];
+
+/** The body of an error response, with a Dutch message. */
+export type ErrorBody = components['schemas']['ErrorBody'];

@@ -26,5 +26,6 @@ This folder holds the architecture decisions of the project. Each decision is on
 - [ADR-0005](./0005-get-the-server-url-from-angular-environment-files.md): Get the server URL from Angular environment files
 - [ADR-0006](./0006-keep-the-api-contract-types-in-src-open-api-in-the-shape-of-openapi-typescript.md): Keep the API contract types in src/open-api in the shape of openapi-typescript
 - [ADR-0007](./0007-draw-the-bar-chart-with-the-spartan-chart-and-tanstack-charts.md): Draw the bar chart with the Spartan chart and TanStack Charts
+- [ADR-0008](./0008-export-short-type-names-from-the-api-contract-file.md): Export short type names from the API contract file
 
 <!-- adr-index:end -->

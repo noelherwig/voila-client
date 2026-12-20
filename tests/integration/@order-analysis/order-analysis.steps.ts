@@ -1,11 +1,11 @@
-import type { components } from '@open-api/voila-server';
+import type { AnsweredQuestion, ErrorBody } from '@open-api/voila-server';
 import { expect, Given, type Page, selectOrderFile, Then, When } from '../../fixtures';
 
 /** A small order file. The fixed answers of the server do not depend on its content. */
 const ORDER_FILE_CONTENT = 'vestiging,vervoerder,beloofde_leverdatum,werkelijke_leverdatum\n';
 
 /** The answer of the server to a question about the late orders per branch, in the server order. */
-const LATE_ORDERS_PER_BRANCH: components['schemas']['AnsweredQuestion'] = {
+const LATE_ORDERS_PER_BRANCH: AnsweredQuestion = {
   status: 'answered',
   metric: 'late_count',
   groupBy: 'vestiging',
@@ -19,7 +19,7 @@ const LATE_ORDERS_PER_BRANCH: components['schemas']['AnsweredQuestion'] = {
 };
 
 /** The answer of the server to a wrong access code. */
-const WRONG_ACCESS_CODE_ERROR: components['schemas']['ErrorBody'] = {
+const WRONG_ACCESS_CODE_ERROR: ErrorBody = {
   error: 'De toegangscode is onjuist.',
 };
 

@@ -1,5 +1,5 @@
 import { render, screen, within } from '@testing-library/angular';
-import { type Group, type GroupBy } from '../../order-analysis-api';
+import { type Group, type GroupBy } from '@open-api/voila-server';
 import { LateOrderChart } from './late-order-chart';
 
 const BRANCH_GROUPS: Group[] = [
