@@ -22,6 +22,14 @@ Feature: Select an order file
     Then I do not see an order file
     And the page has no accessibility violations
 
+  Scenario: Select the same order file again after a removal
+    Given I open the dashboard
+    And I selected the order file "orders.csv"
+    And I removed the order file
+    When I select the order file "orders.csv"
+    Then I see the order file "orders.csv"
+    And the page has no accessibility violations
+
   Scenario: Reject a file that is not a CSV file
     Given I open the dashboard
     When I select the order file "orders.xlsx"

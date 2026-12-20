@@ -7,7 +7,7 @@ describe('OrderAnalysisBoard', () => {
     const user = userEvent.setup();
     await render(OrderAnalysisBoard);
 
-    await user.upload(screen.getByLabelText('CSV-bestand'), createFile('orders.csv'));
+    await user.upload(screen.getByLabelText('CSV-bestand kiezen'), createFile('orders.csv'));
 
     expect(screen.getByRole('group', { name: 'Gekozen CSV-bestand' })).toHaveTextContent(
       'orders.csv',
@@ -17,7 +17,7 @@ describe('OrderAnalysisBoard', () => {
   it('should hide the order file after the user removes it', async () => {
     const user = userEvent.setup();
     await render(OrderAnalysisBoard);
-    await user.upload(screen.getByLabelText('CSV-bestand'), createFile('orders.csv'));
+    await user.upload(screen.getByLabelText('CSV-bestand kiezen'), createFile('orders.csv'));
 
     await user.click(screen.getByRole('button', { name: 'CSV-bestand verwijderen' }));
 
@@ -29,7 +29,7 @@ describe('OrderAnalysisBoard', () => {
     const user = userEvent.setup({ applyAccept: false });
     await render(OrderAnalysisBoard);
 
-    await user.upload(screen.getByLabelText('CSV-bestand'), createFile('orders.xlsx'));
+    await user.upload(screen.getByLabelText('CSV-bestand kiezen'), createFile('orders.xlsx'));
 
     expect(screen.getByRole('alert')).toHaveTextContent('Kies een CSV-bestand.');
   });

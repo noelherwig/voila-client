@@ -12,8 +12,13 @@ When('I select the order file {string}', async ({ page }, fileName: string) => {
   await selectOrderFile(page, fileName);
 });
 
+Given('I removed the order file', async ({ page }) => {
+  await removeOrderFile(page);
+  await expect(getSelectedOrderFile(page)).toBeHidden();
+});
+
 When('I remove the order file', async ({ page }) => {
-  await page.getByRole('button', { name: 'CSV-bestand verwijderen' }).click();
+  await removeOrderFile(page);
 });
 
 Then('I see the order file {string}', async ({ page }, fileName: string) => {
@@ -30,13 +35,17 @@ Then('I see the message {string}', async ({ page }, message: string) => {
 
 async function selectOrderFile(page: Page, fileName: string): Promise<void> {
   const fileChooserPromise = page.waitForEvent('filechooser');
-  await page.getByRole('button', { name: 'CSV-bestand kiezen' }).click();
+  await page.getByLabel('CSV-bestand kiezen').click();
   const fileChooser = await fileChooserPromise;
   await fileChooser.setFiles({
     name: fileName,
     mimeType: 'text/csv',
     buffer: Buffer.from(ORDER_FILE_CONTENT),
   });
+}
+
+async function removeOrderFile(page: Page): Promise<void> {
+  await page.getByRole('button', { name: 'CSV-bestand verwijderen' }).click();
 }
 
 function getSelectedOrderFile(page: Page) {
