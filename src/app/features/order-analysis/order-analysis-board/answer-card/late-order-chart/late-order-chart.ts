@@ -30,16 +30,11 @@ const CHARACTER_EM = 0.6;
  */
 const LATE_ORDER_CHART_THEME = { ...HLM_CHART_THEME, muted: HLM_CHART_THEME.foreground };
 
-/**
- * The bar of each answer group has the strongest color of the theme: near-black in the light theme
- * and near-white in the dark theme. The other bars are gray, so the chart shows which group answers
- * the question. A label inside an answer bar uses the matching text color.
- */
 const ANSWER_BAR_COLOR = 'var(--primary)';
 const ANSWER_BAR_LABEL_COLOR = 'var(--primary-foreground)';
 const OTHER_BAR_COLOR = 'var(--chart-muted)';
 
-/** The Dutch format of a percentage: "33,3" or "25". The server rounds to one decimal. */
+/** The Dutch format of a percentage: "33,3" or "25". */
 const PERCENTAGE_FORMAT = new Intl.NumberFormat('nl-NL', { maximumFractionDigits: 1 });
 
 /** One group as the chart and the table show it. */
