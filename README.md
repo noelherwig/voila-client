@@ -88,7 +88,7 @@ permissions, Dependabot alerts and GitHub Pages.
 - Each pull request gets a preview at `<pages-url>/pr-preview/pr-<number>/`. The workflow removes
   the preview when the pull request closes.
 - After each push to `main`, the workflow "E2E" runs the e2e scenarios against the real server.
-- A merge of the Release PR makes a version tag and a GitHub Release.
+- Merge the Release PR after each slice. The merge makes a version tag and a GitHub Release.
 
 ## AI-assisted development
 
