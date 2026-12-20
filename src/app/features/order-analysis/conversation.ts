@@ -1,9 +1,10 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { computed, DestroyRef, inject, Service, signal } from '@angular/core';
+import { computed, DestroyRef, inject, resource, Service, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { from, type Subscription, switchMap, timer } from 'rxjs';
 import { type Answer, type ErrorBody } from '@open-api/voila-server';
 import { OrderAnalysisApi } from './order-analysis-api';
+import { toOrderFileTable } from './to-order-file-table';
 
 /**
  * State of the order file: no file, a selected CSV file with the earlier questions about it, or a
@@ -41,8 +42,8 @@ type QuestionState =
 const SLOW_ANSWER_DELAY_MS = 5000;
 
 /**
- * Keeps the state of one conversation about an order file: the file, the earlier questions and the
- * current question. The parent `OrderAnalysisBoard` provides it, so each board has its own
+ * Keeps the state of one conversation about an order file: the file, its orders, the earlier
+ * questions and the current question. The parent `OrderAnalysisBoard` provides it, so each board has its own
  * conversation.
  */
 @Service({ autoProvided: false })
@@ -55,10 +56,21 @@ export class Conversation {
 
   private questionRequest: Subscription | undefined;
 
-  readonly orderFileName = computed(() => {
+  private readonly selectedOrderFile = computed(() => {
     const orderFileState = this.orderFileState();
-    return orderFileState.status === 'selected' ? orderFileState.file.name : null;
+    return orderFileState.status === 'selected' ? orderFileState.file : undefined;
   });
+
+  private readonly orderFileText = resource({
+    params: () => this.selectedOrderFile(),
+    loader: ({ params: orderFile }) => orderFile.text(),
+  });
+
+  readonly orderFileName = computed(() => this.selectedOrderFile()?.name ?? null);
+
+  readonly orderFileTable = computed(() =>
+    this.orderFileText.hasValue() ? toOrderFileTable(this.orderFileText.value()) : null,
+  );
 
   readonly earlierQuestions = computed(() => {
     const orderFileState = this.orderFileState();

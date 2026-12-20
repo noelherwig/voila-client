@@ -30,5 +30,6 @@ This folder holds the architecture decisions of the project. Each decision is on
 - [ADR-0009](./0009-deploy-main-only-after-the-e2e-scenarios-pass.md): Deploy main only after the e2e scenarios pass
 - [ADR-0010](./0010-show-a-login-page-that-asks-for-the-access-code.md): Show a login page that asks for the access code
 - [ADR-0013](./0013-load-the-shell-lazily-to-keep-the-initial-bundle-in-the-budget.md): Load the shell lazily to keep the initial bundle in the budget
+- [ADR-0014](./0014-show-the-orders-of-the-order-file-with-tanstack-table.md): Show the orders of the order file with TanStack Table
 
 <!-- adr-index:end -->

@@ -1,0 +1,60 @@
+<section class="flex flex-col gap-4" aria-labelledby="order-table-heading">
+  <h2 id="order-table-heading" class="text-xl font-semibold">Orders in het bestand</h2>
+
+  <div class="overflow-hidden rounded-md border">
+    <div hlmTableContainer>
+      <table hlmTable aria-labelledby="order-table-heading">
+        <thead hlmTHead>
+          <tr hlmTr>
+            @for (columnName of columnNames(); track $index) {
+              <th hlmTh scope="col">{{ columnName }}</th>
+            }
+          </tr>
+        </thead>
+        <tbody hlmTBody>
+          @for (pageRow of pageRows(); track pageRow.id) {
+            <tr hlmTr>
+              @for (cellText of pageRow.original; track $index) {
+                <td hlmTd>{{ cellText }}</td>
+              }
+            </tr>
+          } @empty {
+            <tr hlmTr>
+              <td hlmTd class="h-24 text-center" [attr.colspan]="columnNames().length">
+                Geen orders in dit bestand
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  @if (hasOrders()) {
+    <div class="flex items-center justify-between gap-4">
+      <p class="text-sm text-muted-foreground">Pagina {{ pageNumber() }} van {{ pageCount() }}</p>
+      <div class="flex gap-2">
+        <button
+          hlmBtn
+          type="button"
+          variant="outline"
+          size="sm"
+          [disabled]="!canShowPreviousPage()"
+          (click)="showPreviousPage()"
+        >
+          Vorige
+        </button>
+        <button
+          hlmBtn
+          type="button"
+          variant="outline"
+          size="sm"
+          [disabled]="!canShowNextPage()"
+          (click)="showNextPage()"
+        >
+          Volgende
+        </button>
+      </div>
+    </div>
+  }
+</section>

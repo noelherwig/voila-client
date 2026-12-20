@@ -31,6 +31,7 @@ UI. Use one word for each meaning.
 | promised date | beloofde leverdatum   | The date that the branch promised for the delivery.                     |
 | actual date   | werkelijke leverdatum | The date of the delivery. It is empty for an open order.                |
 | column        | kolom                 | One field of the order file, for example `vestiging`.                   |
+| order table   | Orders in het bestand | The table that shows the orders of the order file, 10 on each page.     |
 
 ## The calculation
 

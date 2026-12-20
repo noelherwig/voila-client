@@ -1,4 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
+import { ApplicationRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Subject } from 'rxjs';
 import { Conversation } from './conversation';
@@ -119,6 +120,62 @@ describe('Conversation', () => {
       conversation.removeOrderFile();
 
       expect(conversation.isOrderFileRejected()).toBe(false);
+    });
+  });
+
+  describe('Orders of the order file', () => {
+    it('should have no orders at the start', () => {
+      const { conversation } = createConversation();
+
+      expect(conversation.orderFileTable()).toBeNull();
+    });
+
+    it('should read the orders of a selected order file', async () => {
+      const { conversation } = createConversation();
+
+      conversation.selectOrderFile(createFile('orders.csv'));
+      await waitForOrderFileTable();
+
+      expect(conversation.orderFileTable()).toEqual({
+        columnNames: ['vestiging', 'vervoerder'],
+        orders: [['Utrecht', 'BoxKoerier']],
+      });
+    });
+
+    it('should read the orders of a second order file', async () => {
+      const { conversation } = createConversation();
+      conversation.selectOrderFile(createFile('orders.csv'));
+      await waitForOrderFileTable();
+
+      conversation.selectOrderFile(
+        new File(['vestiging\nZwolle\n'], 'other-orders.csv', { type: 'text/csv' }),
+      );
+      await waitForOrderFileTable();
+
+      expect(conversation.orderFileTable()).toEqual({
+        columnNames: ['vestiging'],
+        orders: [['Zwolle']],
+      });
+    });
+
+    it('should remove the orders with the order file', async () => {
+      const { conversation } = createConversation();
+      conversation.selectOrderFile(createFile('orders.csv'));
+      await waitForOrderFileTable();
+
+      conversation.removeOrderFile();
+      await waitForOrderFileTable();
+
+      expect(conversation.orderFileTable()).toBeNull();
+    });
+
+    it('should have no orders for a rejected file', async () => {
+      const { conversation } = createConversation();
+
+      conversation.selectOrderFile(createFile('orders.xlsx'));
+      await waitForOrderFileTable();
+
+      expect(conversation.orderFileTable()).toBeNull();
     });
   });
 
@@ -661,6 +718,11 @@ async function createUnsupportedConversation() {
 /** The conversation reads the order file with a promise. Wait until the read is done. */
 async function waitForFileRead(): Promise<void> {
   await new Promise((resolve) => setTimeout(resolve));
+}
+
+/** The conversation reads the orders with a resource. Wait until the app is stable again. */
+async function waitForOrderFileTable(): Promise<void> {
+  await TestBed.inject(ApplicationRef).whenStable();
 }
 
 function createHttpError(status: number, errorBody: unknown): HttpErrorResponse {

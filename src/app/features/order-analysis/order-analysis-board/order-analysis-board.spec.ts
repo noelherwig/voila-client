@@ -220,6 +220,45 @@ describe('OrderAnalysisBoard', () => {
     });
   });
 
+  describe('Orders', () => {
+    it('should show no table of orders before the user selects an order file', async () => {
+      await renderBoard();
+
+      expect(
+        screen.queryByRole('table', { name: 'Orders in het bestand' }),
+      ).not.toBeInTheDocument();
+    });
+
+    it('should show the orders of the selected order file in a table', async () => {
+      const user = userEvent.setup();
+      await renderBoard();
+
+      await user.upload(
+        getOrderFileInput(),
+        new File(['vestiging,vervoerder\nUtrecht,BoxKoerier\n'], 'orders.csv', {
+          type: 'text/csv',
+        }),
+      );
+      const orderTable = await screen.findByRole('table', { name: 'Orders in het bestand' });
+
+      expect(within(orderTable).getByRole('columnheader', { name: 'vestiging' })).toBeVisible();
+      expect(within(orderTable).getByRole('cell', { name: 'BoxKoerier' })).toBeVisible();
+    });
+
+    it('should hide the table of orders after the user removes the order file', async () => {
+      const user = userEvent.setup();
+      await renderBoard();
+      await user.upload(getOrderFileInput(), createFile('orders.csv'));
+      await screen.findByRole('table', { name: 'Orders in het bestand' });
+
+      await user.click(screen.getByRole('button', { name: 'CSV-bestand verwijderen' }));
+
+      expect(
+        screen.queryByRole('table', { name: 'Orders in het bestand' }),
+      ).not.toBeInTheDocument();
+    });
+  });
+
   describe('Earlier questions', () => {
     it('should show no earlier questions before the user asks a question', async () => {
       await renderBoard();

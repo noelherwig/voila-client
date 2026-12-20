@@ -54,6 +54,44 @@ Feature: Order analysis
       And I do not see an order file
       And the page has no accessibility violations
 
+  Rule: Show the orders of the order file
+    The app shows the orders of the selected order file in a table, with 10 orders on each page.
+    The table shows the columns of the file as they are.
+
+    Scenario: Show the first page of orders after a selection
+      Given I open the dashboard
+      And I logged in with the access code "obvious-fake-access-code"
+      When I select the demo order file
+      Then I see the table "Orders in het bestand" with 10 orders
+      And the table has the columns "order_id, vestiging, vervoerder, beloofde_leverdatum, werkelijke_leverdatum"
+      And the first order in the table is "ORD-1001"
+      And I see the text "Pagina 1 van 12"
+      And the page has no accessibility violations
+
+    Scenario: Show the next page of orders
+      Given I open the dashboard
+      And I logged in with the access code "obvious-fake-access-code"
+      And I selected the demo order file
+      When I choose "Volgende"
+      Then the first order in the table is "ORD-1011"
+      And I see the text "Pagina 2 van 12"
+      And the page has no accessibility violations
+
+    Scenario: Show a message for an order file without orders
+      Given I open the dashboard
+      And I logged in with the access code "obvious-fake-access-code"
+      When I select the order file "orders.csv"
+      Then I see the text "Geen orders in dit bestand"
+      And the page has no accessibility violations
+
+    Scenario: Remove the table with the order file
+      Given I open the dashboard
+      And I logged in with the access code "obvious-fake-access-code"
+      And I selected the demo order file
+      When I remove the order file
+      Then I do not see the table "Orders in het bestand"
+      And the page has no accessibility violations
+
   Rule: Ask a question about an order file
     The app sends the order file and the question to the server. The chart shows the late count
     of each group, in the order of the server.
