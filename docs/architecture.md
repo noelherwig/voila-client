@@ -109,7 +109,7 @@ Each layer imports only from the layers below it. The root files can import each
   the feature.
 - A page does not import from a different page.
 - A page does not inject, store or load data. ESLint (`no-restricted-imports`) checks this.
-- `app.routes.ts` loads only pages. ESLint (`no-restricted-syntax`) checks this.
+- `app.routes.ts` loads only pages and the shell. ESLint (`no-restricted-syntax`) checks this.
 - A feature does not import from a different feature. When two features use the same code, move
   that code to `shared` or `core`.
 - When two pages use the same domain component, keep it in its feature. Do not put shared code
@@ -150,8 +150,8 @@ Each layer imports only from the layers below it. The root files can import each
   server, it removes the code and opens the login page.
 - `provideSpartanHlm()`
 
-`app.routes.ts` loads each page in `pages/` lazily with `loadComponent`. Each route sets its own
-`title` from `APP_NAME` in `core/app-info.ts`.
+`app.routes.ts` loads each page in `pages/` and the shell lazily with `loadComponent`. Each route
+sets its own `title` from `APP_NAME` in `core/app-info.ts`.
 
 | Route   | Layout                      | Page              | Guard                                             |
 | ------- | --------------------------- | ----------------- | ------------------------------------------------- |
@@ -160,6 +160,9 @@ Each layer imports only from the layers below it. The root files can import each
 | `**`    | `Shell`                     | `pages/not-found` | none                                              |
 
 - The shell is a layout route. Its `<router-outlet>` shows the pages inside it.
+- The initial bundle does not contain the shell. The shell then can grow without a change to the
+  initial bundle. [ADR-0013](adr/0013-load-the-shell-lazily-to-keep-the-initial-bundle-in-the-budget.md)
+  records the reasons.
 - The login page has no header of the shell. It shows the logo and the theme toggle itself.
 - [ADR-0010](adr/0010-show-a-login-page-that-asks-for-the-access-code.md) records the reasons.
 

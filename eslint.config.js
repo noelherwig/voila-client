@@ -444,15 +444,16 @@ module.exports = defineConfig([
     },
   },
   {
-    // The top-level routes load only pages. \x2F is a slash in the selector regex.
+    // The top-level routes load only pages and the shell (ADR-0013). \x2F is a slash in the
+    // selector regex.
     files: ['src/app/app.routes.ts'],
     rules: {
       'no-restricted-syntax': [
         'error',
         NO_PRIVATE_IDENTIFIER,
         {
-          selector: String.raw`ImportExpression > Literal[value!=/^(\.\x2F|@)pages\x2F/]`,
-          message: 'The top-level routes load only pages from src/app/pages.',
+          selector: String.raw`ImportExpression > Literal[value!=/^(\.\x2F|@)(pages\x2F|core\x2Fshell\x2Fshell$)/]`,
+          message: 'The top-level routes load only pages from src/app/pages and the shell.',
         },
       ],
     },
