@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.16.0](https://github.com/noelherwig/voila-client/compare/v0.15.0...v0.16.0) (2026-12-20)
+
+
+### Features
+
+* show each answer in a card with the choice of the agent ([#76](https://github.com/noelherwig/voila-client/issues/76)) ([7eb628c](https://github.com/noelherwig/voila-client/commit/7eb628c7d4c32ffbab719b43bbdf1d20c97c20ee))
+
 ## [0.15.0](https://github.com/noelherwig/voila-client/compare/v0.14.0...v0.15.0) (2026-12-20)
 
 
