@@ -9,14 +9,16 @@ The commands, the build and the browsers are in
 
 ## Two layers
 
-| Layer       | Folder               | API                                        | Scope                                            |
-| ----------- | -------------------- | ------------------------------------------ | ------------------------------------------------ |
-| Integration | `tests/integration/` | Fixed answers with `page.route`            | Each acceptance criterion and each edge case     |
-| E2E         | `tests/e2e/`         | The real `voila-server` and the Claude API | The main flow of each feature, one scenario each |
+| Layer       | Folder               | API                                        | Scope                                         |
+| ----------- | -------------------- | ------------------------------------------ | --------------------------------------------- |
+| Integration | `tests/integration/` | Fixed answers with `page.route`            | Each acceptance criterion and each edge case  |
+| E2E         | `tests/e2e/`         | The real `voila-server` and the Claude API | The main flow of each feature, in a user flow |
 
 - Write each acceptance criterion of an issue as an integration scenario.
 - Write an e2e scenario only for the main flow of a feature. An e2e run calls the Claude API, so
   each scenario costs money and time.
+- An e2e scenario follows a real user flow. It can check the main flows of several features, for
+  example two questions in a row.
 - Do not write an e2e scenario for behaviour that does not use the API.
 - An integration scenario sets the answer of each API call that it needs in a `Given` step.
 
@@ -61,7 +63,7 @@ in `tests/integration` and `tests/e2e`.
 - Write the Gherkin in English. Follow the
   [writing rules](../CONTRIBUTING.md#writing-rules).
 - Quote the Dutch UI text exactly, for example `When I choose the "Donker" theme`.
-- Write one behaviour in each scenario.
+- Write one behaviour in each integration scenario. An e2e scenario can be a longer user flow.
 - Start each scenario with a `Given` that sets the start state, for example
   `Given I open the dashboard`.
 - Write one case in each scenario. Do not use `Scenario Outline` or `Examples`.

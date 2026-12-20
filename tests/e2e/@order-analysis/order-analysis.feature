@@ -1,8 +1,8 @@
 Feature: Order analysis with the real server
-  The user asks the first question of the client about the demo order file. The real server and
-  the agent answer it.
+  The user asks the two questions of the client about the demo order file. The real server and
+  the agent answer them.
 
-  Scenario: Show the late orders per branch of the demo order file
+  Scenario: Ask the late orders and the late percentage per branch of the demo order file
     Given I open the dashboard
     And I saved the access code of the server
     When I select the demo order file
@@ -11,4 +11,8 @@ Feature: Order analysis with the real server
     And the chart shows "Eindhoven" with 6 late orders
     And the chart shows "Zwolle" with 4 late orders
     And the first bar of the chart is "Utrecht"
+    When I ask "En bij welke vestiging is het percentage te late leveringen het hoogst?"
+    Then the chart shows "Zwolle" with 40%
+    And the chart shows "4 van 10 orders" for "Zwolle"
+    And the first bar of the chart is "Zwolle"
     And the page has no accessibility violations
