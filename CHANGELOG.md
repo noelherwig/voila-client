@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.15.0](https://github.com/noelherwig/voila-client/compare/v0.14.0...v0.15.0) (2026-12-20)
+
+
+### Features
+
+* show readable column names, Dutch dates and empty cells in the order table ([#81](https://github.com/noelherwig/voila-client/issues/81)) ([f48516d](https://github.com/noelherwig/voila-client/commit/f48516de3f47332b9544f5efe903c12630eed9f7))
+
 ## [0.14.0](https://github.com/noelherwig/voila-client/compare/v0.13.0...v0.14.0) (2026-12-20)
 
 
