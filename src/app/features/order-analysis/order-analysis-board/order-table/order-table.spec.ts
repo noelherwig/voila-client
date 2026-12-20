@@ -12,7 +12,7 @@ const ORDERS: Order[] = Array.from({ length: 23 }, (_order, orderIndex) => [
 
 describe('OrderTable', () => {
   describe('Table', () => {
-    it('should show the table "Orders in het bestand" with the column names as headers', async () => {
+    it('should show the table "Orders" with the column names as headers', async () => {
       await renderOrderTable(ORDERS);
 
       expect(getOrderTable()).toBeInTheDocument();
@@ -156,7 +156,7 @@ async function renderOrderTable(orders: readonly Order[]) {
 }
 
 function getOrderTable(): HTMLElement {
-  return screen.getByRole('table', { name: 'Orders in het bestand' });
+  return screen.getByRole('table', { name: 'Orders' });
 }
 
 function getOrderRows(): HTMLElement[] {

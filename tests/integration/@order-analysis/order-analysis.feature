@@ -62,7 +62,7 @@ Feature: Order analysis
       Given I open the dashboard
       And I logged in with the access code "obvious-fake-access-code"
       When I select the demo order file
-      Then I see the table "Orders in het bestand" with 10 orders
+      Then I see the table "Orders" with 10 orders
       And the table has the columns "order_id, vestiging, vervoerder, beloofde_leverdatum, werkelijke_leverdatum"
       And the first order in the table is "ORD-1001"
       And I see the text "Pagina 1 van 12"
@@ -89,7 +89,7 @@ Feature: Order analysis
       And I logged in with the access code "obvious-fake-access-code"
       And I selected the demo order file
       When I remove the order file
-      Then I do not see the table "Orders in het bestand"
+      Then I do not see the table "Orders"
       And the page has no accessibility violations
 
   Rule: Ask a question about an order file

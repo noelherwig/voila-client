@@ -267,12 +267,14 @@ Then('I do not see a list of missing data', async ({ page }) => {
 Then(
   'I see the table {string} with {int} orders',
   async ({ page }, name: string, orderCount: number) => {
-    await expect(getOrderRows(page.getByRole('table', { name }))).toHaveCount(orderCount);
+    await expect(getOrderRows(page.getByRole('table', { name, exact: true }))).toHaveCount(
+      orderCount,
+    );
   },
 );
 
 Then('I do not see the table {string}', async ({ page }, name: string) => {
-  await expect(page.getByRole('table', { name })).toBeHidden();
+  await expect(page.getByRole('table', { name, exact: true })).toBeHidden();
 });
 
 Then('the table has the columns {string}', async ({ page }, columnNames: string) => {
@@ -303,7 +305,7 @@ function getSelectedOrderFile(page: Page) {
 }
 
 function getOrderTable(page: Page) {
-  return page.getByRole('table', { name: 'Orders in het bestand' });
+  return page.getByRole('table', { name: 'Orders', exact: true });
 }
 
 // The header row has column headers and no cells, so only the rows of the orders remain.

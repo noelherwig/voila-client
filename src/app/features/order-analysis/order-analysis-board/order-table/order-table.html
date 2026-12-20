@@ -1,9 +1,7 @@
-<section class="flex flex-col gap-4" aria-labelledby="order-table-heading">
-  <h2 id="order-table-heading" class="text-xl font-semibold">Orders in het bestand</h2>
-
+<div class="flex flex-col gap-4">
   <div class="overflow-hidden rounded-md border">
     <div hlmTableContainer>
-      <table hlmTable aria-labelledby="order-table-heading">
+      <table hlmTable aria-label="Orders">
         <thead hlmTHead class="bg-muted">
           <tr hlmTr>
             @for (columnName of columnNames(); track $index) {
@@ -90,4 +88,4 @@
       </div>
     </div>
   }
-</section>
+</div>
