@@ -24,7 +24,6 @@ export class AccessCodeStore {
   });
 
   readonly hasAccessCode = computed(() => this.accessCode() !== null);
-
   readonly isAccessCodeRejected = computed(() => this.accessCodeState().status === 'rejected');
 
   /**
