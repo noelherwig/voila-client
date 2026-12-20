@@ -47,7 +47,7 @@ src/
 ├── app/
 │   ├── app.ts, app.html       root component with the <router-outlet>
 │   ├── app.config.ts          app-wide providers
-│   ├── app.routes.ts          top-level routes: the login page, and the shell with lazy pages
+│   ├── app.routes.ts          top-level routes: the login page, the shell with lazy pages, not-found
 │   ├── core/                  app-wide code that the app loads one time
 │   │   ├── auth/              AccessCodeStore, accessCodeInterceptor, accessCodeGuard, loginPageGuard
 │   │   │   ├── access-code-form/  AccessCodeForm component (the field "Toegangscode")
@@ -56,15 +56,15 @@ src/
 │   │   ├── app-logo/          AppLogo component (the knight and the app name)
 │   │   ├── error-handling/    GlobalErrorHandler
 │   │   ├── http/              errorInterceptor and SERVER_URL
-│   │   ├── shell/             Shell component (header, skip link, <router-outlet>)
+│   │   ├── shell/             Shell component (skip link, sidebar, header, <router-outlet>)
 │   │   └── theme/             ThemeSettings, the media query token, theme types
 │   │       └── theme-toggle/  ThemeToggle component
 │   ├── shared/                reusable code without business logic
 │   │   └── browser-tokens.ts  WINDOW and LOCAL_STORAGE
 │   ├── pages/                 one folder for each route target
-│   │   ├── dashboard/         start page: heading and the order analysis (Dashboard)
+│   │   ├── dashboard/         start page: the order analysis (Dashboard)
 │   │   ├── login/             login page: the access code form and an image (Login, ADR-0010)
-│   │   └── not-found/         page for the wildcard route (NotFound)
+│   │   └── not-found/         page for the wildcard route, outside the shell (NotFound)
 │   └── features/              domain code: one folder for each area
 │       └── order-analysis/    Conversation (state), OrderAnalysisApi and OrderAnalysisBoard with its children
 └── testing/                   test setup and test helpers
@@ -105,8 +105,8 @@ error.
 
 Each layer imports only from the layers below it. The root files can import each layer.
 
-- A page is thin: layout, heading and feature components. The domain state and logic stay in
-  the feature.
+- A page is thin: layout and feature components. The domain state and logic stay in the feature.
+- The route gives the heading of a page in the shell. A page outside the shell shows its own `h1`.
 - A page does not import from a different page.
 - A page does not inject, store or load data. ESLint (`no-restricted-imports`) checks this.
 - `app.routes.ts` loads only pages. ESLint (`no-restricted-syntax`) checks this.
@@ -151,25 +151,33 @@ Each layer imports only from the layers below it. The root files can import each
 - `provideSpartanHlm()`
 
 `app.routes.ts` loads each page in `pages/` lazily with `loadComponent`. Each route sets its own
-`title` from `APP_NAME` in `core/app-info.ts`.
+`title` from `APP_NAME` in `core/app-info.ts`. Each route in the shell also sets its heading in
+`data.heading`.
 
-| Route   | Layout                      | Page              | Guard                                             |
-| ------- | --------------------------- | ----------------- | ------------------------------------------------- |
-| `login` | none                        | `pages/login`     | `loginPageGuard`: with a code, `/` opens          |
-| `''`    | `Shell` (header, skip link) | `pages/dashboard` | `accessCodeGuard`: without a code, `/login` opens |
-| `**`    | `Shell`                     | `pages/not-found` | none                                              |
+| Route   | Layout                       | Page              | Guard                                             |
+| ------- | ---------------------------- | ----------------- | ------------------------------------------------- |
+| `login` | none                         | `pages/login`     | `loginPageGuard`: with a code, `/` opens          |
+| `''`    | `Shell` (sidebar, skip link) | `pages/dashboard` | `accessCodeGuard`: without a code, `/login` opens |
+| `**`    | none                         | `pages/not-found` | none                                              |
 
 - The shell is a layout route. Its `<router-outlet>` shows the pages inside it.
-- The login page has no header of the shell. It shows the logo and the theme toggle itself.
-- [ADR-0010](adr/0010-show-a-login-page-that-asks-for-the-access-code.md) records the reasons.
+- The sidebar of the shell shows the logo, the tagline, the menu, "Uitloggen" and the theme toggle.
+- The main header of the shell shows the trigger "Menu" and the heading of the route as the `h1`.
+- The login page and the not-found page have no shell. They show the logo and the theme toggle
+  themselves.
+- [ADR-0010](adr/0010-show-a-login-page-that-asks-for-the-access-code.md),
+  [ADR-0011](adr/0011-show-the-app-in-a-dashboard-shell-with-a-sidebar.md) and
+  [ADR-0012](adr/0012-give-the-heading-of-a-page-in-the-shell-in-the-route-data.md) record the
+  reasons.
 
 ### Add a page
 
 1. Make the folder `src/app/pages/<page>/` with the component, its template and its spec file.
 2. Put the domain code in `src/app/features/<name>/`.
-3. Add a lazy route in `app.routes.ts`.
-4. When the page has child routes, for example tabs, add `<page>-routes.ts` in the page folder.
-5. Add tests in the correct layer. Add a Gherkin feature in `tests/integration/@<name>/` for the user
+3. Add a lazy route in `app.routes.ts`. Give a route in the shell its heading in `data.heading`.
+4. Add a menu item for the page in the sidebar of the shell.
+5. When the page has child routes, for example tabs, add `<page>-routes.ts` in the page folder.
+6. Add tests in the correct layer. Add a Gherkin feature in `tests/integration/@<name>/` for the user
    flow.
 
 ## Browser APIs
@@ -192,7 +200,7 @@ The app gets the browser APIs through `DOCUMENT` and `InjectionToken`s. The rule
 
 - The theme variables for light and dark are in `src/styles.css`.
 - `ThemeSettings` adds or removes the `dark` class on `<html>`.
-- The user chooses light, dark or system in the theme toggle in the shell.
+- The user chooses light, dark or system in the theme toggle in the sidebar of the shell.
 - The app stores the choice in `localStorage`.
 - An inline script in `src/index.html` applies the stored theme before Angular starts.
 

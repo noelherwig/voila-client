@@ -6,23 +6,57 @@
   Naar de inhoud
 </a>
 
-<div class="flex min-h-dvh flex-col bg-background text-foreground">
-  <header class="border-b border-border">
-    <div class="mx-auto flex h-14 max-w-5xl items-center justify-between px-4">
-      <app-logo />
-      <div class="flex items-center gap-1">
-        <app-log-out-button />
-        <app-theme-toggle />
-      </div>
-    </div>
-  </header>
-
-  <main
-    #mainContent
-    id="main-content"
-    tabindex="-1"
-    class="mx-auto flex w-full max-w-5xl flex-1 flex-col px-4 py-10 [&>:not(router-outlet)]:flex [&>:not(router-outlet)]:flex-1 [&>:not(router-outlet)]:flex-col"
+<div hlmSidebarWrapper class="text-foreground [--header-height:calc(var(--spacing)*14+1px)]">
+  <hlm-sidebar
+    srOnlySheetTitle="Menu"
+    srOnlySheetDescription="De navigatie van de app."
+    sidebarContainerClass="transition-[left,right,width,visibility] group-data-[collapsible=offcanvas]:invisible"
   >
-    <router-outlet />
+    <div hlmSidebarHeader class="h-(--header-height) justify-center gap-0.5 border-b px-4">
+      <app-logo />
+      <p class="ps-9 text-xs text-muted-foreground">Voor de juiste zet.</p>
+    </div>
+
+    <nav hlmSidebarContent aria-label="Menu">
+      <div hlmSidebarGroup>
+        <ul hlmSidebarMenu>
+          <li hlmSidebarMenuItem>
+            <a
+              hlmSidebarMenuButton
+              routerLink="/"
+              routerLinkActive
+              #dashboardLink="routerLinkActive"
+              ariaCurrentWhenActive="page"
+              [routerLinkActiveOptions]="{ exact: true }"
+              [isActive]="dashboardLink.isActive"
+              closeMobileSidebarOnClick
+            >
+              <ng-icon name="lucideLayoutDashboard" aria-hidden="true" />
+              <span>Dashboard</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+    </nav>
+
+    <div hlmSidebarFooter class="flex-row items-center justify-between">
+      <app-log-out-button />
+      <app-theme-toggle />
+    </div>
+  </hlm-sidebar>
+
+  <main hlmSidebarInset #mainContent id="main-content" tabindex="-1">
+    <header class="flex h-(--header-height) shrink-0 items-center gap-2 border-b px-4">
+      <button hlmSidebarTrigger srOnlyText="Menu" aria-label="Menu"></button>
+      @if (pageHeading()) {
+        <h1 class="text-base font-medium">{{ pageHeading() }}</h1>
+      }
+    </header>
+
+    <div
+      class="mx-auto flex w-full max-w-5xl flex-1 flex-col px-4 py-10 [&>:not(router-outlet)]:flex [&>:not(router-outlet)]:flex-1 [&>:not(router-outlet)]:flex-col"
+    >
+      <router-outlet />
+    </div>
   </main>
 </div>

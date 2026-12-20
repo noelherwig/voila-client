@@ -29,5 +29,7 @@ This folder holds the architecture decisions of the project. Each decision is on
 - [ADR-0008](./0008-export-short-type-names-from-the-api-contract-file.md): Export short type names from the API contract file
 - [ADR-0009](./0009-deploy-main-only-after-the-e2e-scenarios-pass.md): Deploy main only after the e2e scenarios pass
 - [ADR-0010](./0010-show-a-login-page-that-asks-for-the-access-code.md): Show a login page that asks for the access code
+- [ADR-0011](./0011-show-the-app-in-a-dashboard-shell-with-a-sidebar.md): Show the app in a dashboard shell with a sidebar
+- [ADR-0012](./0012-give-the-heading-of-a-page-in-the-shell-in-the-route-data.md): Give the heading of a page in the shell in the route data
 
 <!-- adr-index:end -->

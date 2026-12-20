@@ -17,19 +17,21 @@ export const routes: Routes = [
     children: [
       {
         path: '',
+        pathMatch: 'full',
         title: APP_NAME,
+        data: { heading: 'Dashboard' },
         canActivate: [accessCodeGuard],
         loadComponent: () =>
           import('./pages/dashboard/dashboard').then(
             (dashboardModule) => dashboardModule.Dashboard,
           ),
       },
-      {
-        path: '**',
-        title: `Pagina niet gevonden | ${APP_NAME}`,
-        loadComponent: () =>
-          import('./pages/not-found/not-found').then((notFoundModule) => notFoundModule.NotFound),
-      },
     ],
+  },
+  {
+    path: '**',
+    title: `Pagina niet gevonden | ${APP_NAME}`,
+    loadComponent: () =>
+      import('./pages/not-found/not-found').then((notFoundModule) => notFoundModule.NotFound),
   },
 ];

@@ -18,6 +18,10 @@ When('I follow the link {string}', async ({ page }, name: string) => {
   await page.getByRole('link', { name }).click();
 });
 
+When('I choose {string}', async ({ page }, name: string) => {
+  await page.getByRole('button', { name }).click();
+});
+
 When('I reload the page', async ({ page }) => {
   await page.reload();
 });
@@ -36,6 +40,18 @@ Then('I see the message {string}', async ({ page }, message: string) => {
 
 Then('I see the field {string}', async ({ page }, label: string) => {
   await expect(page.getByLabel(label, { exact: true })).toBeVisible();
+});
+
+Then('I see the link {string} in the menu', async ({ page }, name: string) => {
+  await expect(
+    page.getByRole('navigation', { name: 'Menu' }).getByRole('link', { name, exact: true }),
+  ).toBeVisible();
+});
+
+Then('I do not see the link {string} in the menu', async ({ page }, name: string) => {
+  await expect(
+    page.getByRole('navigation', { name: 'Menu' }).getByRole('link', { name, exact: true }),
+  ).toBeHidden();
 });
 
 Then('the main heading is {string}', async ({ page }, text: string) => {

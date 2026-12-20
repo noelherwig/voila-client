@@ -78,7 +78,11 @@ glance which components are pages, and ESLint can check the layers.
 | A component without domain logic that others use | `shared/`                                   |
 | A component of the app layout, such as the shell | `core/`                                     |
 
-- A page is thin. It sets the layout and the heading, and it shows feature components.
+- A page is thin. It sets the layout and it shows feature components.
+- A page in the shell gets its heading from the route: `data: { heading: 'Dashboard' }`. The shell
+  shows it as the `h1`. [ADR-0012](adr/0012-give-the-heading-of-a-page-in-the-shell-in-the-route-data.md)
+  records the reasons.
+- A page outside the shell, such as the login page, shows its own `h1`.
 - A page has no domain state and no domain logic. Put that in a feature component.
 - A tab is also a page. The rules for a page also apply to a tab.
 - When a second user needs a component, move the component to the folder in the table above.
@@ -89,7 +93,7 @@ glance which components are pages, and ESLint can check the layers.
 
 ```
 pages/deliveries/
-└── deliveries.ts|html|spec.ts          heading and <app-delivery-list />
+└── deliveries.ts|html|spec.ts          <app-delivery-list />
 features/delivery/
 ├── delivery-list/                      the parent: provides the tracker, shows the children
 │   ├── delivery-row/                   a child: shows its inputs and emits outputs

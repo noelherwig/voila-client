@@ -20,10 +20,19 @@ describe('routes', () => {
 
       await view.navigate('/');
 
-      expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent(
-        'Voilà AI Dashboard',
-      );
-      expect(screen.getByRole('banner')).toBeInTheDocument();
+      expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent('Dashboard');
+      expect(screen.getByRole('link', { name: 'Naar de inhoud' })).toBeInTheDocument();
+    });
+
+    it('should show the not-found page without the shell for an unknown URL', async () => {
+      const view = await renderApp({ storedAccessCode: 'obvious-fake-access-code' });
+
+      await view.navigate('/does-not-exist');
+
+      expect(
+        await screen.findByRole('heading', { level: 1, name: 'Pagina niet gevonden' }),
+      ).toBeInTheDocument();
+      expect(screen.queryByRole('link', { name: 'Naar de inhoud' })).not.toBeInTheDocument();
     });
 
     it('should show the dashboard in place of the login page', async () => {
@@ -31,9 +40,7 @@ describe('routes', () => {
 
       await view.navigate('/login');
 
-      expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent(
-        'Voilà AI Dashboard',
-      );
+      expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent('Dashboard');
     });
   });
 

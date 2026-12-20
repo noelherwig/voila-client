@@ -42,8 +42,8 @@ The layers differ in where the test runs, not in how many parts it renders.
   costs money and time.
 - An e2e scenario follows a real user flow. One scenario can check several features.
 - Do not write an e2e scenario for behaviour that does not use the API.
-- A page spec tests the heading of the page. It checks one visible sign of each feature
-  component. It does not test the behaviour of a feature. The spec of the feature tests that.
+- A page spec tests the heading of a page outside the shell. The shell spec tests the heading of a
+  page in the shell. A page spec checks one visible sign of each feature component. It does not test the behaviour of a feature. The spec of the feature tests that.
 - Name a test double after its role. A fake gives working behaviour or fixed values:
   `fakeStorage`. A spy or a mock checks calls: `consoleErrorSpy`. ESLint checks the names of the
   `vi.fn()` and `vi.spyOn()` doubles.
