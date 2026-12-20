@@ -22,16 +22,10 @@
   }
 
   @if (conversation.answeredQuestion(); as answeredQuestion) {
-    <app-late-order-chart
-      [groups]="answeredQuestion.groups"
-      [groupBy]="answeredQuestion.groupBy"
-      [metric]="answeredQuestion.metric"
-    />
-
-    <app-calculation-explanation
-      [explanation]="answeredQuestion.explanation"
+    <app-answer-card
+      [answeredQuestion]="answeredQuestion"
       [deliveredOrderCount]="conversation.deliveredOrderCount()"
-      [openOrderCount]="answeredQuestion.openOrderCount"
+      [lateOrderCount]="conversation.lateOrderCount()"
     />
   }
 

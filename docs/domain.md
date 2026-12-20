@@ -57,6 +57,8 @@ UI. Use one word for each meaning.
 | earlier questions    | eerdere vragen       | The questions before the current question, about the same order file.               |
 | conversation         | gesprek              | The order file and all questions and answers about it. A new file starts a new one. |
 | answer               | antwoord             | The reply of the server to a question: answered or unsupported.                     |
+| answer card          | —                    | The card of an answered question: the choice of the agent, the chart and more.      |
+| choice of the agent  | AI-assistent koos    | The metric and the grouping that the agent chose for a question.                    |
 | explanation          | uitleg               | The Dutch text of the server that explains the calculation.                         |
 | unsupported question | niet te beantwoorden | A question that the order file cannot answer, for example about revenue.            |
 | missing data         | ontbrekende gegevens | The data that the order file needs for an unsupported question.                     |

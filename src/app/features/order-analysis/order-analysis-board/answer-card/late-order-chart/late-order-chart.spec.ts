@@ -16,27 +16,27 @@ const BRANCH_GROUPS_BY_PERCENTAGE: Group[] = [
 
 describe('LateOrderChart', () => {
   describe('Caption', () => {
-    it('should name the chart after the late orders per branch', async () => {
-      await renderChart({ groupBy: 'vestiging' });
+    it('should name the chart after its caption', async () => {
+      await renderChart({ caption: 'Percentage te late orders per vervoerder' });
 
       expect(
-        screen.getByRole('figure', { name: 'Aantal te late orders per vestiging' }),
-      ).toBeInTheDocument();
-    });
-
-    it('should name the chart after the late orders per carrier', async () => {
-      await renderChart({ groupBy: 'vervoerder' });
-
-      expect(
-        screen.getByRole('figure', { name: 'Aantal te late orders per vervoerder' }),
+        screen.getByRole('figure', { name: 'Percentage te late orders per vervoerder' }),
       ).toBeInTheDocument();
     });
 
     it('should give the drawn chart the same accessible name', async () => {
-      await renderChart({ groupBy: 'vestiging' });
+      await renderChart({ caption: 'Aantal te late orders per vestiging' });
 
       expect(
         screen.getByRole('img', { name: 'Aantal te late orders per vestiging' }),
+      ).toBeInTheDocument();
+    });
+
+    it('should give the table of the groups the same name', async () => {
+      await renderChart({ caption: 'Aantal te late orders per vestiging' });
+
+      expect(
+        screen.getByRole('table', { name: 'Aantal te late orders per vestiging' }),
       ).toBeInTheDocument();
     });
   });
@@ -97,14 +97,6 @@ describe('LateOrderChart', () => {
   });
 
   describe('Late percentage', () => {
-    it('should name the chart after the late percentage per branch', async () => {
-      await renderChart({ metric: 'late_percentage', groups: BRANCH_GROUPS_BY_PERCENTAGE });
-
-      expect(
-        screen.getByRole('figure', { name: 'Percentage te late orders per vestiging' }),
-      ).toBeInTheDocument();
-    });
-
     it('should show the late percentage and the order count of each group', async () => {
       await renderChart({ metric: 'late_percentage', groups: BRANCH_GROUPS_BY_PERCENTAGE });
 
@@ -138,9 +130,12 @@ describe('LateOrderChart', () => {
   });
 });
 
-async function renderChart(inputs: { groups?: Group[]; groupBy?: GroupBy; metric?: Metric } = {}) {
+async function renderChart(
+  inputs: { caption?: string; groups?: Group[]; groupBy?: GroupBy; metric?: Metric } = {},
+) {
   await render(LateOrderChart, {
     inputs: {
+      caption: inputs.caption ?? 'Aantal te late orders per vestiging',
       groups: inputs.groups ?? BRANCH_GROUPS,
       groupBy: inputs.groupBy ?? 'vestiging',
       metric: inputs.metric ?? 'late_count',

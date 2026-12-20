@@ -192,6 +192,20 @@ describe('Conversation', () => {
     });
   });
 
+  describe('Late orders', () => {
+    it('should have no late orders before an answer', () => {
+      const { conversation } = createConversation();
+
+      expect(conversation.lateOrderCount()).toBe(0);
+    });
+
+    it('should count the late orders of all groups in the answer', async () => {
+      const { conversation } = await createAnsweredConversation();
+
+      expect(conversation.lateOrderCount()).toBe(19);
+    });
+  });
+
   describe('Missing order file', () => {
     it('should ask for an order file when the user asks a question without one', () => {
       const { conversation, askSpy } = createConversation();

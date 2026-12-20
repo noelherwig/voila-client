@@ -104,6 +104,14 @@ export class Conversation {
       ) ?? 0,
   );
 
+  readonly lateOrderCount = computed(
+    () =>
+      this.answeredQuestion()?.groups.reduce(
+        (lateOrderSum, group) => lateOrderSum + group.lateCount,
+        0,
+      ) ?? 0,
+  );
+
   /**
    * Selects the order file. The service rejects a file that does not end in ".csv". A rejected
    * file also removes the earlier order file. A new file starts a new conversation without

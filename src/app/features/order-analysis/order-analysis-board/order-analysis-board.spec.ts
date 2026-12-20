@@ -93,6 +93,28 @@ describe('OrderAnalysisBoard', () => {
       expect(within(explanation).getByText('12 open orders tellen niet mee')).toBeInTheDocument();
     });
 
+    it('should show the choice of the agent and the order counts in the answer card', async () => {
+      const user = userEvent.setup();
+      await renderBoard();
+      await user.upload(getOrderFileInput(), createFile('orders.csv'));
+      await user.type(screen.getByLabelText('Typ je vraag'), QUESTION);
+
+      await user.click(screen.getByRole('button', { name: 'Vraag stellen' }));
+      const answerCard = await screen.findByRole('region', {
+        name: 'Aantal te late orders per vestiging',
+      });
+
+      expect(
+        within(answerCard).getByText('AI-assistent koos: aantal te laat per vestiging'),
+      ).toBeInTheDocument();
+      expect(
+        within(within(answerCard).getByRole('group', { name: 'Geleverd' })).getByText('90'),
+      ).toBeInTheDocument();
+      expect(
+        within(within(answerCard).getByRole('group', { name: 'Te laat' })).getByText('15'),
+      ).toBeInTheDocument();
+    });
+
     it('should show the missing data and the explanation in place of a chart', async () => {
       const user = userEvent.setup();
       await renderBoard({ answer: MISSING_REVENUE });
@@ -109,6 +131,7 @@ describe('OrderAnalysisBoard', () => {
         within(unsupportedQuestion).getByText(MISSING_REVENUE.explanation),
       ).toBeInTheDocument();
       expect(screen.queryByRole('figure')).not.toBeInTheDocument();
+      expect(screen.queryByText(/^AI-assistent koos:/)).not.toBeInTheDocument();
       expect(screen.queryByRole('region', { name: 'Uitleg' })).not.toBeInTheDocument();
     });
 

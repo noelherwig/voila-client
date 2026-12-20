@@ -5,6 +5,7 @@ import { barX, defineChart, text } from '@tanstack/charts';
 import { scaleBand } from '@tanstack/charts/scales/band';
 import { scaleLinear } from '@tanstack/charts/scales/linear';
 import { type Group, type GroupBy, type Metric } from '@open-api/voila-server';
+import { GROUPING_TEXTS, METRIC_TEXTS } from '../../../answer-texts';
 
 /** The height of one bar with its gap. */
 const BAR_ROW_HEIGHT_PX = 48;
@@ -12,32 +13,10 @@ const BAR_ROW_HEIGHT_PX = 48;
 /** The space for the axis and its label below the bars. */
 const AXIS_HEIGHT_PX = 64;
 
-/**
- * The Dutch UI text of each grouping. The accessible name of the drawn chart needs the caption as
- * a string, so this text is not in the template. The API values only look like the UI text.
- */
-const GROUPING_TEXTS: Record<GroupBy, { groupName: string; columnHeader: string }> = {
-  vestiging: { groupName: 'vestiging', columnHeader: 'Vestiging' },
-  vervoerder: { groupName: 'vervoerder', columnHeader: 'Vervoerder' },
-};
-
-/**
- * The Dutch UI text of each metric, and the room to the right of the bars for the longest label.
- */
-const METRIC_TEXTS: Record<
-  Metric,
-  { valueName: string; valueColumnHeader: string; barLabelWidthPx: number }
-> = {
-  late_count: {
-    valueName: 'Aantal te late orders',
-    valueColumnHeader: 'Aantal te laat',
-    barLabelWidthPx: 32,
-  },
-  late_percentage: {
-    valueName: 'Percentage te late orders',
-    valueColumnHeader: 'Percentage te laat',
-    barLabelWidthPx: 176,
-  },
+/** The room to the right of the bars for the longest bar label of each metric. */
+const BAR_LABEL_WIDTHS_PX: Record<Metric, number> = {
+  late_count: 32,
+  late_percentage: 176,
 };
 
 /** The Dutch format of a percentage: "33,3" or "25". The server rounds to one decimal. */
@@ -55,7 +34,8 @@ interface ChartRow {
 /**
  * Shows the metric of each group in a horizontal bar chart: the late count or the late percentage.
  * The late percentage also shows the late orders and the delivered orders. The first group is at
- * the top. A table with the same groups is the text alternative for screen readers.
+ * the top. A table with the same groups is the text alternative for screen readers. The parent
+ * shows the caption as its heading, so the chart only uses it as the accessible name.
  */
 @Component({
   selector: 'app-late-order-chart',
@@ -63,16 +43,13 @@ interface ChartRow {
   templateUrl: './late-order-chart.html',
 })
 export class LateOrderChart {
+  readonly caption = input.required<string>();
   readonly groups = input.required<Group[]>();
   readonly groupBy = input.required<GroupBy>();
   readonly metric = input.required<Metric>();
 
   private readonly groupingTexts = computed(() => GROUPING_TEXTS[this.groupBy()]);
   private readonly metricTexts = computed(() => METRIC_TEXTS[this.metric()]);
-
-  protected readonly caption = computed(
-    () => `${this.metricTexts().valueName} per ${this.groupingTexts().groupName}`,
-  );
 
   protected readonly groupColumnHeader = computed(() => this.groupingTexts().columnHeader);
   protected readonly valueColumnHeader = computed(() => this.metricTexts().valueColumnHeader);
@@ -103,7 +80,7 @@ export class LateOrderChart {
           },
           y: { scale: scaleBand },
         },
-        margin: { right: metricTexts.barLabelWidthPx },
+        margin: { right: BAR_LABEL_WIDTHS_PX[this.metric()] },
         theme: HLM_CHART_THEME,
       }),
     };

@@ -155,6 +155,37 @@ Feature: Order analysis
       Then the explanation shows "100 geleverde orders tellen mee"
       And the page has no accessibility violations
 
+  Rule: Show the answer in a card
+    The app shows each answer in a card. The card shows the choice of the agent, the delivered
+    orders and the late orders of the answer.
+
+    Scenario: Show the choice of the agent
+      Given I open the dashboard
+      And I logged in with the access code "obvious-fake-access-code"
+      And the server answers with the late orders per branch
+      When I select the order file "orders.csv"
+      And I ask "Welke vestiging heeft de meeste orders te laat geleverd?"
+      Then I see the choice "AI-assistent koos: aantal te laat per vestiging"
+      And the page has no accessibility violations
+
+    Scenario: Show the delivered orders of the answer
+      Given I open the dashboard
+      And I logged in with the access code "obvious-fake-access-code"
+      And the server answers with the late orders per branch
+      When I select the order file "orders.csv"
+      And I ask "Welke vestiging heeft de meeste orders te laat geleverd?"
+      Then the answer card shows "Geleverd" with 100
+      And the page has no accessibility violations
+
+    Scenario: Show the late orders of the answer
+      Given I open the dashboard
+      And I logged in with the access code "obvious-fake-access-code"
+      And the server answers with the late orders per branch
+      When I select the order file "orders.csv"
+      And I ask "Welke vestiging heeft de meeste orders te laat geleverd?"
+      Then the answer card shows "Te laat" with 19
+      And the page has no accessibility violations
+
   Rule: Ask a follow-up question
     The app keeps the order file after an answer. It sends the earlier questions with each new
     question and shows them. A new order file starts a new conversation.

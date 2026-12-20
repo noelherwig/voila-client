@@ -1,0 +1,47 @@
+<section hlmCard class="gap-0 py-0" aria-labelledby="answer-card-heading">
+  <hlm-card-header
+    class="flex flex-col items-stretch gap-0 border-b px-0 sm:flex-row [.border-b]:pb-0"
+  >
+    <div class="flex flex-1 flex-col items-start gap-3 px-6 py-5">
+      <h2 hlmCardTitle id="answer-card-heading" class="text-lg font-semibold">
+        {{ caption() }}
+      </h2>
+      <p hlmBadge variant="secondary">
+        <ng-icon name="lucideSparkles" aria-hidden="true" />
+        AI-assistent koos: {{ choiceName() }}
+      </p>
+    </div>
+
+    <div class="flex border-t sm:border-t-0">
+      <div
+        role="group"
+        aria-label="Geleverd"
+        class="flex flex-1 flex-col gap-1 px-6 py-5 sm:border-l"
+      >
+        <span class="text-xs text-muted-foreground">Geleverd</span>
+        <span class="text-2xl font-semibold">{{ deliveredOrderCount() }}</span>
+      </div>
+      <div role="group" aria-label="Te laat" class="flex flex-1 flex-col gap-1 border-l px-6 py-5">
+        <span class="text-xs text-muted-foreground">Te laat</span>
+        <span class="text-2xl font-semibold">{{ lateOrderCount() }}</span>
+      </div>
+    </div>
+  </hlm-card-header>
+
+  <div hlmCardContent class="py-6">
+    <app-late-order-chart
+      [caption]="caption()"
+      [groups]="answeredQuestion().groups"
+      [groupBy]="answeredQuestion().groupBy"
+      [metric]="answeredQuestion().metric"
+    />
+  </div>
+
+  <hlm-card-footer class="border-t bg-muted/50 py-5 [.border-t]:pt-5">
+    <app-calculation-explanation
+      [explanation]="answeredQuestion().explanation"
+      [deliveredOrderCount]="deliveredOrderCount()"
+      [openOrderCount]="answeredQuestion().openOrderCount"
+    />
+  </hlm-card-footer>
+</section>
