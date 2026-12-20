@@ -1,0 +1,31 @@
+<div class="grid min-h-svh lg:grid-cols-2">
+  <div class="flex flex-col gap-4 p-6 md:p-10">
+    <header class="flex items-center justify-between">
+      <app-logo />
+      <app-theme-toggle />
+    </header>
+
+    <main class="flex flex-1 items-center justify-center">
+      <div class="flex w-full max-w-xs flex-col gap-6">
+        <div class="flex flex-col items-center gap-1 text-center">
+          <h1 class="text-2xl font-bold">Inloggen</h1>
+          <p class="text-sm text-balance text-muted-foreground">
+            Log in met de toegangscode van de beheerder.
+          </p>
+        </div>
+
+        <app-access-code-form />
+      </div>
+    </main>
+  </div>
+
+  <div class="relative hidden bg-muted lg:block">
+    <img
+      ngSrc="login-background.webp"
+      fill
+      priority
+      alt=""
+      class="object-cover mix-blend-multiply grayscale"
+    />
+  </div>
+</div>

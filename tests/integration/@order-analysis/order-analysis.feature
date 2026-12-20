@@ -7,14 +7,14 @@ Feature: Order analysis
 
     Scenario: Show the name of the selected order file
       Given I open the dashboard
-      And I saved the access code "obvious-fake-access-code"
+      And I logged in with the access code "obvious-fake-access-code"
       When I select the order file "orders.csv"
       Then I see the order file "orders.csv"
       And the page has no accessibility violations
 
     Scenario: Replace the order file with a different file
       Given I open the dashboard
-      And I saved the access code "obvious-fake-access-code"
+      And I logged in with the access code "obvious-fake-access-code"
       And I selected the order file "orders.csv"
       When I select the order file "other-orders.csv"
       Then I see the order file "other-orders.csv"
@@ -22,7 +22,7 @@ Feature: Order analysis
 
     Scenario: Remove the order file
       Given I open the dashboard
-      And I saved the access code "obvious-fake-access-code"
+      And I logged in with the access code "obvious-fake-access-code"
       And I selected the order file "orders.csv"
       When I remove the order file
       Then I do not see an order file
@@ -30,7 +30,7 @@ Feature: Order analysis
 
     Scenario: Select the same order file again after a removal
       Given I open the dashboard
-      And I saved the access code "obvious-fake-access-code"
+      And I logged in with the access code "obvious-fake-access-code"
       And I selected the order file "orders.csv"
       And I removed the order file
       When I select the order file "orders.csv"
@@ -39,7 +39,7 @@ Feature: Order analysis
 
     Scenario: Reject a file that is not a CSV file
       Given I open the dashboard
-      And I saved the access code "obvious-fake-access-code"
+      And I logged in with the access code "obvious-fake-access-code"
       When I select the order file "orders.xlsx"
       Then I see the message "Kies een CSV-bestand."
       And I do not see an order file
@@ -51,7 +51,7 @@ Feature: Order analysis
 
     Scenario: Show the late orders per branch
       Given I open the dashboard
-      And I saved the access code "obvious-fake-access-code"
+      And I logged in with the access code "obvious-fake-access-code"
       And the server answers with the late orders per branch
       When I select the order file "orders.csv"
       And I ask "Welke vestiging heeft de meeste orders te laat geleverd?"
@@ -60,7 +60,7 @@ Feature: Order analysis
 
     Scenario: Show the branch with the most late orders at the top
       Given I open the dashboard
-      And I saved the access code "obvious-fake-access-code"
+      And I logged in with the access code "obvious-fake-access-code"
       And the server answers with the late orders per branch
       When I select the order file "orders.csv"
       And I ask "Welke vestiging heeft de meeste orders te laat geleverd?"
@@ -69,19 +69,19 @@ Feature: Order analysis
 
     Scenario: Ask for a file before the question
       Given I open the dashboard
-      And I saved the access code "obvious-fake-access-code"
+      And I logged in with the access code "obvious-fake-access-code"
       When I ask "Welke vestiging heeft de meeste orders te laat geleverd?"
       Then I see the message "Kies eerst een CSV-bestand."
       And the page has no accessibility violations
 
-    Scenario: Ask for the access code again after a wrong code
+    Scenario: Log in again after a wrong access code
       Given I open the dashboard
-      And I saved the access code "obvious-fake-access-code"
+      And I logged in with the access code "obvious-fake-access-code"
       And the server rejects the access code
       When I select the order file "orders.csv"
       And I ask "Welke vestiging heeft de meeste orders te laat geleverd?"
-      Then I see the message "De toegangscode is onjuist."
-      And I see the field "Typ de toegangscode"
+      Then I see the message "De toegangscode is onjuist. Log opnieuw in."
+      And I am on the page "/login"
       And the page has no accessibility violations
 
   Rule: Show the late percentage
@@ -90,7 +90,7 @@ Feature: Order analysis
 
     Scenario: Show the late percentage per branch
       Given I open the dashboard
-      And I saved the access code "obvious-fake-access-code"
+      And I logged in with the access code "obvious-fake-access-code"
       And the server answers with the late percentage per branch
       When I select the order file "orders.csv"
       And I ask "En bij welke vestiging is het percentage te late leveringen het hoogst?"
@@ -99,7 +99,7 @@ Feature: Order analysis
 
     Scenario: Show the order count with each percentage
       Given I open the dashboard
-      And I saved the access code "obvious-fake-access-code"
+      And I logged in with the access code "obvious-fake-access-code"
       And the server answers with the late percentage per branch
       When I select the order file "orders.csv"
       And I ask "En bij welke vestiging is het percentage te late leveringen het hoogst?"
@@ -108,7 +108,7 @@ Feature: Order analysis
 
     Scenario: Show the branch with the highest percentage at the top
       Given I open the dashboard
-      And I saved the access code "obvious-fake-access-code"
+      And I logged in with the access code "obvious-fake-access-code"
       And the server answers with the late percentage per branch
       When I select the order file "orders.csv"
       And I ask "En bij welke vestiging is het percentage te late leveringen het hoogst?"
@@ -121,7 +121,7 @@ Feature: Order analysis
 
     Scenario: Show the explanation of the calculation
       Given I open the dashboard
-      And I saved the access code "obvious-fake-access-code"
+      And I logged in with the access code "obvious-fake-access-code"
       And the server answers with the late orders per branch
       When I select the order file "orders.csv"
       And I ask "Welke vestiging heeft de meeste orders te laat geleverd?"
@@ -130,7 +130,7 @@ Feature: Order analysis
 
     Scenario: Show the open orders that do not count
       Given I open the dashboard
-      And I saved the access code "obvious-fake-access-code"
+      And I logged in with the access code "obvious-fake-access-code"
       And the server answers with the late orders per branch
       When I select the order file "orders.csv"
       And I ask "Welke vestiging heeft de meeste orders te laat geleverd?"
@@ -139,7 +139,7 @@ Feature: Order analysis
 
     Scenario: Show the delivered orders that count
       Given I open the dashboard
-      And I saved the access code "obvious-fake-access-code"
+      And I logged in with the access code "obvious-fake-access-code"
       And the server answers with the late orders per branch
       When I select the order file "orders.csv"
       And I ask "Welke vestiging heeft de meeste orders te laat geleverd?"
@@ -152,7 +152,7 @@ Feature: Order analysis
 
     Scenario: Ask a follow-up question without a second upload
       Given I open the dashboard
-      And I saved the access code "obvious-fake-access-code"
+      And I logged in with the access code "obvious-fake-access-code"
       And the server answers with the late orders per branch
       And I asked "Welke vestiging heeft de meeste orders te laat geleverd?" about the order file "orders.csv"
       And the server answers with the late percentage per branch
@@ -162,7 +162,7 @@ Feature: Order analysis
 
     Scenario: Send the earlier questions with a follow-up question
       Given I open the dashboard
-      And I saved the access code "obvious-fake-access-code"
+      And I logged in with the access code "obvious-fake-access-code"
       And the server answers with the late orders per branch
       And I asked "Welke vestiging heeft de meeste orders te laat geleverd?" about the order file "orders.csv"
       And the server answers with the late percentage per branch
@@ -172,7 +172,7 @@ Feature: Order analysis
 
     Scenario: Show the earlier questions
       Given I open the dashboard
-      And I saved the access code "obvious-fake-access-code"
+      And I logged in with the access code "obvious-fake-access-code"
       And the server answers with the late orders per branch
       When I select the order file "orders.csv"
       And I ask "Welke vestiging heeft de meeste orders te laat geleverd?"
@@ -181,7 +181,7 @@ Feature: Order analysis
 
     Scenario: Start a new conversation with a new order file
       Given I open the dashboard
-      And I saved the access code "obvious-fake-access-code"
+      And I logged in with the access code "obvious-fake-access-code"
       And the server answers with the late orders per branch
       And I asked "Welke vestiging heeft de meeste orders te laat geleverd?" about the order file "orders.csv"
       When I select the order file "other-orders.csv"
@@ -194,7 +194,7 @@ Feature: Order analysis
 
     Scenario: Show the missing data for an unsupported question
       Given I open the dashboard
-      And I saved the access code "obvious-fake-access-code"
+      And I logged in with the access code "obvious-fake-access-code"
       And the server answers that the revenue is missing
       When I select the order file "orders.csv"
       And I ask "Wat is de omzet per vestiging?"
@@ -203,7 +203,7 @@ Feature: Order analysis
 
     Scenario: Show the explanation of an unsupported question
       Given I open the dashboard
-      And I saved the access code "obvious-fake-access-code"
+      And I logged in with the access code "obvious-fake-access-code"
       And the server answers that the revenue is missing
       When I select the order file "orders.csv"
       And I ask "Wat is de omzet per vestiging?"
@@ -212,7 +212,7 @@ Feature: Order analysis
 
     Scenario: Show no chart for an unsupported question
       Given I open the dashboard
-      And I saved the access code "obvious-fake-access-code"
+      And I logged in with the access code "obvious-fake-access-code"
       And the server answers with the late orders per branch
       And I asked "Welke vestiging heeft de meeste orders te laat geleverd?" about the order file "orders.csv"
       And the server answers that the revenue is missing
@@ -223,7 +223,7 @@ Feature: Order analysis
 
     Scenario: Show only the explanation when the server names no missing data
       Given I open the dashboard
-      And I saved the access code "obvious-fake-access-code"
+      And I logged in with the access code "obvious-fake-access-code"
       And the server answers that unknown data is missing
       When I select the order file "orders.csv"
       And I ask "Wat is de omzet per vestiging?"
@@ -238,7 +238,7 @@ Feature: Order analysis
 
     Scenario: Show the message of the server for an error
       Given I open the dashboard
-      And I saved the access code "obvious-fake-access-code"
+      And I logged in with the access code "obvious-fake-access-code"
       And the server answers with the error "Te veel vragen. Probeer het over een uur opnieuw." and status 429
       When I select the order file "orders.csv"
       And I ask "Welke vestiging heeft de meeste orders te laat geleverd?"
@@ -247,7 +247,7 @@ Feature: Order analysis
 
     Scenario: Show a message when the server cannot be reached
       Given I open the dashboard
-      And I saved the access code "obvious-fake-access-code"
+      And I logged in with the access code "obvious-fake-access-code"
       And the server cannot be reached
       When I select the order file "orders.csv"
       And I ask "Welke vestiging heeft de meeste orders te laat geleverd?"
@@ -256,7 +256,7 @@ Feature: Order analysis
 
     Scenario: Show a general message for an unknown error
       Given I open the dashboard
-      And I saved the access code "obvious-fake-access-code"
+      And I logged in with the access code "obvious-fake-access-code"
       And the server fails without an error message
       When I select the order file "orders.csv"
       And I ask "Welke vestiging heeft de meeste orders te laat geleverd?"
@@ -265,7 +265,7 @@ Feature: Order analysis
 
     Scenario: Show that the server starts during a slow answer
       Given I open the dashboard
-      And I saved the access code "obvious-fake-access-code"
+      And I logged in with the access code "obvious-fake-access-code"
       And the server answers slowly
       When I select the order file "orders.csv"
       And I ask "Welke vestiging heeft de meeste orders te laat geleverd?"

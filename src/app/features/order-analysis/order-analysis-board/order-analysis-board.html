@@ -1,65 +1,44 @@
 <div class="flex flex-col gap-8">
-  @if (isAccessCodeFormShown()) {
-    <app-access-code-form
-      [hasAccessCode]="accessCodeStore.hasAccessCode()"
-      [isAccessCodeRejected]="accessCodeStore.isAccessCodeRejected()"
-      (accessCodeSaved)="saveAccessCode($event)"
-      (changeCancelled)="closeAccessCodeForm()"
-    />
-  } @else {
-    <button
-      #changeAccessCodeButton
-      hlmBtn
-      variant="outline"
-      size="sm"
-      type="button"
-      class="self-start"
-      (click)="openAccessCodeForm()"
-    >
-      Toegangscode wijzigen
-    </button>
+  <app-order-file-picker
+    [orderFileName]="conversation.orderFileName()"
+    [isOrderFileRejected]="conversation.isOrderFileRejected()"
+    (orderFileSelected)="conversation.selectOrderFile($event)"
+    (orderFileRemoved)="conversation.removeOrderFile()"
+  />
 
-    <app-order-file-picker
-      [orderFileName]="conversation.orderFileName()"
-      [isOrderFileRejected]="conversation.isOrderFileRejected()"
-      (orderFileSelected)="conversation.selectOrderFile($event)"
-      (orderFileRemoved)="conversation.removeOrderFile()"
-    />
+  @if (conversation.hasEarlierQuestions()) {
+    <app-earlier-question-list [earlierQuestions]="conversation.earlierQuestions()" />
+  }
 
-    @if (conversation.hasEarlierQuestions()) {
-      <app-earlier-question-list [earlierQuestions]="conversation.earlierQuestions()" />
-    }
+  <app-question-form
+    [isOrderFileMissing]="conversation.isOrderFileMissing()"
+    [isAsking]="conversation.isAsking()"
+    [isAnswerSlow]="conversation.isAnswerSlow()"
+    (questionAsked)="conversation.askQuestion($event)"
+  />
 
-    <app-question-form
-      [isOrderFileMissing]="conversation.isOrderFileMissing()"
-      [isAsking]="conversation.isAsking()"
-      [isAnswerSlow]="conversation.isAnswerSlow()"
-      (questionAsked)="conversation.askQuestion($event)"
+  @if (conversation.questionError(); as questionError) {
+    <app-question-error-message [questionError]="questionError" />
+  }
+
+  @if (conversation.answeredQuestion(); as answeredQuestion) {
+    <app-late-order-chart
+      [groups]="answeredQuestion.groups"
+      [groupBy]="answeredQuestion.groupBy"
+      [metric]="answeredQuestion.metric"
     />
 
-    @if (conversation.questionError(); as questionError) {
-      <app-question-error-message [questionError]="questionError" />
-    }
+    <app-calculation-explanation
+      [explanation]="answeredQuestion.explanation"
+      [deliveredOrderCount]="conversation.deliveredOrderCount()"
+      [openOrderCount]="answeredQuestion.openOrderCount"
+    />
+  }
 
-    @if (conversation.answeredQuestion(); as answeredQuestion) {
-      <app-late-order-chart
-        [groups]="answeredQuestion.groups"
-        [groupBy]="answeredQuestion.groupBy"
-        [metric]="answeredQuestion.metric"
-      />
-
-      <app-calculation-explanation
-        [explanation]="answeredQuestion.explanation"
-        [deliveredOrderCount]="conversation.deliveredOrderCount()"
-        [openOrderCount]="answeredQuestion.openOrderCount"
-      />
-    }
-
-    @if (conversation.unsupportedQuestion(); as unsupportedQuestion) {
-      <app-missing-data-explanation
-        [missingData]="unsupportedQuestion.missingData"
-        [explanation]="unsupportedQuestion.explanation"
-      />
-    }
+  @if (conversation.unsupportedQuestion(); as unsupportedQuestion) {
+    <app-missing-data-explanation
+      [missingData]="unsupportedQuestion.missingData"
+      [explanation]="unsupportedQuestion.explanation"
+    />
   }
 </div>

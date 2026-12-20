@@ -1,36 +1,23 @@
-<section class="flex flex-col gap-4">
-  <h2 class="text-xl font-semibold">Toegangscode</h2>
-
-  @if (isAccessCodeRejected()) {
-    <div hlmAlert variant="destructive" class="max-w-md">
+<form [formRoot]="accessCodeForm" class="flex flex-col gap-6">
+  @if (accessCodeStore.isAccessCodeRejected()) {
+    <div hlmAlert variant="destructive">
       <ng-icon name="lucideCircleAlert" aria-hidden="true" />
-      <p hlmAlertTitle>De toegangscode is onjuist.</p>
+      <p hlmAlertTitle>De toegangscode is onjuist. Log opnieuw in.</p>
     </div>
   }
 
-  <form [formRoot]="accessCodeForm" class="flex max-w-md flex-col gap-4">
-    <hlm-field>
-      <label hlmFieldLabel for="access-code-input">Typ de toegangscode</label>
-      <input
-        hlmInput
-        id="access-code-input"
-        type="password"
-        autocomplete="off"
-        [formField]="accessCodeForm.accessCode"
-      />
-      <hlm-field-description>
-        Je krijgt de code van de beheerder. De app bewaart de code in deze browser.
-      </hlm-field-description>
-      <hlm-field-error>Vul de toegangscode in.</hlm-field-error>
-    </hlm-field>
+  <hlm-field>
+    <label hlmFieldLabel for="access-code-input">Toegangscode</label>
+    <input
+      hlmInput
+      id="access-code-input"
+      type="password"
+      autocomplete="off"
+      [formField]="accessCodeForm.accessCode"
+    />
+    <hlm-field-description>De app bewaart de code in deze browser.</hlm-field-description>
+    <hlm-field-error>Vul de toegangscode in.</hlm-field-error>
+  </hlm-field>
 
-    <div class="flex gap-2">
-      <button hlmBtn type="submit">Opslaan</button>
-      @if (hasAccessCode()) {
-        <button hlmBtn variant="outline" type="button" (click)="changeCancelled.emit()">
-          Annuleren
-        </button>
-      }
-    </div>
-  </form>
-</section>
+  <button hlmBtn type="submit" class="w-full">Inloggen</button>
+</form>

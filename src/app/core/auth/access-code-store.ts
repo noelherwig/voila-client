@@ -42,7 +42,16 @@ export class AccessCodeStore {
 
   /** Forgets the access code after the server rejected it. The app then asks for a new code. */
   rejectAccessCode(): void {
-    this.accessCodeState.set({ status: 'rejected' });
+    this.forgetAccessCode({ status: 'rejected' });
+  }
+
+  /** Forgets the access code when the user logs out. */
+  removeAccessCode(): void {
+    this.forgetAccessCode({ status: 'missing' });
+  }
+
+  private forgetAccessCode(accessCodeState: AccessCodeState): void {
+    this.accessCodeState.set(accessCodeState);
     try {
       this.storage.removeItem(ACCESS_CODE_STORAGE_KEY);
     } catch {

@@ -1,9 +1,14 @@
+import { TestBed } from '@angular/core/testing';
+import { provideRouter, Router } from '@angular/router';
 import { render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
+import { LOCAL_STORAGE } from '@shared/browser-tokens';
+import { FakeStorage } from '@testing/fake-storage';
+import { ACCESS_CODE_STORAGE_KEY, AccessCodeStore } from '../access-code-store';
 import { AccessCodeForm } from './access-code-form';
 
 const EMPTY_ACCESS_CODE_MESSAGE = 'Vul de toegangscode in.';
-const WRONG_ACCESS_CODE_MESSAGE = 'De toegangscode is onjuist.';
+const WRONG_ACCESS_CODE_MESSAGE = 'De toegangscode is onjuist. Log opnieuw in.';
 
 describe('AccessCodeForm', () => {
   describe('Access code field', () => {
@@ -19,86 +24,112 @@ describe('AccessCodeForm', () => {
       expect(getAccessCodeField()).toBeRequired();
     });
 
-    it('should show no message before the user saves', async () => {
+    it('should tell the user that the browser keeps the access code', async () => {
       await renderForm();
 
-      expect(screen.queryByText(EMPTY_ACCESS_CODE_MESSAGE)).not.toBeInTheDocument();
+      expect(getAccessCodeField()).toHaveAccessibleDescription(
+        'De app bewaart de code in deze browser.',
+      );
+    });
+
+    it('should move the focus to the field', async () => {
+      await renderForm();
+
+      expect(getAccessCodeField()).toHaveFocus();
+    });
+
+    it('should show no message before the user logs in', async () => {
+      await renderForm();
+
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     });
   });
 
-  describe('Saved access code', () => {
-    it('should emit the access code that the user saves', async () => {
+  describe('Login', () => {
+    it('should save the access code when the user logs in', async () => {
       const user = userEvent.setup();
-      const { accessCodeSavedSpy } = await renderForm();
+      const { fakeStorage } = await renderForm();
       await user.type(getAccessCodeField(), 'obvious-fake-access-code');
 
-      await user.click(screen.getByRole('button', { name: 'Opslaan' }));
+      await user.click(screen.getByRole('button', { name: 'Inloggen' }));
 
-      expect(accessCodeSavedSpy).toHaveBeenCalledWith('obvious-fake-access-code');
+      expect(fakeStorage.getItem(ACCESS_CODE_STORAGE_KEY)).toBe('obvious-fake-access-code');
     });
 
-    it('should save the access code with the Enter key', async () => {
+    it('should open the dashboard after the login', async () => {
       const user = userEvent.setup();
-      const { accessCodeSavedSpy } = await renderForm();
+      const { navigateByUrlSpy } = await renderForm();
+      await user.type(getAccessCodeField(), 'obvious-fake-access-code');
+
+      await user.click(screen.getByRole('button', { name: 'Inloggen' }));
+
+      expect(navigateByUrlSpy).toHaveBeenCalledWith('/');
+    });
+
+    it('should log in with the Enter key', async () => {
+      const user = userEvent.setup();
+      const { fakeStorage } = await renderForm();
 
       await user.type(getAccessCodeField(), 'obvious-fake-access-code{Enter}');
 
-      expect(accessCodeSavedSpy).toHaveBeenCalledWith('obvious-fake-access-code');
+      expect(fakeStorage.getItem(ACCESS_CODE_STORAGE_KEY)).toBe('obvious-fake-access-code');
     });
 
     it('should remove the spaces around the access code', async () => {
       const user = userEvent.setup();
-      const { accessCodeSavedSpy } = await renderForm();
+      const { fakeStorage } = await renderForm();
 
       await user.type(getAccessCodeField(), '  obvious-fake-access-code  {Enter}');
 
-      expect(accessCodeSavedSpy).toHaveBeenCalledWith('obvious-fake-access-code');
+      expect(fakeStorage.getItem(ACCESS_CODE_STORAGE_KEY)).toBe('obvious-fake-access-code');
     });
   });
 
   describe('Empty access code', () => {
-    it('should show a message and emit nothing for an empty access code', async () => {
+    it('should show a message and not log in for an empty access code', async () => {
       const user = userEvent.setup();
-      const { accessCodeSavedSpy } = await renderForm();
+      const { fakeStorage, navigateByUrlSpy } = await renderForm();
 
-      await user.click(screen.getByRole('button', { name: 'Opslaan' }));
+      await user.click(screen.getByRole('button', { name: 'Inloggen' }));
 
       expect(screen.getByRole('alert')).toHaveTextContent(EMPTY_ACCESS_CODE_MESSAGE);
-      expect(accessCodeSavedSpy).not.toHaveBeenCalled();
+      expect(fakeStorage.getItem(ACCESS_CODE_STORAGE_KEY)).toBeNull();
+      expect(navigateByUrlSpy).not.toHaveBeenCalled();
     });
 
-    it('should show a message and emit nothing for an access code of only spaces', async () => {
+    it('should show a message and not log in for an access code of only spaces', async () => {
       const user = userEvent.setup();
-      const { accessCodeSavedSpy } = await renderForm();
+      const { fakeStorage, navigateByUrlSpy } = await renderForm();
 
       await user.type(getAccessCodeField(), '   {Enter}');
 
       expect(screen.getByRole('alert')).toHaveTextContent(EMPTY_ACCESS_CODE_MESSAGE);
-      expect(accessCodeSavedSpy).not.toHaveBeenCalled();
+      expect(fakeStorage.getItem(ACCESS_CODE_STORAGE_KEY)).toBeNull();
+      expect(navigateByUrlSpy).not.toHaveBeenCalled();
     });
 
     it('should mark the field as invalid and describe it with the message', async () => {
       const user = userEvent.setup();
       await renderForm();
 
-      await user.click(screen.getByRole('button', { name: 'Opslaan' }));
+      await user.click(screen.getByRole('button', { name: 'Inloggen' }));
 
       expect(getAccessCodeField()).toHaveAttribute('aria-invalid', 'true');
       expect(getAccessCodeField()).toHaveAccessibleDescription(/Vul de toegangscode in\./);
     });
 
-    it('should move the focus to the field after an empty save', async () => {
+    it('should move the focus back to the field after an empty login', async () => {
       const user = userEvent.setup();
       await renderForm();
 
-      await user.click(screen.getByRole('button', { name: 'Opslaan' }));
+      await user.click(screen.getByRole('button', { name: 'Inloggen' }));
 
       expect(getAccessCodeField()).toHaveFocus();
     });
 
     it('should show the message when the empty field loses the focus', async () => {
       const user = userEvent.setup();
-      await renderForm({ hasAccessCode: true });
+      await renderForm();
 
       await user.tab();
 
@@ -108,7 +139,7 @@ describe('AccessCodeForm', () => {
     it('should remove the message when the user types an access code', async () => {
       const user = userEvent.setup();
       await renderForm();
-      await user.click(screen.getByRole('button', { name: 'Opslaan' }));
+      await user.click(screen.getByRole('button', { name: 'Inloggen' }));
 
       await user.type(getAccessCodeField(), 'obvious-fake-access-code');
 
@@ -116,73 +147,43 @@ describe('AccessCodeForm', () => {
     });
   });
 
-  describe('Change of the access code', () => {
-    it('should show no cancel button on the first visit', async () => {
-      await renderForm();
-
-      expect(screen.queryByRole('button', { name: 'Annuleren' })).not.toBeInTheDocument();
-    });
-
-    it('should emit a cancel when the user cancels the change', async () => {
-      const user = userEvent.setup();
-      const { changeCancelledSpy } = await renderForm({ hasAccessCode: true });
-
-      await user.click(screen.getByRole('button', { name: 'Annuleren' }));
-
-      expect(changeCancelledSpy).toHaveBeenCalledOnce();
-    });
-
-    it('should move the focus to the field when the user changes the access code', async () => {
-      await renderForm({ hasAccessCode: true });
-
-      expect(getAccessCodeField()).toHaveFocus();
-    });
-
-    it('should not move the focus to the field on the first visit', async () => {
-      await renderForm();
-
-      expect(getAccessCodeField()).not.toHaveFocus();
-    });
-  });
-
   describe('Rejected access code', () => {
-    it('should show no message about a wrong access code by default', async () => {
-      await renderForm();
-
-      expect(screen.queryByText(WRONG_ACCESS_CODE_MESSAGE)).not.toBeInTheDocument();
-    });
-
     it('should show a message when the server rejected the access code', async () => {
       await renderForm({ isAccessCodeRejected: true });
 
       expect(screen.getByRole('alert')).toHaveTextContent(WRONG_ACCESS_CODE_MESSAGE);
     });
 
-    it('should move the focus to the field when the server rejected the access code', async () => {
+    it('should hide the message after the user logs in again', async () => {
+      const user = userEvent.setup();
       await renderForm({ isAccessCodeRejected: true });
 
-      expect(getAccessCodeField()).toHaveFocus();
+      await user.type(getAccessCodeField(), 'obvious-fake-access-code{Enter}');
+
+      expect(screen.queryByText(WRONG_ACCESS_CODE_MESSAGE)).not.toBeInTheDocument();
     });
   });
 });
 
-async function renderForm(
-  inputs: { hasAccessCode?: boolean; isAccessCodeRejected?: boolean } = {},
-) {
-  const accessCodeSavedSpy = vi.fn();
-  const changeCancelledSpy = vi.fn();
+async function renderForm(options: { isAccessCodeRejected?: boolean } = {}) {
+  const fakeStorage = new FakeStorage();
 
   await render(AccessCodeForm, {
-    inputs: {
-      hasAccessCode: inputs.hasAccessCode ?? false,
-      isAccessCodeRejected: inputs.isAccessCodeRejected ?? false,
+    providers: [provideRouter([]), { provide: LOCAL_STORAGE, useValue: fakeStorage }],
+    configureTestBed: (testBed) => {
+      if (options.isAccessCodeRejected) {
+        testBed.inject(AccessCodeStore).rejectAccessCode();
+      }
     },
-    on: { accessCodeSaved: accessCodeSavedSpy, changeCancelled: changeCancelledSpy },
   });
 
-  return { accessCodeSavedSpy, changeCancelledSpy };
+  const navigateByUrlSpy = vi
+    .spyOn(TestBed.inject(Router), 'navigateByUrl')
+    .mockResolvedValue(true);
+
+  return { fakeStorage, navigateByUrlSpy };
 }
 
 function getAccessCodeField(): HTMLInputElement {
-  return screen.getByLabelText('Typ de toegangscode');
+  return screen.getByLabelText('Toegangscode');
 }

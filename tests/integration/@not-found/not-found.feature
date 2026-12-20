@@ -7,7 +7,9 @@ Feature: Not-found page
     And the page has no accessibility violations
 
   Scenario: The back link opens the dashboard
-    Given I open the page "/does-not-exist"
+    Given I open the dashboard
+    And I logged in with the access code "obvious-fake-access-code"
+    And I open the page "/does-not-exist"
     When I follow the link "Naar de startpagina"
     Then I am on the page "/"
     And the main heading is "Voilà AI Dashboard"
