@@ -1,0 +1,25 @@
+# Keeps a "Release PR" open. The Release PR updates the version and CHANGELOG.md.
+# A merge of that PR makes a GitHub Release and a version tag.
+#
+# A PR from the default GITHUB_TOKEN does not start other workflows. CI then does not run on the
+# Release PR. To change this, add a fine-grained token (contents + pull requests: read/write) as
+# the RELEASE_PLEASE_TOKEN secret. Without the secret, the workflow uses the default token.
+name: Release Please
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  release-please:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: googleapis/release-please-action@551209b7dd10cb61b2fbcdce28aa097d1e689759 # v5.0.3
+        with:
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+          token: ${{ secrets.RELEASE_PLEASE_TOKEN || github.token }}

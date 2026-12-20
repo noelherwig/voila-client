@@ -1,0 +1,14 @@
+packages:
+  - '.'
+
+allowBuilds:
+  nx: false
+  '@parcel/watcher': false
+  esbuild: false
+  lmdb: false
+  msgpackr-extract: false
+
+auditConfig:
+  ignoreGhsas:
+    # zod 3 in @spartan-ng/cli. Only the local generator uses it. Remove this entry when the CLI uses zod 4.
+    - GHSA-mrhx-c7xc-m3w5

@@ -1,0 +1,8 @@
+dist
+coverage
+.angular
+playwright-report
+test-results
+.features-gen
+pnpm-lock.yaml
+CHANGELOG.md

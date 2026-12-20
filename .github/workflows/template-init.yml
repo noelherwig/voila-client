@@ -1,0 +1,44 @@
+# Runs one time, on the first push of a repository from "Use this template".
+# Renames the app to the name of the new repository. Resets the version and the changelog.
+# The workflow does not run again. You can remove this file after the first run.
+# The workflow does not change workflow files. The default GITHUB_TOKEN cannot change them.
+name: Template init
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  init:
+    if: github.run_number == 1 && !github.event.repository.is_template
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Rename app to repository name
+        env:
+          REPO_NAME: ${{ github.event.repository.name }}
+        run: |
+          slug="$(echo "$REPO_NAME" | tr '[:upper:]' '[:lower:]')"
+          title="$(echo "$slug" | sed -E 's/[-_.]+/ /g; s/\b(.)/\u\1/g')"
+          echo "Renaming to '$title' ($slug)"
+          git grep -lz -e 'angular-spartan-template' -e 'Angular Spartan Template' -- \
+            ':!.github/' ':!CHANGELOG.md' ':!pnpm-lock.yaml' \
+            | xargs -0 -r sed -i -e "s/angular-spartan-template/$slug/g" -e "s/Angular Spartan Template/$title/g"
+
+      - name: Reset version and changelog
+        run: |
+          node -e "const f='package.json';const p=require('./'+f);p.version='0.1.0';require('fs').writeFileSync(f,JSON.stringify(p,null,2)+'\n')"
+          printf '{\n  ".": "0.1.0"\n}\n' > .release-please-manifest.json
+          rm -f CHANGELOG.md
+
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "chore: initialize repository from template"
+          git push

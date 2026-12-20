@@ -1,0 +1,54 @@
+# Checks the workflow rules of CONTRIBUTING.md on each pull request:
+# - The PR title follows Conventional Commits. GitHub squash-merges each PR. The PR title becomes
+#   the commit on main. release-please reads these commits.
+# - The PR description closes an issue: "Closes #<issue>".
+# - An ADR records each new dependency.
+name: PR checks
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  conventional-title:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: amannn/action-semantic-pull-request@66e72920af32222769c386d81f89656ebcb6d6d5 # v6.1.4
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  linked-issue:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version-file: .nvmrc
+          # The job installs no packages. Without this option, setup-node looks for pnpm.
+          package-manager-cache: false
+      # The description goes into an environment variable. The shell does not run its text.
+      - run: node scripts/check-linked-issue.mjs
+        env:
+          PR_DESCRIPTION: ${{ github.event.pull_request.body }}
+          PR_AUTHOR_TYPE: ${{ github.event.pull_request.user.type }}
+          PR_HEAD_BRANCH: ${{ github.head_ref }}
+
+  dependency-adr:
+    runs-on: ubuntu-latest
+    steps:
+      # The script compares package.json with the base branch. It needs the full history.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version-file: .nvmrc
+          # The job installs no packages. Without this option, setup-node looks for pnpm.
+          package-manager-cache: false
+      - run: node scripts/check-dependency-adr.mjs "origin/$BASE_BRANCH"
+        env:
+          BASE_BRANCH: ${{ github.base_ref }}

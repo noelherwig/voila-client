@@ -1,0 +1,7 @@
+# Do not commit on main. Each change goes through a branch and a pull request (CONTRIBUTING.md).
+if [ "$(git symbolic-ref --short -q HEAD)" = "main" ]; then
+  echo "Do not commit on main. Make a branch first: git switch -c <type>/<name>" >&2
+  exit 1
+fi
+
+pnpm exec lint-staged

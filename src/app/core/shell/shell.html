@@ -1,0 +1,25 @@
+<a
+  href="#main-content"
+  (click)="focusMainContent($event)"
+  class="sr-only rounded-md bg-background px-4 py-2 text-foreground focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50"
+>
+  Skip to content
+</a>
+
+<div class="flex min-h-dvh flex-col bg-background text-foreground">
+  <header class="border-b border-border">
+    <div class="mx-auto flex h-14 max-w-5xl items-center justify-between px-4">
+      <a routerLink="/" class="font-semibold">{{ appName }}</a>
+      <app-theme-toggle />
+    </div>
+  </header>
+
+  <main
+    #mainContent
+    id="main-content"
+    tabindex="-1"
+    class="mx-auto w-full max-w-5xl flex-1 px-4 py-10"
+  >
+    <router-outlet />
+  </main>
+</div>
