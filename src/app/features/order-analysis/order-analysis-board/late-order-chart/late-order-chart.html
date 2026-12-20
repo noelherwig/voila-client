@@ -5,25 +5,27 @@
 
   <tanstack-chart hlmChart [options]="chartOptions()" />
 
-  <table hlmTable class="sr-only">
-    <caption>
-      {{
-        caption()
-      }}
-    </caption>
-    <thead hlmTHead>
-      <tr hlmTr>
-        <th hlmTh scope="col">{{ groupColumnHeader() }}</th>
-        <th hlmTh scope="col">Aantal te laat</th>
-      </tr>
-    </thead>
-    <tbody hlmTBody>
-      @for (group of groups(); track group.name) {
+  <div class="sr-only">
+    <table hlmTable>
+      <caption>
+        {{
+          caption()
+        }}
+      </caption>
+      <thead hlmTHead>
         <tr hlmTr>
-          <th hlmTh scope="row">{{ group.name }}</th>
-          <td hlmTd>{{ group.lateCount }}</td>
+          <th hlmTh scope="col">{{ groupColumnHeader() }}</th>
+          <th hlmTh scope="col">Aantal te laat</th>
         </tr>
-      }
-    </tbody>
-  </table>
+      </thead>
+      <tbody hlmTBody>
+        @for (group of groups(); track group.name) {
+          <tr hlmTr>
+            <th hlmTh scope="row">{{ group.name }}</th>
+            <td hlmTd>{{ group.lateCount }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
 </figure>

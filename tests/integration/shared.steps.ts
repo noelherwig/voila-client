@@ -42,6 +42,16 @@ Then('the main heading is {string}', async ({ page }, text: string) => {
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(text);
 });
 
+Then('the page does not scroll sideways', async ({ page }) => {
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      ),
+    )
+    .toBe(0);
+});
+
 Then('the page has no accessibility violations', async ({ expectAccessible }) => {
   await expectAccessible();
 });
