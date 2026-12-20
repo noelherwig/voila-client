@@ -208,7 +208,7 @@ for example a comparison.
   [State of a feature](#state-of-a-feature).
 - Do not use `window`, `document`, `localStorage` or `matchMedia` directly in components or
   services. Inject them through `DOCUMENT` or an `InjectionToken`. An example is
-  `core/theme/theme-tokens.ts`.
+  `shared/browser-tokens.ts`.
 - Write all UI text in Dutch, directly in the templates. This includes `aria-label` and `title`.
   The users of the app are Dutch, and the app needs only one language. A second language later
   needs a translation layer.

@@ -1,7 +1,9 @@
 import { DOCUMENT } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { LOCAL_STORAGE } from '@shared/browser-tokens';
 import { FakeMediaQuery } from '@testing/fake-media-query';
-import { PREFERS_DARK_QUERY, THEME_STORAGE } from './theme-tokens';
+import { FakeStorage } from '@testing/fake-storage';
+import { PREFERS_DARK_QUERY } from './theme-tokens';
 import { THEME_STORAGE_KEY, ThemeSettings } from './theme-settings';
 
 describe('ThemeSettings', () => {
@@ -51,7 +53,7 @@ describe('ThemeSettings', () => {
 
   describe('Unavailable storage', () => {
     it('should fall back to "system" when storage cannot be read', () => {
-      provideFakes({ fakeStorage: createBlockedStorage() });
+      provideFakes({ fakeStorage: new FakeStorage({}, true) });
 
       const themeSettings = createThemeSettings();
 
@@ -59,7 +61,7 @@ describe('ThemeSettings', () => {
     });
 
     it('should keep working when storage cannot be written', () => {
-      provideFakes({ fakeStorage: createBlockedStorage() });
+      provideFakes({ fakeStorage: new FakeStorage({}, true) });
       const themeSettings = createThemeSettings();
 
       themeSettings.setPreference('dark');
@@ -109,26 +111,17 @@ describe('ThemeSettings', () => {
   });
 });
 
-function createBlockedStorage(): Storage {
-  return {
-    getItem: () => {
-      throw new Error('blocked');
-    },
-    setItem: () => {
-      throw new Error('blocked');
-    },
-  } as unknown as Storage;
-}
-
 function provideFakes(
   options: { stored?: string | null; isSystemDark?: boolean; fakeStorage?: Storage } = {},
 ) {
-  const fakeStorage = options.fakeStorage ?? createFakeStorage(options.stored ?? null);
+  const fakeStorage =
+    options.fakeStorage ??
+    new FakeStorage(options.stored ? { [THEME_STORAGE_KEY]: options.stored } : {});
   const fakeMediaQuery = new FakeMediaQuery(options.isSystemDark ?? false);
 
   TestBed.configureTestingModule({
     providers: [
-      { provide: THEME_STORAGE, useValue: fakeStorage },
+      { provide: LOCAL_STORAGE, useValue: fakeStorage },
       { provide: PREFERS_DARK_QUERY, useValue: fakeMediaQuery },
     ],
   });
@@ -144,15 +137,4 @@ function createThemeSettings(): ThemeSettings {
 
 function getRootElement(): HTMLElement {
   return TestBed.inject(DOCUMENT).documentElement;
-}
-
-function createFakeStorage(stored: string | null): Pick<Storage, 'getItem' | 'setItem'> {
-  let storedValue = stored;
-
-  return {
-    getItem: () => storedValue,
-    setItem: (_key: string, newValue: string) => {
-      storedValue = newValue;
-    },
-  };
 }

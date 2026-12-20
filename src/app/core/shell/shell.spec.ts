@@ -2,8 +2,10 @@ import { provideRouter } from '@angular/router';
 import { lucideChessKnight } from '@ng-icons/lucide';
 import { render, screen, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
+import { LOCAL_STORAGE } from '@shared/browser-tokens';
 import { FakeMediaQuery } from '@testing/fake-media-query';
-import { PREFERS_DARK_QUERY, THEME_STORAGE } from '../theme/theme-tokens';
+import { FakeStorage } from '@testing/fake-storage';
+import { PREFERS_DARK_QUERY } from '../theme/theme-tokens';
 import { Shell } from './shell';
 
 /** Finds the `d` attribute of each `<path>` in SVG markup. */
@@ -59,7 +61,7 @@ async function renderShell() {
   return render(Shell, {
     providers: [
       provideRouter([]),
-      { provide: THEME_STORAGE, useValue: { getItem: () => null, setItem: () => undefined } },
+      { provide: LOCAL_STORAGE, useValue: new FakeStorage() },
       { provide: PREFERS_DARK_QUERY, useValue: new FakeMediaQuery(false) },
     ],
   });

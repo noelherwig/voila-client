@@ -51,9 +51,10 @@ src/
 │   │   ├── error-handling/    GlobalErrorHandler
 │   │   ├── http/              HTTP interceptors (errorInterceptor)
 │   │   ├── shell/             Shell component (header, skip link, <router-outlet>)
-│   │   └── theme/             ThemeSettings, browser API tokens, theme types
+│   │   └── theme/             ThemeSettings, the media query token, theme types
 │   │       └── theme-toggle/  ThemeToggle component
 │   ├── shared/                reusable code without business logic
+│   │   └── browser-tokens.ts  WINDOW and LOCAL_STORAGE
 │   ├── pages/                 one folder for each route target
 │   │   ├── dashboard/         start page: heading and the order analysis (Dashboard)
 │   │   └── not-found/         page for the wildcard route (NotFound)
@@ -149,8 +150,18 @@ loads `pages/not-found`. Each route sets its own `title` from `APP_NAME` in `cor
 ## Browser APIs
 
 The app gets the browser APIs through `DOCUMENT` and `InjectionToken`s. The rule is in
-[code-style.md](./code-style.md#angular). The theme tokens are in `core/theme/theme-tokens.ts`.
-Unit tests replace the tokens with fakes, for example `src/testing/fake-media-query.ts`.
+[code-style.md](./code-style.md#angular).
+
+| Token                | Location                     | Gives                                                  |
+| -------------------- | ---------------------------- | ------------------------------------------------------ |
+| `WINDOW`             | `shared/browser-tokens.ts`   | The window of the document. It fails without a window. |
+| `LOCAL_STORAGE`      | `shared/browser-tokens.ts`   | The local storage of `WINDOW`                          |
+| `PREFERS_DARK_QUERY` | `core/theme/theme-tokens.ts` | The media query for the dark color scheme of `WINDOW`  |
+
+- Make a new token from `WINDOW`. Do not read `defaultView` again.
+- Each service keeps its own key in `LOCAL_STORAGE`.
+- Unit tests replace the tokens with fakes: `src/testing/fake-storage.ts` and
+  `src/testing/fake-media-query.ts`.
 
 ## Theme and styling
 
