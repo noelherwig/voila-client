@@ -23,7 +23,9 @@
       "@shared/*": ["./src/app/shared/*"],
       "@features/*": ["./src/app/features/*"],
       "@pages/*": ["./src/app/pages/*"],
-      "@testing/*": ["./src/testing/*"]
+      "@testing/*": ["./src/testing/*"],
+      "@spartan-ng/helm/attachment": ["./libs/ui/attachment/src/index.ts"],
+      "@spartan-ng/helm/alert": ["./libs/ui/alert/src/index.ts"]
     }
   },
   "angularCompilerOptions": {

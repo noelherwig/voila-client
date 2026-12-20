@@ -55,9 +55,10 @@ src/
 │   │       └── theme-toggle/  ThemeToggle component
 │   ├── shared/                reusable code without business logic
 │   ├── pages/                 one folder for each route target
-│   │   ├── home/              temporary home page (Home)
+│   │   ├── dashboard/         start page: heading and the order analysis (Dashboard)
 │   │   └── not-found/         page for the wildcard route (NotFound)
 │   └── features/              domain code: one folder for each area
+│       └── order-analysis/    Conversation (state) and OrderAnalysisBoard with its children
 └── testing/                   test setup and test helpers
 libs/ui/                       generated Spartan helm components (@spartan-ng/helm/<name>)
 tests/                         Playwright BDD features and steps (integration and e2e)

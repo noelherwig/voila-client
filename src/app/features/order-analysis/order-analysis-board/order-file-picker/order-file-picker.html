@@ -1,0 +1,50 @@
+<section class="flex flex-col gap-4">
+  <div class="flex flex-col gap-1">
+    <h2 class="text-xl font-semibold">CSV-bestand</h2>
+    <p class="text-sm text-muted-foreground">Kies het CSV-bestand met de orders.</p>
+  </div>
+
+  <input
+    #fileInput
+    type="file"
+    accept=".csv"
+    aria-label="CSV-bestand"
+    class="hidden"
+    (change)="emitSelectedFile($event)"
+  />
+
+  <div>
+    <button #chooseButton hlmBtn variant="outline" type="button" (click)="openFileDialog()">
+      <ng-icon name="lucideUpload" aria-hidden="true" />
+      CSV-bestand kiezen
+    </button>
+  </div>
+
+  @if (isOrderFileRejected()) {
+    <div hlmAlert variant="destructive" class="max-w-md">
+      <ng-icon name="lucideCircleAlert" aria-hidden="true" />
+      <p hlmAlertTitle>Kies een CSV-bestand.</p>
+    </div>
+  }
+
+  @if (orderFileName(); as selectedFileName) {
+    <div hlmAttachment role="group" aria-label="Gekozen CSV-bestand" class="w-full max-w-md">
+      <div hlmAttachmentMedia>
+        <ng-icon name="lucideFileSpreadsheet" aria-hidden="true" />
+      </div>
+      <div hlmAttachmentContent>
+        <span hlmAttachmentTitle>{{ selectedFileName }}</span>
+        <span hlmAttachmentDescription>CSV-bestand</span>
+      </div>
+      <div hlmAttachmentActions>
+        <button
+          hlmAttachmentAction
+          aria-label="CSV-bestand verwijderen"
+          (click)="removeOrderFile()"
+        >
+          <ng-icon name="lucideX" aria-hidden="true" />
+        </button>
+      </div>
+    </div>
+  }
+</section>

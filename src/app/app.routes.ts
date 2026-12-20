@@ -5,7 +5,8 @@ export const routes: Routes = [
   {
     path: '',
     title: APP_NAME,
-    loadComponent: () => import('./pages/home/home').then((homeModule) => homeModule.Home),
+    loadComponent: () =>
+      import('./pages/dashboard/dashboard').then((dashboardModule) => dashboardModule.Dashboard),
   },
   {
     path: '**',

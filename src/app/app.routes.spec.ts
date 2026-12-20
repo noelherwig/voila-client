@@ -11,7 +11,7 @@ describe('routes', () => {
     document.documentElement.style.colorScheme = '';
   });
 
-  it('should show the home page at the root URL', async () => {
+  it('should show the dashboard at the root URL', async () => {
     const view = await renderApp();
 
     await view.navigate('/');

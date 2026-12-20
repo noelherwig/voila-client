@@ -36,8 +36,8 @@ then stays small.
 
 | Order | Slice                                                      | Adds                                                      |
 | ----- | ---------------------------------------------------------- | --------------------------------------------------------- |
-| 1     | Select an order file (new issue)                           | The page, the feature, `Conversation`                     |
-| 2     | Save the access code (split from #12)                      | `core/access-code/`                                       |
+| 1     | Select an order file (#21)                                 | The page, the feature, `Conversation`                     |
+| 2     | Save the access code (#22)                                 | `core/access-code/`                                       |
 | 3     | Ask a question about an order file (#12, without the code) | `OrderAnalysisApi`, the chart, the e2e setup              |
 | 4     | Show the late percentage with the order count (#13)        | The percentage and the order count in the chart           |
 | 5     | Explain the calculation (#14)                              | The explanation, the delivered orders and the open orders |

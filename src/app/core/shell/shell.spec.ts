@@ -38,7 +38,7 @@ describe('Shell', () => {
     expect(skipLinkClick.defaultPrevented).toBe(true);
   });
 
-  it('should link the app name to the home page', async () => {
+  it('should link the app name to the dashboard', async () => {
     await renderShell();
 
     expect(screen.getByRole('link', { name: 'Voilà AI Dashboard' })).toHaveAttribute('href', '/');
