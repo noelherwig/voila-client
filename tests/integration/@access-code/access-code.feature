@@ -4,7 +4,7 @@ Feature: Save the access code
 
   Scenario: Ask for the access code on the first visit
     Given I open the dashboard
-    Then I see the field "Toegangscode"
+    Then I see the field "Typ de toegangscode"
     And I see the hint "Je krijgt de code van de beheerder."
     And the page has no accessibility violations
 
@@ -19,7 +19,7 @@ Feature: Save the access code
     And I saved the access code "obvious-fake-access-code"
     When I reload the page
     Then I see the field "CSV-bestand kiezen"
-    And I do not see the field "Toegangscode"
+    And I do not see the field "Typ de toegangscode"
     And the page has no accessibility violations
 
   Scenario: Do not save an empty access code
@@ -33,7 +33,7 @@ Feature: Save the access code
     Given I open the dashboard
     And I saved the access code "obvious-fake-access-code"
     When I choose "Toegangscode wijzigen"
-    Then I see the field "Toegangscode"
+    Then I see the field "Typ de toegangscode"
     And the page has no accessibility violations
 
   Scenario: Keep the access code when I cancel the change

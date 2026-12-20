@@ -184,5 +184,5 @@ async function renderForm(
 }
 
 function getAccessCodeField(): HTMLInputElement {
-  return screen.getByLabelText('Toegangscode');
+  return screen.getByLabelText('Typ de toegangscode');
 }

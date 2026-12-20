@@ -15,7 +15,7 @@ Given('I saved the access code of the server', async ({ page }) => {
     throw new Error('Set VOILA_ACCESS_CODE to the access code of the server.');
   }
 
-  await page.getByLabel('Toegangscode', { exact: true }).fill(accessCode);
+  await page.getByLabel('Typ de toegangscode', { exact: true }).fill(accessCode);
   await page.getByRole('button', { name: 'Opslaan' }).click();
   await expect(page.getByLabel('CSV-bestand kiezen')).toBeVisible();
 });

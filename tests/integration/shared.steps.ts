@@ -9,7 +9,7 @@ Given('I open the page {string}', async ({ page }, path: string) => {
 });
 
 Given('I saved the access code {string}', async ({ page }, accessCode: string) => {
-  await page.getByLabel('Toegangscode', { exact: true }).fill(accessCode);
+  await page.getByLabel('Typ de toegangscode', { exact: true }).fill(accessCode);
   await page.getByRole('button', { name: 'Opslaan' }).click();
   await expect(page.getByLabel('CSV-bestand kiezen')).toBeVisible();
 });

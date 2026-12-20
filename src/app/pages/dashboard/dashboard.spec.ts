@@ -13,7 +13,7 @@ describe('Dashboard', () => {
   it('should show the order analysis', async () => {
     await renderDashboard();
 
-    expect(screen.getByLabelText('Toegangscode')).toBeInTheDocument();
+    expect(screen.getByLabelText('Typ de toegangscode')).toBeInTheDocument();
   });
 });
 

@@ -106,5 +106,5 @@ async function renderForm(inputs: { isOrderFileMissing?: boolean } = {}) {
 }
 
 function getQuestionField(): HTMLTextAreaElement {
-  return screen.getByLabelText('Vraag');
+  return screen.getByLabelText('Typ je vraag');
 }

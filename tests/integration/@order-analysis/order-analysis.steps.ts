@@ -52,7 +52,7 @@ Given('the server rejects the access code', async ({ page }) => {
 });
 
 When('I ask {string}', async ({ page }, question: string) => {
-  await page.getByLabel('Vraag', { exact: true }).fill(question);
+  await page.getByLabel('Typ je vraag', { exact: true }).fill(question);
   await page.getByRole('button', { name: 'Vraag stellen' }).click();
 });
 

@@ -81,5 +81,5 @@ Feature: Order analysis
       When I select the order file "orders.csv"
       And I ask "Welke vestiging heeft de meeste orders te laat geleverd?"
       Then I see the message "De toegangscode is onjuist."
-      And I see the field "Toegangscode"
+      And I see the field "Typ de toegangscode"
       And the page has no accessibility violations
