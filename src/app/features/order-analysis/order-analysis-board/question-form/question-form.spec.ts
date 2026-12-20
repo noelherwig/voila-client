@@ -14,6 +14,18 @@ describe('QuestionForm', () => {
       expect(getQuestionField()).toBeRequired();
     });
 
+    it('should ask for a question before the first answer', async () => {
+      await renderForm();
+
+      expect(screen.getByLabelText('Typ je vraag')).toBeInTheDocument();
+    });
+
+    it('should ask for a follow-up question after the first answer', async () => {
+      await renderForm({ hasEarlierQuestions: true });
+
+      expect(screen.getByLabelText('Stel een vervolgvraag')).toBeInTheDocument();
+    });
+
     it('should show no message before the user asks', async () => {
       await renderForm();
 
@@ -176,11 +188,14 @@ describe('QuestionForm', () => {
   });
 });
 
-async function renderForm(inputs: { isAsking?: boolean; isAnswerSlow?: boolean } = {}) {
+async function renderForm(
+  inputs: { hasEarlierQuestions?: boolean; isAsking?: boolean; isAnswerSlow?: boolean } = {},
+) {
   const questionAskedSpy = vi.fn();
 
   await render(QuestionForm, {
     inputs: {
+      hasEarlierQuestions: inputs.hasEarlierQuestions ?? false,
       isAsking: inputs.isAsking ?? false,
       isAnswerSlow: inputs.isAnswerSlow ?? false,
     },

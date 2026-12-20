@@ -6,6 +6,9 @@ import { HlmCardImports } from '@spartan-ng/helm/card';
 import { type AnsweredQuestion, type GroupBy, type Metric } from '@open-api/voila-server';
 import { LateOrderChart } from './late-order-chart/late-order-chart';
 
+/** The number of the next answer card. Each card then has unique ids for its heading and summary. */
+let nextAnswerCardNumber = 0;
+
 /**
  * The Dutch UI text of each metric. The card builds its texts from the metric of the answer, so
  * this text is not in the template. The drawn chart also needs its accessible name as a string.
@@ -47,6 +50,11 @@ export class AnswerCard {
   readonly question = input.required<string>();
   readonly answeredQuestion = input.required<AnsweredQuestion>();
   readonly deliveredOrderCount = input.required<number>();
+
+  private readonly answerCardNumber = (nextAnswerCardNumber++).toString();
+
+  protected readonly headingId = `answer-card-heading-${this.answerCardNumber}`;
+  protected readonly summaryId = `answer-card-summary-${this.answerCardNumber}`;
 
   private readonly metricTexts = computed(() => METRIC_TEXTS[this.answeredQuestion().metric]);
   private readonly groupingTexts = computed(() => GROUPING_TEXTS[this.answeredQuestion().groupBy]);

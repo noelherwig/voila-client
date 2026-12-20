@@ -9,10 +9,11 @@ import { HlmInputGroupImports } from '@spartan-ng/helm/input-group';
 import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
 
 /**
- * Lets the user ask a question in Dutch about the order file, in a chat input. Enter sends the
- * question, and Shift+Enter adds a new line. It rejects an empty question. While a question waits
- * for its answer, it disables the send button and shows a spinner. For a slow answer, it tells the
- * user that the server can need a minute to start.
+ * Lets the user ask a question in Dutch about the order file, in a chat input. After the first
+ * answer, it asks for a follow-up question. Enter sends the question, and Shift+Enter adds a new
+ * line. It rejects an empty question. While a question waits for its answer, it disables the send
+ * button and shows a spinner. For a slow answer, it tells the user that the server can need a
+ * minute to start.
  */
 @Component({
   selector: 'app-question-form',
@@ -30,6 +31,7 @@ import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
   templateUrl: './question-form.html',
 })
 export class QuestionForm {
+  readonly hasEarlierQuestions = input.required<boolean>();
   readonly isAsking = input.required<boolean>();
   readonly isAnswerSlow = input.required<boolean>();
 

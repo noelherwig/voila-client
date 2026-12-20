@@ -1,13 +1,13 @@
-<section hlmCard class="gap-0 py-0" aria-labelledby="answer-card-heading">
+<section hlmCard class="gap-0 py-0" [attr.aria-labelledby]="headingId">
   <hlm-card-header class="justify-items-start gap-3 border-b py-5 [.border-b]:pb-5">
-    <h2 hlmCardTitle id="answer-card-heading" class="text-lg font-semibold">
+    <h2 hlmCardTitle [id]="headingId" class="text-lg font-semibold">
       {{ question() }}
     </h2>
     <p hlmBadge variant="secondary">
       <ng-icon name="lucideSparkles" aria-hidden="true" />
       AI-assistent koos: {{ choiceName() }}
     </p>
-    <p id="answer-card-summary" class="text-base font-medium">
+    <p [id]="summaryId" class="text-base font-medium">
       {{ answeredQuestion().summary }}
     </p>
   </hlm-card-header>
@@ -15,7 +15,7 @@
   <div hlmCardContent class="flex flex-col gap-3 py-6">
     <app-late-order-chart
       [caption]="caption()"
-      descriptionId="answer-card-summary"
+      [descriptionId]="summaryId"
       [groups]="answeredQuestion().groups"
       [metric]="answeredQuestion().metric"
       [groupColumnHeader]="groupColumnHeader()"

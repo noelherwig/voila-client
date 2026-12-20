@@ -3,7 +3,13 @@
 
   <form [formRoot]="questionForm" class="flex max-w-2xl flex-col gap-4">
     <hlm-field>
-      <label hlmFieldLabel for="question-input" class="sr-only">Typ je vraag</label>
+      <label hlmFieldLabel for="question-input" class="sr-only">
+        @if (hasEarlierQuestions()) {
+          Stel een vervolgvraag
+        } @else {
+          Typ je vraag
+        }
+      </label>
       <hlm-input-group class="rounded-2xl">
         <textarea
           hlmInputGroupTextarea

@@ -21,11 +21,11 @@ Feature: Order analysis with the real server
     And the first bar of the chart is "Zwolle"
     And the answer card shows "Zwolle heeft het hoogste percentage te laat: 40% (4 van 10 orders)."
     And I see the choice "AI-assistent koos: percentage te laat per vestiging"
-    And I see the earlier question "Welke vestiging heeft de meeste orders te laat geleverd?"
+    And I see 2 answer cards
     When I ask "Wat is de omzet per vestiging?"
-    Then I see that the question cannot be answered
-    And I do not see a chart
-    And I see the earlier question "En bij welke vestiging is het percentage te late leveringen het hoogst?"
+    Then I see that the question "Wat is de omzet per vestiging?" cannot be answered
+    And the card of the question "Wat is de omzet per vestiging?" shows no chart
+    And I see 2 answer cards
     And the page has no accessibility violations
 
   Scenario: Show the error of the server for an order file without a required column

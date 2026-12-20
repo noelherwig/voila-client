@@ -71,6 +71,15 @@ const WRONG_ACCESS_CODE_ERROR: ErrorBody = {
   error: 'De toegangscode is onjuist.',
 };
 
+/** The label of the question field: one label before the first answer, one after it. */
+const QUESTION_FIELD_LABEL = /^(Typ je vraag|Stel een vervolgvraag)$/;
+
+/** The accessible name of each chart, for example "Aantal te late orders per vestiging". */
+const CHART_NAME = / te late orders per /;
+
+/** The text in the card of an unsupported question. */
+const UNSUPPORTED_QUESTION_TEXT = 'Niet te beantwoorden';
+
 /** The page of a server that fails without the JSON error body of voila-server. */
 const SERVER_FAILURE_PAGE = '<html><body>Internal Server Error</body></html>';
 
@@ -171,7 +180,7 @@ Given(
   async ({ page }, question: string, fileName: string) => {
     await selectOrderFile(page, fileName, ORDER_FILE_CONTENT);
     await askQuestion(page, question);
-    await expect(getEarlierQuestionList(page).getByText(question, { exact: true })).toBeVisible();
+    await expect(getConversationCard(page, question)).toBeVisible();
   },
 );
 
@@ -263,12 +272,42 @@ Then('the first bar of the chart is {string}', async ({ page }, groupName: strin
   await expect(getChartTable(page).getByRole('rowheader').first()).toHaveText(groupName);
 });
 
-Then('I see the earlier question {string}', async ({ page }, question: string) => {
-  await expect(getEarlierQuestionList(page).getByText(question, { exact: true })).toBeVisible();
+Then('I see {int} answer card(s)', async ({ page }, answerCardCount: number) => {
+  await expect(getAnswerCards(page)).toHaveCount(answerCardCount);
 });
 
-Then('I do not see the earlier questions', async ({ page }) => {
-  await expect(getEarlierQuestionList(page)).toBeHidden();
+Then('I do not see an answer card', async ({ page }) => {
+  await expect(getAnswerCards(page)).toHaveCount(0);
+});
+
+Then('I see the answer card {string}', async ({ page }, question: string) => {
+  await expect(getConversationCard(page, question).getByRole('figure')).toBeVisible();
+});
+
+Then(
+  'the answer card {string} shows {string} with {int} late orders',
+  async ({ page }, question: string, groupName: string, lateCount: number) => {
+    const groupRow = getConversationCard(page, question)
+      .getByRole('table')
+      .getByRole('row', { name: groupName });
+    await expect(groupRow.getByRole('cell')).toHaveText(lateCount.toString());
+  },
+);
+
+Then(
+  'the answer card {string} shows {string} with {int}%',
+  async ({ page }, question: string, groupName: string, latePercentage: number) => {
+    const groupRow = getConversationCard(page, question)
+      .getByRole('table')
+      .getByRole('row', { name: groupName });
+    await expect(
+      groupRow.getByRole('cell', { name: `${latePercentage.toString()}%`, exact: true }),
+    ).toBeVisible();
+  },
+);
+
+Then('I see the field {string}', async ({ page }, name: string) => {
+  await expect(page.getByRole('textbox', { name, exact: true })).toBeVisible();
 });
 
 Then(
@@ -280,8 +319,16 @@ Then(
   },
 );
 
-Then('I see that the question cannot be answered', async ({ page }) => {
-  await expect(getUnsupportedQuestion(page)).toBeVisible();
+Then('I see that the question {string} cannot be answered', async ({ page }, question: string) => {
+  await expect(
+    getConversationCard(page, question).getByText(UNSUPPORTED_QUESTION_TEXT, { exact: true }),
+  ).toBeVisible();
+});
+
+Then('the card of the question {string} shows no chart', async ({ page }, question: string) => {
+  const conversationCard = getConversationCard(page, question);
+  await expect(conversationCard).toBeVisible();
+  await expect(conversationCard.getByRole('figure')).toHaveCount(0);
 });
 
 Then('I see the missing data {string}', async ({ page }, missingDataItem: string) => {
@@ -331,17 +378,13 @@ Then('the first order in the table shows {string}', async ({ page }, cellNames: 
   }
 });
 
-Then('I do not see a chart', async ({ page }) => {
-  await expect(getChart(page)).toBeHidden();
-});
-
 async function askQuestion(page: Page, question: string): Promise<void> {
   await getQuestionField(page).fill(question);
   await page.getByRole('button', { name: 'Vraag stellen' }).click();
 }
 
 function getQuestionField(page: Page) {
-  return page.getByLabel('Typ je vraag', { exact: true });
+  return page.getByRole('textbox', { name: QUESTION_FIELD_LABEL });
 }
 
 async function removeOrderFile(page: Page): Promise<void> {
@@ -352,8 +395,18 @@ function getSelectedOrderFile(page: Page) {
   return page.getByRole('group', { name: 'Gekozen CSV-bestand' });
 }
 
+// Each card of the conversation is a region with the question as its name.
+function getConversationCard(page: Page, question: string) {
+  return page.getByRole('region', { name: question, exact: true });
+}
+
+function getAnswerCards(page: Page) {
+  return page.getByRole('region').filter({ has: page.getByRole('figure', { name: CHART_NAME }) });
+}
+
+// The newest answer card is the last one in the conversation.
 function getAnswerCard(page: Page) {
-  return page.getByRole('region').filter({ has: getChart(page) });
+  return getAnswerCards(page).last();
 }
 
 function getOrderTable(page: Page) {
@@ -366,7 +419,7 @@ function getOrderRows(table: Locator) {
 }
 
 function getChart(page: Page) {
-  return page.getByRole('figure', { name: / te late orders per / });
+  return getAnswerCard(page).getByRole('figure', { name: CHART_NAME });
 }
 
 // The chart figure contains the drawn bars and a table with the same groups in the same order.
@@ -375,16 +428,16 @@ function getChartTable(page: Page) {
   return getChart(page).getByRole('table');
 }
 
+// The newest card of an unsupported question is the last one in the conversation.
 function getUnsupportedQuestion(page: Page) {
-  return page.getByRole('region', { name: 'Niet te beantwoorden' });
+  return page
+    .getByRole('region')
+    .filter({ has: page.getByText(UNSUPPORTED_QUESTION_TEXT, { exact: true }) })
+    .last();
 }
 
 function getMissingDataList(page: Page) {
   return getUnsupportedQuestion(page).getByRole('list', { name: 'Ontbrekende gegevens' });
-}
-
-function getEarlierQuestionList(page: Page) {
-  return page.getByRole('region', { name: 'Eerdere vragen' });
 }
 
 // The fixed answers come from `page.route`, so the steps read the request body from the page.
