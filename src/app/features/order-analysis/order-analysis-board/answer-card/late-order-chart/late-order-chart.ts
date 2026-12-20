@@ -7,28 +7,15 @@ import { scaleLinear } from '@tanstack/charts/scales/linear';
 import { type Group, type GroupBy, type Metric } from '@open-api/voila-server';
 import { GROUPING_TEXTS, METRIC_TEXTS } from '../../../answer-texts';
 
-/** The height of one bar with its gap. */
+/** A row holds one bar and the gap to the next bar. */
 const BAR_ROW_HEIGHT_PX = 40;
-
-/** The thickness of a bar. The rest of its row is the gap to the next bar. */
 const BAR_THICKNESS_PX = 24;
 
-/** The size of the bar labels. */
 const BAR_LABEL_SIZE_PX = 12;
-
-/** The space between the end of a bar and its label, inside or outside the bar. */
 const BAR_LABEL_GAP_PX = 8;
 
-/**
- * The color of a label inside a bar. It contrasts with the first chart color, the color of the
- * bars, in the light and the dark theme.
- */
-const INSIDE_BAR_LABEL_COLOR = 'var(--chart-1-foreground)';
-
-/** The size of the group names, the size of the text in the card. */
+/** The size of the text in the card. */
 const GROUP_NAME_SIZE_PX = 14;
-
-/** The space between a group name and its bar. */
 const GROUP_NAME_GAP_PX = 12;
 
 /**
@@ -39,9 +26,8 @@ const GROUP_NAME_GAP_PX = 12;
 const CHARACTER_EM = 0.6;
 
 /**
- * The theme of the chart. The group names use the muted color of the theme, so the chart uses the
- * foreground color there. The muted color is too light for the names. The axis also makes its
- * labels transparent by default, so the chart sets their opacity to 1.
+ * The group names use the muted color of the theme. That color is too light for the names, so the
+ * chart uses the foreground color there.
  */
 const LATE_ORDER_CHART_THEME = { ...HLM_CHART_THEME, muted: HLM_CHART_THEME.foreground };
 
@@ -57,21 +43,17 @@ interface ChartRow {
   barLabel: string;
 }
 
-/** One group with the place of its label: inside or outside its bar. */
 interface PlacedChartRow extends ChartRow {
   isBarLabelInside: boolean;
 }
 
 /**
  * Shows the metric of each group in a horizontal bar chart: the late count or the late percentage.
- * The late percentage also shows the late orders and the delivered orders. The first group is at
- * the top. A table with the same groups is the text alternative for screen readers. The chart
- * uses the caption only as its accessible name.
+ * A table with the same groups is the text alternative for screen readers.
  *
  * Each bar shows its value, so the chart has no axis, no grid and no hover or keyboard focus. A
- * label is inside its bar when it fits there, and outside the bar when it does not fit. The label
- * of the longest bar always stays inside, because the chart has no room after the longest bar.
- * The chart places the labels again when its width changes.
+ * label is inside its bar when it fits there. The chart has no room after the longest bar, so its
+ * label always stays inside.
  */
 @Component({
   selector: 'app-late-order-chart',
@@ -130,8 +112,7 @@ export class LateOrderChart {
                 anchor: (chartRow) => (chartRow.isBarLabelInside ? 'end' : 'start'),
                 dx: (chartRow) =>
                   chartRow.isBarLabelInside ? -BAR_LABEL_GAP_PX : BAR_LABEL_GAP_PX,
-                fill: (chartRow) =>
-                  chartRow.isBarLabelInside ? INSIDE_BAR_LABEL_COLOR : HLM_CHART_THEME.foreground,
+                fill: HLM_CHART_THEME.foreground,
               }),
             ],
             scales: {
@@ -141,6 +122,7 @@ export class LateOrderChart {
                 axis: {
                   line: false,
                   ticks: { size: 0, padding: GROUP_NAME_GAP_PX },
+                  // The axis makes its labels transparent by default.
                   tickLabels: { fontSize: GROUP_NAME_SIZE_PX, opacity: 1 },
                 },
               },
