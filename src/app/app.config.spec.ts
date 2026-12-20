@@ -34,9 +34,8 @@ describe('appConfig', () => {
     const httpBackend = TestBed.inject(HttpTestingController);
 
     httpClient.post('https://server.example/api/ask', {}).subscribe();
+    const askRequest = httpBackend.expectOne('https://server.example/api/ask');
 
-    expect(
-      httpBackend.expectOne('https://server.example/api/ask').request.headers.get('X-Access-Code'),
-    ).toBe('obvious-fake-access-code');
+    expect(askRequest.request.headers.get('X-Access-Code')).toBe('obvious-fake-access-code');
   });
 });

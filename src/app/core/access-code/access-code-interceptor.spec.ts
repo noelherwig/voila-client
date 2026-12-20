@@ -17,28 +17,27 @@ describe('accessCodeInterceptor', () => {
       const { httpClient, httpBackend } = setUp({ storedAccessCode: 'obvious-fake-access-code' });
 
       httpClient.post(ASK_URL, {}).subscribe();
+      const askRequest = httpBackend.expectOne(ASK_URL);
 
-      expect(httpBackend.expectOne(ASK_URL).request.headers.get('X-Access-Code')).toBe(
-        'obvious-fake-access-code',
-      );
+      expect(askRequest.request.headers.get('X-Access-Code')).toBe('obvious-fake-access-code');
     });
 
     it('should not add a header when no access code is saved', () => {
       const { httpClient, httpBackend } = setUp();
 
       httpClient.post(ASK_URL, {}).subscribe();
+      const askRequest = httpBackend.expectOne(ASK_URL);
 
-      expect(httpBackend.expectOne(ASK_URL).request.headers.has('X-Access-Code')).toBe(false);
+      expect(askRequest.request.headers.has('X-Access-Code')).toBe(false);
     });
 
     it('should not send the access code to a different host', () => {
       const { httpClient, httpBackend } = setUp({ storedAccessCode: 'obvious-fake-access-code' });
 
       httpClient.post(OTHER_HOST_URL, {}).subscribe();
+      const otherHostRequest = httpBackend.expectOne(OTHER_HOST_URL);
 
-      expect(httpBackend.expectOne(OTHER_HOST_URL).request.headers.has('X-Access-Code')).toBe(
-        false,
-      );
+      expect(otherHostRequest.request.headers.has('X-Access-Code')).toBe(false);
     });
 
     it('should not send the access code to a host that only starts with the server URL', () => {
@@ -46,8 +45,9 @@ describe('accessCodeInterceptor', () => {
       const lookAlikeUrl = `${FAKE_SERVER_URL}.attacker.example/api/ask`;
 
       httpClient.post(lookAlikeUrl, {}).subscribe();
+      const lookAlikeRequest = httpBackend.expectOne(lookAlikeUrl);
 
-      expect(httpBackend.expectOne(lookAlikeUrl).request.headers.has('X-Access-Code')).toBe(false);
+      expect(lookAlikeRequest.request.headers.has('X-Access-Code')).toBe(false);
     });
   });
 
