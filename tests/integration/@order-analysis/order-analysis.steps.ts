@@ -195,6 +195,14 @@ Then('I do not see the text {string}', async ({ page }, text: string) => {
   await expect(page.getByText(text, { exact: true })).toBeHidden();
 });
 
+Then('I see the field {string}', async ({ page }, name: string) => {
+  await expect(page.getByRole('textbox', { name, exact: true })).toBeVisible();
+});
+
+Then('I do not see the field {string}', async ({ page }, name: string) => {
+  await expect(page.getByRole('textbox', { name, exact: true })).toBeHidden();
+});
+
 Then(
   'the chart shows {string} with {int} late orders',
   async ({ page }, groupName: string, lateCount: number) => {
