@@ -15,7 +15,8 @@ const LATE_ORDERS_PER_BRANCH: AnsweredQuestion = {
     { name: 'Zwolle', lateCount: 4, deliveredCount: 10, latePercentage: 40 },
   ],
   openOrderCount: 12,
-  explanation: 'Utrecht heeft de meeste te late orders: 9 van de 60 geleverde orders.',
+  explanation:
+    'Ik heb per vestiging het aantal te late leveringen berekend. De vestiging Utrecht heeft de meeste te late leveringen: 9 van 60.',
 };
 
 /** The answer of the server to a question about the late percentage per branch. */
@@ -29,7 +30,8 @@ const LATE_PERCENTAGE_PER_BRANCH: AnsweredQuestion = {
     { name: 'Utrecht', lateCount: 6, deliveredCount: 40, latePercentage: 15 },
   ],
   openOrderCount: 12,
-  explanation: 'Zwolle heeft het hoogste percentage te late orders: 3 van de 12 geleverde orders.',
+  explanation:
+    'Ik heb per vestiging het percentage te late leveringen berekend. De vestiging Zwolle heeft het hoogste percentage: 25,0% (3 van 12 leveringen).',
 };
 
 /** The answer of the server to a wrong access code. */
@@ -108,6 +110,14 @@ Then(
   },
 );
 
+Then('I see the explanation of the answer', async ({ page }) => {
+  await expect(getCalculationExplanation(page)).toContainText(LATE_ORDERS_PER_BRANCH.explanation);
+});
+
+Then('the explanation shows {string}', async ({ page }, text: string) => {
+  await expect(getCalculationExplanation(page).getByText(text, { exact: true })).toBeVisible();
+});
+
 Then('the first bar of the chart is {string}', async ({ page }, groupName: string) => {
   await expect(getChartTable(page).getByRole('rowheader').first()).toHaveText(groupName);
 });
@@ -124,4 +134,8 @@ function getSelectedOrderFile(page: Page) {
 // The bars have no accessible names, so the steps read the table.
 function getChartTable(page: Page) {
   return page.getByRole('figure', { name: / te late orders per / }).getByRole('table');
+}
+
+function getCalculationExplanation(page: Page) {
+  return page.getByRole('region', { name: 'Uitleg' });
 }

@@ -47,6 +47,14 @@ export class Conversation {
       : null;
   });
 
+  readonly deliveredOrderCount = computed(
+    () =>
+      this.answeredQuestion()?.groups.reduce(
+        (deliveredOrderSum, group) => deliveredOrderSum + group.deliveredCount,
+        0,
+      ) ?? 0,
+  );
+
   /**
    * Selects the order file. The service rejects a file that does not end in ".csv". A rejected
    * file also removes the earlier order file. A new file starts a new conversation.
