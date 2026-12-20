@@ -15,7 +15,7 @@ describe('OrderAnalysisBoard', () => {
     });
 
     it('should show the order file part when a code is saved', async () => {
-      await renderBoard({ storedAccessCode: 'fake-access-code' });
+      await renderBoard({ storedAccessCode: 'obvious-fake-access-code' });
 
       expect(screen.getByLabelText('CSV-bestand kiezen')).toBeInTheDocument();
       expect(screen.queryByLabelText('Toegangscode')).not.toBeInTheDocument();
@@ -25,14 +25,14 @@ describe('OrderAnalysisBoard', () => {
       const user = userEvent.setup();
       await renderBoard();
 
-      await user.type(screen.getByLabelText('Toegangscode'), 'fake-access-code{Enter}');
+      await user.type(screen.getByLabelText('Toegangscode'), 'obvious-fake-access-code{Enter}');
 
       expect(screen.getByLabelText('CSV-bestand kiezen')).toBeInTheDocument();
     });
 
     it('should ask for the access code again when the user changes it', async () => {
       const user = userEvent.setup();
-      await renderBoard({ storedAccessCode: 'fake-access-code' });
+      await renderBoard({ storedAccessCode: 'obvious-fake-access-code' });
 
       await user.click(screen.getByRole('button', { name: 'Toegangscode wijzigen' }));
 
@@ -42,18 +42,18 @@ describe('OrderAnalysisBoard', () => {
 
     it('should keep the access code when the user cancels the change', async () => {
       const user = userEvent.setup();
-      const { fakeStorage } = await renderBoard({ storedAccessCode: 'fake-access-code' });
+      const { fakeStorage } = await renderBoard({ storedAccessCode: 'obvious-fake-access-code' });
       await user.click(screen.getByRole('button', { name: 'Toegangscode wijzigen' }));
 
       await user.click(screen.getByRole('button', { name: 'Annuleren' }));
 
       expect(screen.getByLabelText('CSV-bestand kiezen')).toBeInTheDocument();
-      expect(fakeStorage.getItem(ACCESS_CODE_STORAGE_KEY)).toBe('fake-access-code');
+      expect(fakeStorage.getItem(ACCESS_CODE_STORAGE_KEY)).toBe('obvious-fake-access-code');
     });
 
     it('should replace the access code after a change', async () => {
       const user = userEvent.setup();
-      const { fakeStorage } = await renderBoard({ storedAccessCode: 'fake-access-code' });
+      const { fakeStorage } = await renderBoard({ storedAccessCode: 'obvious-fake-access-code' });
       await user.click(screen.getByRole('button', { name: 'Toegangscode wijzigen' }));
 
       await user.type(screen.getByLabelText('Toegangscode'), 'nieuw{Enter}');
@@ -66,14 +66,14 @@ describe('OrderAnalysisBoard', () => {
       const user = userEvent.setup();
       await renderBoard();
 
-      await user.type(screen.getByLabelText('Toegangscode'), 'fake-access-code{Enter}');
+      await user.type(screen.getByLabelText('Toegangscode'), 'obvious-fake-access-code{Enter}');
 
       expect(screen.getByRole('button', { name: 'Toegangscode wijzigen' })).toHaveFocus();
     });
 
     it('should move the focus to the change button after a cancel', async () => {
       const user = userEvent.setup();
-      await renderBoard({ storedAccessCode: 'fake-access-code' });
+      await renderBoard({ storedAccessCode: 'obvious-fake-access-code' });
       await user.click(screen.getByRole('button', { name: 'Toegangscode wijzigen' }));
 
       await user.click(screen.getByRole('button', { name: 'Annuleren' }));
@@ -83,7 +83,7 @@ describe('OrderAnalysisBoard', () => {
 
     it('should keep the selected order file after a change of the access code', async () => {
       const user = userEvent.setup();
-      await renderBoard({ storedAccessCode: 'fake-access-code' });
+      await renderBoard({ storedAccessCode: 'obvious-fake-access-code' });
       await user.upload(screen.getByLabelText('CSV-bestand kiezen'), createFile('orders.csv'));
       await user.click(screen.getByRole('button', { name: 'Toegangscode wijzigen' }));
 
@@ -98,7 +98,7 @@ describe('OrderAnalysisBoard', () => {
   describe('Order file', () => {
     it('should show the name of the selected order file', async () => {
       const user = userEvent.setup();
-      await renderBoard({ storedAccessCode: 'fake-access-code' });
+      await renderBoard({ storedAccessCode: 'obvious-fake-access-code' });
 
       await user.upload(screen.getByLabelText('CSV-bestand kiezen'), createFile('orders.csv'));
 
@@ -109,7 +109,7 @@ describe('OrderAnalysisBoard', () => {
 
     it('should hide the order file after the user removes it', async () => {
       const user = userEvent.setup();
-      await renderBoard({ storedAccessCode: 'fake-access-code' });
+      await renderBoard({ storedAccessCode: 'obvious-fake-access-code' });
       await user.upload(screen.getByLabelText('CSV-bestand kiezen'), createFile('orders.csv'));
 
       await user.click(screen.getByRole('button', { name: 'CSV-bestand verwijderen' }));
@@ -120,7 +120,7 @@ describe('OrderAnalysisBoard', () => {
     it('should show a message for a file that is not a CSV file', async () => {
       // The user can choose "All files" in the file dialog. The browser then ignores "accept".
       const user = userEvent.setup({ applyAccept: false });
-      await renderBoard({ storedAccessCode: 'fake-access-code' });
+      await renderBoard({ storedAccessCode: 'obvious-fake-access-code' });
 
       await user.upload(screen.getByLabelText('CSV-bestand kiezen'), createFile('orders.xlsx'));
 

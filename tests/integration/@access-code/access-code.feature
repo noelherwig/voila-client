@@ -9,13 +9,13 @@ Feature: Save the access code
 
   Scenario: Show the order file part after I save the access code
     Given I open the dashboard
-    When I save the access code "fake-access-code"
+    When I save the access code "obvious-fake-access-code"
     Then I see the field "CSV-bestand kiezen"
     And the page has no accessibility violations
 
   Scenario: Keep the access code after a reload
     Given I open the dashboard
-    And I saved the access code "fake-access-code"
+    And I saved the access code "obvious-fake-access-code"
     When I reload the page
     Then I see the field "CSV-bestand kiezen"
     And I do not see the field "Toegangscode"
@@ -29,14 +29,14 @@ Feature: Save the access code
 
   Scenario: Change the access code
     Given I open the dashboard
-    And I saved the access code "fake-access-code"
+    And I saved the access code "obvious-fake-access-code"
     When I choose "Toegangscode wijzigen"
     Then I see the field "Toegangscode"
     And the page has no accessibility violations
 
   Scenario: Keep the access code when I cancel the change
     Given I open the dashboard
-    And I saved the access code "fake-access-code"
+    And I saved the access code "obvious-fake-access-code"
     And I chose "Toegangscode wijzigen"
     When I choose "Annuleren"
     Then I see the field "CSV-bestand kiezen"

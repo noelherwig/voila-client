@@ -14,7 +14,7 @@ describe('AccessCodeStore', () => {
     });
 
     it('should restore a stored access code', () => {
-      provideStorage(new FakeStorage({ [ACCESS_CODE_STORAGE_KEY]: 'fake-access-code' }));
+      provideStorage(new FakeStorage({ [ACCESS_CODE_STORAGE_KEY]: 'obvious-fake-access-code' }));
 
       const accessCodeStore = TestBed.inject(AccessCodeStore);
 
@@ -35,15 +35,15 @@ describe('AccessCodeStore', () => {
       const fakeStorage = provideStorage(new FakeStorage());
       const accessCodeStore = TestBed.inject(AccessCodeStore);
 
-      accessCodeStore.saveAccessCode('fake-access-code');
+      accessCodeStore.saveAccessCode('obvious-fake-access-code');
 
       expect(accessCodeStore.hasAccessCode()).toBe(true);
-      expect(fakeStorage.getItem(ACCESS_CODE_STORAGE_KEY)).toBe('fake-access-code');
+      expect(fakeStorage.getItem(ACCESS_CODE_STORAGE_KEY)).toBe('obvious-fake-access-code');
     });
 
     it('should replace the stored access code with a new one', () => {
       const fakeStorage = provideStorage(
-        new FakeStorage({ [ACCESS_CODE_STORAGE_KEY]: 'fake-access-code' }),
+        new FakeStorage({ [ACCESS_CODE_STORAGE_KEY]: 'obvious-fake-access-code' }),
       );
       const accessCodeStore = TestBed.inject(AccessCodeStore);
 
@@ -66,7 +66,7 @@ describe('AccessCodeStore', () => {
       provideStorage(new FakeStorage({}, true));
       const accessCodeStore = TestBed.inject(AccessCodeStore);
 
-      accessCodeStore.saveAccessCode('fake-access-code');
+      accessCodeStore.saveAccessCode('obvious-fake-access-code');
 
       expect(accessCodeStore.hasAccessCode()).toBe(true);
     });
