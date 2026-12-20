@@ -34,7 +34,7 @@
       hlmEmpty
       role="group"
       aria-labelledby="order-file-empty-title"
-      class="max-w-2xl border transition-colors"
+      class="mx-auto max-w-md border transition-colors"
       [class.border-primary]="isFileOverDropArea()"
       [class.bg-muted]="isFileOverDropArea()"
       (dragenter)="trackDragEnter()"
@@ -70,7 +70,7 @@
   }
 
   @if (isOrderFileRejected()) {
-    <div hlmAlert variant="destructive" class="max-w-md">
+    <div hlmAlert variant="destructive" class="mx-auto max-w-md">
       <ng-icon name="lucideCircleAlert" aria-hidden="true" />
       <p hlmAlertTitle>Kies een CSV-bestand.</p>
     </div>
