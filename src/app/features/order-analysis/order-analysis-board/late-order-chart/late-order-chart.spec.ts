@@ -1,11 +1,17 @@
 import { render, screen, within } from '@testing-library/angular';
-import { type Group, type GroupBy } from '@open-api/voila-server';
+import { type Group, type GroupBy, type Metric } from '@open-api/voila-server';
 import { LateOrderChart } from './late-order-chart';
 
 const BRANCH_GROUPS: Group[] = [
   { name: 'Utrecht', lateCount: 9, deliveredCount: 60, latePercentage: 15 },
   { name: 'Eindhoven', lateCount: 6, deliveredCount: 30, latePercentage: 20 },
   { name: 'Zwolle', lateCount: 4, deliveredCount: 10, latePercentage: 40 },
+];
+
+const BRANCH_GROUPS_BY_PERCENTAGE: Group[] = [
+  { name: 'Zwolle', lateCount: 3, deliveredCount: 12, latePercentage: 25 },
+  { name: 'Eindhoven', lateCount: 1, deliveredCount: 3, latePercentage: 33.3 },
+  { name: 'Utrecht', lateCount: 0, deliveredCount: 40, latePercentage: 0 },
 ];
 
 describe('LateOrderChart', () => {
@@ -82,12 +88,63 @@ describe('LateOrderChart', () => {
 
       expect(getGroupRows()).toEqual([['Utrecht', '0']]);
     });
+
+    it('should show the late count next to each bar', async () => {
+      await renderChart();
+
+      expect(within(screen.getByRole('img')).getByText('9')).toBeInTheDocument();
+    });
+  });
+
+  describe('Late percentage', () => {
+    it('should name the chart after the late percentage per branch', async () => {
+      await renderChart({ metric: 'late_percentage', groups: BRANCH_GROUPS_BY_PERCENTAGE });
+
+      expect(
+        screen.getByRole('figure', { name: 'Percentage te late orders per vestiging' }),
+      ).toBeInTheDocument();
+    });
+
+    it('should show the late percentage and the order count of each group', async () => {
+      await renderChart({ metric: 'late_percentage', groups: BRANCH_GROUPS_BY_PERCENTAGE });
+
+      expect(getGroupRows()).toEqual([
+        ['Zwolle', '25%', '3 van 12 orders'],
+        ['Eindhoven', '33,3%', '1 van 3 orders'],
+        ['Utrecht', '0%', '0 van 40 orders'],
+      ]);
+    });
+
+    it('should name the columns after the late percentage and the orders', async () => {
+      await renderChart({ metric: 'late_percentage', groups: BRANCH_GROUPS_BY_PERCENTAGE });
+
+      expect(screen.getByRole('columnheader', { name: 'Percentage te laat' })).toBeInTheDocument();
+      expect(screen.getByRole('columnheader', { name: 'Orders' })).toBeInTheDocument();
+    });
+
+    it('should show the late percentage and the order count next to each bar', async () => {
+      await renderChart({ metric: 'late_percentage', groups: BRANCH_GROUPS_BY_PERCENTAGE });
+
+      expect(
+        within(screen.getByRole('img')).getByText('25% · 3 van 12 orders'),
+      ).toBeInTheDocument();
+    });
+
+    it('should show no order count column for the late count', async () => {
+      await renderChart({ metric: 'late_count' });
+
+      expect(screen.queryByRole('columnheader', { name: 'Orders' })).not.toBeInTheDocument();
+    });
   });
 });
 
-async function renderChart(inputs: { groups?: Group[]; groupBy?: GroupBy } = {}) {
+async function renderChart(inputs: { groups?: Group[]; groupBy?: GroupBy; metric?: Metric } = {}) {
   await render(LateOrderChart, {
-    inputs: { groups: inputs.groups ?? BRANCH_GROUPS, groupBy: inputs.groupBy ?? 'vestiging' },
+    inputs: {
+      groups: inputs.groups ?? BRANCH_GROUPS,
+      groupBy: inputs.groupBy ?? 'vestiging',
+      metric: inputs.metric ?? 'late_count',
+    },
   });
 }
 
@@ -96,6 +153,8 @@ function getGroupRows(): string[][] {
 
   return groupRows.map((groupRow) => [
     within(groupRow).getByRole('rowheader').textContent.trim(),
-    within(groupRow).getByRole('cell').textContent.trim(),
+    ...within(groupRow)
+      .getAllByRole('cell')
+      .map((cell) => cell.textContent.trim()),
   ]);
 }

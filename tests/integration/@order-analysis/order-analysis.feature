@@ -83,3 +83,34 @@ Feature: Order analysis
       Then I see the message "De toegangscode is onjuist."
       And I see the field "Typ de toegangscode"
       And the page has no accessibility violations
+
+  Rule: Show the late percentage
+    When the agent chooses the late percentage, the chart shows the late percentage of each group.
+    Each bar also shows the late orders and the delivered orders.
+
+    Scenario: Show the late percentage per branch
+      Given I open the dashboard
+      And I saved the access code "obvious-fake-access-code"
+      And the server answers with the late percentage per branch
+      When I select the order file "orders.csv"
+      And I ask "En bij welke vestiging is het percentage te late leveringen het hoogst?"
+      Then the chart shows "Zwolle" with 25%
+      And the page has no accessibility violations
+
+    Scenario: Show the order count with each percentage
+      Given I open the dashboard
+      And I saved the access code "obvious-fake-access-code"
+      And the server answers with the late percentage per branch
+      When I select the order file "orders.csv"
+      And I ask "En bij welke vestiging is het percentage te late leveringen het hoogst?"
+      Then the chart shows "3 van 12 orders" for "Zwolle"
+      And the page has no accessibility violations
+
+    Scenario: Show the branch with the highest percentage at the top
+      Given I open the dashboard
+      And I saved the access code "obvious-fake-access-code"
+      And the server answers with the late percentage per branch
+      When I select the order file "orders.csv"
+      And I ask "En bij welke vestiging is het percentage te late leveringen het hoogst?"
+      Then the first bar of the chart is "Zwolle"
+      And the page has no accessibility violations

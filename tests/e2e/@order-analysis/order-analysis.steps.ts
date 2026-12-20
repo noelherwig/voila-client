@@ -4,7 +4,8 @@ import { expect, Given, selectOrderFile, When } from '../../fixtures';
 
 /**
  * The fictive orders of the brief: 9 late orders in Utrecht, 6 in Eindhoven and 4 in Zwolle.
- * Playwright runs from the root of the repository.
+ * Zwolle has the highest late percentage: 4 of 10 delivered orders. Playwright runs from the root
+ * of the repository.
  */
 const DEMO_ORDER_FILE_PATH = resolve('tests/e2e/demo-orders.csv');
 

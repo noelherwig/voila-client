@@ -38,8 +38,9 @@ The layers differ in where the test runs, not in how many parts it renders.
 - Test the logic and the branches of the code in the unit layer.
 - An integration scenario can test a flow that a unit test also tests. The coverage counts only
   the unit layer.
-- Write one e2e scenario for the main flow of each feature. An e2e run calls the Claude API, so it
+- Check the main flow of each feature in an e2e scenario. An e2e run calls the Claude API, so it
   costs money and time.
+- An e2e scenario follows a real user flow. One scenario can check several features.
 - Do not write an e2e scenario for behaviour that does not use the API.
 - A page spec tests the heading of the page. It checks one visible sign of each feature
   component. It does not test the behaviour of a feature. The spec of the feature tests that.
