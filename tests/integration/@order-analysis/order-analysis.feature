@@ -4,12 +4,14 @@ Feature: Select an order file
 
   Scenario: Show the name of the selected order file
     Given I open the dashboard
+    And I saved the access code "demo"
     When I select the order file "orders.csv"
     Then I see the order file "orders.csv"
     And the page has no accessibility violations
 
   Scenario: Replace the order file with a different file
     Given I open the dashboard
+    And I saved the access code "demo"
     And I selected the order file "orders.csv"
     When I select the order file "other-orders.csv"
     Then I see the order file "other-orders.csv"
@@ -17,6 +19,7 @@ Feature: Select an order file
 
   Scenario: Remove the order file
     Given I open the dashboard
+    And I saved the access code "demo"
     And I selected the order file "orders.csv"
     When I remove the order file
     Then I do not see an order file
@@ -24,6 +27,7 @@ Feature: Select an order file
 
   Scenario: Select the same order file again after a removal
     Given I open the dashboard
+    And I saved the access code "demo"
     And I selected the order file "orders.csv"
     And I removed the order file
     When I select the order file "orders.csv"
@@ -32,6 +36,7 @@ Feature: Select an order file
 
   Scenario: Reject a file that is not a CSV file
     Given I open the dashboard
+    And I saved the access code "demo"
     When I select the order file "orders.xlsx"
     Then I see the message "Kies een CSV-bestand."
     And I do not see an order file

@@ -47,6 +47,8 @@ src/
 │   ├── app.config.ts          app-wide providers
 │   ├── app.routes.ts          top-level routes, all lazy
 │   ├── core/                  app-wide code that the app loads one time
+│   │   ├── access-code/       AccessCodeStore (the access code in local storage)
+│   │   │   └── access-code-form/  AccessCodeForm component (the field "Toegangscode")
 │   │   ├── app-info.ts        app name and similar constants
 │   │   ├── error-handling/    GlobalErrorHandler
 │   │   ├── http/              HTTP interceptors (errorInterceptor)

@@ -8,6 +8,12 @@ Given('I open the page {string}', async ({ page }, path: string) => {
   await page.goto(toAppUrl(path));
 });
 
+Given('I saved the access code {string}', async ({ page }, accessCode: string) => {
+  await page.getByLabel('Toegangscode', { exact: true }).fill(accessCode);
+  await page.getByRole('button', { name: 'Opslaan' }).click();
+  await expect(page.getByLabel('CSV-bestand kiezen')).toBeVisible();
+});
+
 When('I follow the link {string}', async ({ page }, name: string) => {
   await page.getByRole('link', { name }).click();
 });
@@ -22,6 +28,10 @@ Then('I am on the page {string}', async ({ page }, path: string) => {
 
 Then('the page title is {string}', async ({ page }, title: string) => {
   await expect(page).toHaveTitle(title);
+});
+
+Then('I see the message {string}', async ({ page }, message: string) => {
+  await expect(page.getByRole('alert')).toHaveText(message);
 });
 
 Then('the main heading is {string}', async ({ page }, text: string) => {

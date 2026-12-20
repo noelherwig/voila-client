@@ -1,39 +1,145 @@
+import { ACCESS_CODE_STORAGE_KEY } from '@core/access-code/access-code-store';
+import { LOCAL_STORAGE } from '@shared/browser-tokens';
 import { render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
+import { FakeStorage } from '@testing/fake-storage';
 import { OrderAnalysisBoard } from './order-analysis-board';
 
 describe('OrderAnalysisBoard', () => {
-  it('should show the name of the selected order file', async () => {
-    const user = userEvent.setup();
-    await render(OrderAnalysisBoard);
+  describe('Access code', () => {
+    it('should ask for the access code when no code is saved', async () => {
+      await renderBoard();
 
-    await user.upload(screen.getByLabelText('CSV-bestand kiezen'), createFile('orders.csv'));
+      expect(screen.getByLabelText('Toegangscode')).toBeInTheDocument();
+      expect(screen.queryByLabelText('CSV-bestand kiezen')).not.toBeInTheDocument();
+    });
 
-    expect(screen.getByRole('group', { name: 'Gekozen CSV-bestand' })).toHaveTextContent(
-      'orders.csv',
-    );
+    it('should show the order file part when a code is saved', async () => {
+      await renderBoard({ storedAccessCode: 'demo' });
+
+      expect(screen.getByLabelText('CSV-bestand kiezen')).toBeInTheDocument();
+      expect(screen.queryByLabelText('Toegangscode')).not.toBeInTheDocument();
+    });
+
+    it('should show the order file part after the user saves the access code', async () => {
+      const user = userEvent.setup();
+      await renderBoard();
+
+      await user.type(screen.getByLabelText('Toegangscode'), 'demo{Enter}');
+
+      expect(screen.getByLabelText('CSV-bestand kiezen')).toBeInTheDocument();
+    });
+
+    it('should ask for the access code again when the user changes it', async () => {
+      const user = userEvent.setup();
+      await renderBoard({ storedAccessCode: 'demo' });
+
+      await user.click(screen.getByRole('button', { name: 'Toegangscode wijzigen' }));
+
+      expect(screen.getByLabelText('Toegangscode')).toBeInTheDocument();
+      expect(screen.queryByLabelText('CSV-bestand kiezen')).not.toBeInTheDocument();
+    });
+
+    it('should keep the access code when the user cancels the change', async () => {
+      const user = userEvent.setup();
+      const { fakeStorage } = await renderBoard({ storedAccessCode: 'demo' });
+      await user.click(screen.getByRole('button', { name: 'Toegangscode wijzigen' }));
+
+      await user.click(screen.getByRole('button', { name: 'Annuleren' }));
+
+      expect(screen.getByLabelText('CSV-bestand kiezen')).toBeInTheDocument();
+      expect(fakeStorage.getItem(ACCESS_CODE_STORAGE_KEY)).toBe('demo');
+    });
+
+    it('should replace the access code after a change', async () => {
+      const user = userEvent.setup();
+      const { fakeStorage } = await renderBoard({ storedAccessCode: 'demo' });
+      await user.click(screen.getByRole('button', { name: 'Toegangscode wijzigen' }));
+
+      await user.type(screen.getByLabelText('Toegangscode'), 'nieuw{Enter}');
+
+      expect(screen.getByLabelText('CSV-bestand kiezen')).toBeInTheDocument();
+      expect(fakeStorage.getItem(ACCESS_CODE_STORAGE_KEY)).toBe('nieuw');
+    });
+
+    it('should move the focus to the change button after a save', async () => {
+      const user = userEvent.setup();
+      await renderBoard();
+
+      await user.type(screen.getByLabelText('Toegangscode'), 'demo{Enter}');
+
+      expect(screen.getByRole('button', { name: 'Toegangscode wijzigen' })).toHaveFocus();
+    });
+
+    it('should move the focus to the change button after a cancel', async () => {
+      const user = userEvent.setup();
+      await renderBoard({ storedAccessCode: 'demo' });
+      await user.click(screen.getByRole('button', { name: 'Toegangscode wijzigen' }));
+
+      await user.click(screen.getByRole('button', { name: 'Annuleren' }));
+
+      expect(screen.getByRole('button', { name: 'Toegangscode wijzigen' })).toHaveFocus();
+    });
+
+    it('should keep the selected order file after a change of the access code', async () => {
+      const user = userEvent.setup();
+      await renderBoard({ storedAccessCode: 'demo' });
+      await user.upload(screen.getByLabelText('CSV-bestand kiezen'), createFile('orders.csv'));
+      await user.click(screen.getByRole('button', { name: 'Toegangscode wijzigen' }));
+
+      await user.type(screen.getByLabelText('Toegangscode'), 'nieuw{Enter}');
+
+      expect(screen.getByRole('group', { name: 'Gekozen CSV-bestand' })).toHaveTextContent(
+        'orders.csv',
+      );
+    });
   });
 
-  it('should hide the order file after the user removes it', async () => {
-    const user = userEvent.setup();
-    await render(OrderAnalysisBoard);
-    await user.upload(screen.getByLabelText('CSV-bestand kiezen'), createFile('orders.csv'));
+  describe('Order file', () => {
+    it('should show the name of the selected order file', async () => {
+      const user = userEvent.setup();
+      await renderBoard({ storedAccessCode: 'demo' });
 
-    await user.click(screen.getByRole('button', { name: 'CSV-bestand verwijderen' }));
+      await user.upload(screen.getByLabelText('CSV-bestand kiezen'), createFile('orders.csv'));
 
-    expect(screen.queryByRole('group', { name: 'Gekozen CSV-bestand' })).not.toBeInTheDocument();
-  });
+      expect(screen.getByRole('group', { name: 'Gekozen CSV-bestand' })).toHaveTextContent(
+        'orders.csv',
+      );
+    });
 
-  it('should show a message for a file that is not a CSV file', async () => {
-    // The user can choose "All files" in the file dialog. The browser then ignores "accept".
-    const user = userEvent.setup({ applyAccept: false });
-    await render(OrderAnalysisBoard);
+    it('should hide the order file after the user removes it', async () => {
+      const user = userEvent.setup();
+      await renderBoard({ storedAccessCode: 'demo' });
+      await user.upload(screen.getByLabelText('CSV-bestand kiezen'), createFile('orders.csv'));
 
-    await user.upload(screen.getByLabelText('CSV-bestand kiezen'), createFile('orders.xlsx'));
+      await user.click(screen.getByRole('button', { name: 'CSV-bestand verwijderen' }));
 
-    expect(screen.getByRole('alert')).toHaveTextContent('Kies een CSV-bestand.');
+      expect(screen.queryByRole('group', { name: 'Gekozen CSV-bestand' })).not.toBeInTheDocument();
+    });
+
+    it('should show a message for a file that is not a CSV file', async () => {
+      // The user can choose "All files" in the file dialog. The browser then ignores "accept".
+      const user = userEvent.setup({ applyAccept: false });
+      await renderBoard({ storedAccessCode: 'demo' });
+
+      await user.upload(screen.getByLabelText('CSV-bestand kiezen'), createFile('orders.xlsx'));
+
+      expect(screen.getByRole('alert')).toHaveTextContent('Kies een CSV-bestand.');
+    });
   });
 });
+
+async function renderBoard(options: { storedAccessCode?: string } = {}) {
+  const fakeStorage = new FakeStorage(
+    options.storedAccessCode ? { [ACCESS_CODE_STORAGE_KEY]: options.storedAccessCode } : {},
+  );
+
+  await render(OrderAnalysisBoard, {
+    providers: [{ provide: LOCAL_STORAGE, useValue: fakeStorage }],
+  });
+
+  return { fakeStorage };
+}
 
 function createFile(fileName: string): File {
   return new File(['vestiging,vervoerder\n'], fileName, { type: 'text/csv' });
