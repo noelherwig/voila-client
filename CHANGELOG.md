@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.0](https://github.com/noelherwig/voila-client/compare/v0.6.0...v0.7.0) (2026-12-20)
+
+
+### Features
+
+* show the missing data for an unsupported question ([#48](https://github.com/noelherwig/voila-client/issues/48)) ([acc2c22](https://github.com/noelherwig/voila-client/commit/acc2c2222a769d8f67c105bc3fe8187ea7b6ca95))
+
 ## [0.6.0](https://github.com/noelherwig/voila-client/compare/v0.5.0...v0.6.0) (2026-12-20)
 
 
