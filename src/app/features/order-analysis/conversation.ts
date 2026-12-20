@@ -29,8 +29,7 @@ export class Conversation {
   private readonly orderFileState = signal<OrderFileState>({ status: 'none' });
   private readonly questionState = signal<QuestionState>({ status: 'none' });
 
-  /** The request of the current question. A new question or a new order file cancels it. */
-  private pendingQuestion?: Subscription;
+  private questionRequest: Subscription | undefined;
 
   readonly orderFileName = computed(() => {
     const orderFileState = this.orderFileState();
@@ -38,7 +37,6 @@ export class Conversation {
   });
 
   readonly isOrderFileRejected = computed(() => this.orderFileState().status === 'rejected');
-
   readonly isOrderFileMissing = computed(() => this.questionState().status === 'orderFileMissing');
 
   readonly answeredQuestion = computed(() => {
@@ -74,7 +72,7 @@ export class Conversation {
    * @param question The question that the user asks.
    */
   askQuestion(question: string): void {
-    this.pendingQuestion?.unsubscribe();
+    this.questionRequest?.unsubscribe();
     const orderFileState = this.orderFileState();
 
     if (orderFileState.status !== 'selected') {
@@ -83,7 +81,7 @@ export class Conversation {
     }
 
     this.questionState.set({ status: 'asking' });
-    this.pendingQuestion = from(orderFileState.file.text())
+    this.questionRequest = from(orderFileState.file.text())
       .pipe(
         switchMap((csv) => this.orderAnalysisApi.ask({ csv, question, earlierQuestions: [] })),
         takeUntilDestroyed(this.destroyRef),
@@ -96,7 +94,7 @@ export class Conversation {
   }
 
   private clearQuestion(): void {
-    this.pendingQuestion?.unsubscribe();
+    this.questionRequest?.unsubscribe();
     this.questionState.set({ status: 'none' });
   }
 }
