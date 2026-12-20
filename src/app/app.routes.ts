@@ -2,7 +2,6 @@ import { type Routes } from '@angular/router';
 import { accessCodeGuard } from './core/auth/access-code-guard';
 import { loginPageGuard } from './core/auth/login-page-guard';
 import { APP_NAME } from './core/app-info';
-import { Shell } from './core/shell/shell';
 
 export const routes: Routes = [
   {
@@ -13,7 +12,7 @@ export const routes: Routes = [
   },
   {
     path: '',
-    component: Shell,
+    loadComponent: () => import('./core/shell/shell').then((shellModule) => shellModule.Shell),
     children: [
       {
         path: '',

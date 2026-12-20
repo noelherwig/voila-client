@@ -6,12 +6,24 @@ import { FakeStorage } from '@testing/fake-storage';
 import { App } from './app';
 import { routes } from './app.routes';
 import { ACCESS_CODE_STORAGE_KEY } from './core/auth/access-code-store';
+import { Shell } from './core/shell/shell';
 import { PREFERS_DARK_QUERY } from './core/theme/theme-tokens';
 
 describe('routes', () => {
   afterEach(() => {
     document.documentElement.classList.remove('dark');
     document.documentElement.style.colorScheme = '';
+  });
+
+  describe('Initial bundle', () => {
+    it('should load the shell lazily', async () => {
+      const shellRoute = routes.find((route) => route.path === '');
+
+      const loadedShell = await shellRoute?.loadComponent?.();
+
+      expect(shellRoute?.component).toBeUndefined();
+      expect(loadedShell).toBe(Shell);
+    });
   });
 
   describe('Logged in', () => {
