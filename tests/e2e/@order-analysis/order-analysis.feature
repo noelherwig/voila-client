@@ -18,4 +18,5 @@ Feature: Order analysis with the real server
     Then the chart shows "Zwolle" with 40%
     And the chart shows "4 van 10 orders" for "Zwolle"
     And the first bar of the chart is "Zwolle"
+    And I see the earlier question "Welke vestiging heeft de meeste orders te laat geleverd?"
     And the page has no accessibility violations

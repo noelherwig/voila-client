@@ -11,6 +11,8 @@ import { OrderAnalysisApi } from './order-analysis-api';
 
 const ORDER_FILE_CONTENT = 'vestiging,vervoerder\nUtrecht,BoxKoerier\n';
 const QUESTION = 'Welke vestiging heeft de meeste orders te laat geleverd?';
+const FOLLOW_UP_QUESTION =
+  'En bij welke vestiging is het percentage te late leveringen het hoogst?';
 
 const LATE_ORDERS_PER_BRANCH: AnsweredQuestion = {
   status: 'answered',
@@ -268,6 +270,110 @@ describe('Conversation', () => {
       pendingAnswers[0]?.next(REVENUE_QUESTION);
 
       expect(conversation.answeredQuestion()).toBeNull();
+    });
+  });
+
+  describe('Earlier questions', () => {
+    it('should have no earlier questions at the start', () => {
+      const { conversation } = createConversation();
+
+      expect(conversation.earlierQuestions()).toEqual([]);
+      expect(conversation.hasEarlierQuestions()).toBe(false);
+    });
+
+    it('should keep a question as an earlier question after its answer', async () => {
+      const { conversation } = await createAnsweredConversation();
+
+      expect(conversation.earlierQuestions()).toEqual([QUESTION]);
+      expect(conversation.hasEarlierQuestions()).toBe(true);
+    });
+
+    it('should send the earlier questions with a follow-up question', async () => {
+      const { conversation, askSpy } = await createAnsweredConversation();
+
+      conversation.askQuestion(FOLLOW_UP_QUESTION);
+      await waitForFileRead();
+
+      expect(askSpy).toHaveBeenLastCalledWith({
+        csv: ORDER_FILE_CONTENT,
+        question: FOLLOW_UP_QUESTION,
+        earlierQuestions: [QUESTION],
+      });
+    });
+
+    it('should send the earlier questions oldest first', async () => {
+      const { conversation, askSpy, pendingAnswers } = await createAnsweredConversation();
+      conversation.askQuestion(FOLLOW_UP_QUESTION);
+      await waitForFileRead();
+      pendingAnswers[1]?.next(LATE_ORDERS_PER_BRANCH);
+
+      conversation.askQuestion('En per vervoerder?');
+      await waitForFileRead();
+
+      expect(askSpy).toHaveBeenLastCalledWith(
+        expect.objectContaining({ earlierQuestions: [QUESTION, FOLLOW_UP_QUESTION] }),
+      );
+      expect(conversation.earlierQuestions()).toEqual([QUESTION, FOLLOW_UP_QUESTION]);
+    });
+
+    it('should keep a question with an unsupported answer as an earlier question', async () => {
+      const { conversation, pendingAnswers } = createConversation();
+      conversation.selectOrderFile(createFile('orders.csv'));
+      conversation.askQuestion('Welke vestiging heeft de meeste omzet?');
+      await waitForFileRead();
+
+      pendingAnswers[0]?.next(REVENUE_QUESTION);
+
+      expect(conversation.earlierQuestions()).toEqual(['Welke vestiging heeft de meeste omzet?']);
+    });
+
+    it('should not keep a question after an error of the server', async () => {
+      const { conversation, pendingAnswers } = createConversation();
+      conversation.selectOrderFile(createFile('orders.csv'));
+      conversation.askQuestion(QUESTION);
+      await waitForFileRead();
+
+      pendingAnswers[0]?.error(new Error('The server failed.'));
+
+      expect(conversation.earlierQuestions()).toEqual([]);
+    });
+
+    it('should not keep a question that a newer question replaces', async () => {
+      const { conversation, pendingAnswers } = createConversation();
+      conversation.selectOrderFile(createFile('orders.csv'));
+      conversation.askQuestion('Eerste vraag?');
+      await waitForFileRead();
+      conversation.askQuestion(QUESTION);
+      await waitForFileRead();
+
+      pendingAnswers[0]?.next(LATE_ORDERS_PER_BRANCH);
+      pendingAnswers[1]?.next(LATE_ORDERS_PER_BRANCH);
+
+      expect(conversation.earlierQuestions()).toEqual([QUESTION]);
+    });
+
+    it('should remove the earlier questions when the user selects a new order file', async () => {
+      const { conversation } = await createAnsweredConversation();
+
+      conversation.selectOrderFile(createFile('other-orders.csv'));
+
+      expect(conversation.earlierQuestions()).toEqual([]);
+    });
+
+    it('should remove the earlier questions when the user removes the order file', async () => {
+      const { conversation } = await createAnsweredConversation();
+
+      conversation.removeOrderFile();
+
+      expect(conversation.earlierQuestions()).toEqual([]);
+    });
+
+    it('should remove the earlier questions when the service rejects a file', async () => {
+      const { conversation } = await createAnsweredConversation();
+
+      conversation.selectOrderFile(createFile('orders.xlsx'));
+
+      expect(conversation.earlierQuestions()).toEqual([]);
     });
   });
 });

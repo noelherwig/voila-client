@@ -4,9 +4,17 @@ import { from, type Subscription, switchMap } from 'rxjs';
 import { type Answer } from '@open-api/voila-server';
 import { OrderAnalysisApi } from './order-analysis-api';
 
-/** State of the order file: no file, a selected CSV file or a rejected file. */
+/**
+ * State of the order file: no file, a selected CSV file with the earlier questions about it, or a
+ * rejected file. The earlier questions belong to the file, so a new file starts without them.
+ */
 type OrderFileState =
-  { status: 'none' } | { status: 'selected'; file: File } | { status: 'rejected' };
+  | { status: 'none' }
+  | { status: 'selected'; file: File; earlierQuestions: readonly string[] }
+  | { status: 'rejected' };
+
+/** The earlier questions without a selected order file. */
+const NO_EARLIER_QUESTIONS: readonly string[] = [];
 
 /**
  * State of the current question: no question, a question without an order file, a question that
@@ -19,8 +27,9 @@ type QuestionState =
   | { status: 'answered'; answer: Answer };
 
 /**
- * Keeps the state of one conversation about an order file. The parent `OrderAnalysisBoard`
- * provides it, so each board has its own conversation.
+ * Keeps the state of one conversation about an order file: the file, the earlier questions and the
+ * current question. The parent `OrderAnalysisBoard` provides it, so each board has its own
+ * conversation.
  */
 @Service({ autoProvided: false })
 export class Conversation {
@@ -37,6 +46,14 @@ export class Conversation {
     return orderFileState.status === 'selected' ? orderFileState.file.name : null;
   });
 
+  readonly earlierQuestions = computed(() => {
+    const orderFileState = this.orderFileState();
+    return orderFileState.status === 'selected'
+      ? orderFileState.earlierQuestions
+      : NO_EARLIER_QUESTIONS;
+  });
+
+  readonly hasEarlierQuestions = computed(() => this.earlierQuestions().length > 0);
   readonly isOrderFileRejected = computed(() => this.orderFileState().status === 'rejected');
   readonly isOrderFileMissing = computed(() => this.questionState().status === 'orderFileMissing');
 
@@ -57,26 +74,33 @@ export class Conversation {
 
   /**
    * Selects the order file. The service rejects a file that does not end in ".csv". A rejected
-   * file also removes the earlier order file. A new file starts a new conversation.
+   * file also removes the earlier order file. A new file starts a new conversation without
+   * earlier questions.
    *
    * @param file The file that the user selects.
    */
   selectOrderFile(file: File): void {
     this.orderFileState.set(
-      isCsvFile(file) ? { status: 'selected', file } : { status: 'rejected' },
+      isCsvFile(file)
+        ? { status: 'selected', file, earlierQuestions: NO_EARLIER_QUESTIONS }
+        : { status: 'rejected' },
     );
     this.clearQuestion();
   }
 
-  /** Removes the order file, the message about a rejected file and the answer. */
+  /**
+   * Removes the order file, the earlier questions, the message about a rejected file and the
+   * answer.
+   */
   removeOrderFile(): void {
     this.orderFileState.set({ status: 'none' });
     this.clearQuestion();
   }
 
   /**
-   * Sends the question and the text of the order file to the server. Without an order file, the
-   * service asks for one. A new question replaces the earlier question and its answer.
+   * Sends the question, the earlier questions and the text of the order file to the server.
+   * Without an order file, the service asks for one. A new question replaces the earlier answer.
+   * After an answer, the question becomes an earlier question.
    *
    * @param question The question that the user asks.
    */
@@ -89,14 +113,24 @@ export class Conversation {
       return;
     }
 
+    const { earlierQuestions } = orderFileState;
     this.questionState.set({ status: 'asking' });
     this.questionRequest = from(orderFileState.file.text())
       .pipe(
-        switchMap((csv) => this.orderAnalysisApi.ask({ csv, question, earlierQuestions: [] })),
+        switchMap((csv) =>
+          this.orderAnalysisApi.ask({ csv, question, earlierQuestions: [...earlierQuestions] }),
+        ),
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe({
-        next: (answer) => this.questionState.set({ status: 'answered', answer }),
+        // A new file or a new question cancels this request first, so the file state is current.
+        next: (answer) => {
+          this.orderFileState.set({
+            ...orderFileState,
+            earlierQuestions: [...earlierQuestions, question],
+          });
+          this.questionState.set({ status: 'answered', answer });
+        },
         // The error interceptor logs the error. #17 shows a message for each error.
         error: () => this.questionState.set({ status: 'none' }),
       });
