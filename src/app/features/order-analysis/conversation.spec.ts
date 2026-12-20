@@ -177,6 +177,112 @@ describe('Conversation', () => {
 
       expect(conversation.orderFileTable()).toBeNull();
     });
+
+    it('should give one order for each line after the header line', async () => {
+      const { conversation } = createConversation();
+
+      conversation.selectOrderFile(
+        createOrderFile(
+          'order_id,vestiging\nORD-1001,Eindhoven\nORD-1002,Utrecht\nORD-1003,Zwolle\n',
+        ),
+      );
+      await waitForOrderFileTable();
+
+      expect(conversation.orderFileTable()?.orders).toEqual([
+        ['ORD-1001', 'Eindhoven'],
+        ['ORD-1002', 'Utrecht'],
+        ['ORD-1003', 'Zwolle'],
+      ]);
+    });
+
+    it('should give no orders for a file with only a header line', async () => {
+      const { conversation } = createConversation();
+
+      conversation.selectOrderFile(createOrderFile('order_id,vestiging\n'));
+      await waitForOrderFileTable();
+
+      expect(conversation.orderFileTable()?.orders).toEqual([]);
+    });
+
+    it('should keep an empty cell, for example the actual date of an open order', async () => {
+      const { conversation } = createConversation();
+
+      conversation.selectOrderFile(
+        createOrderFile(
+          'order_id,beloofde_leverdatum,werkelijke_leverdatum\nORD-1112,2026-10-05,\n',
+        ),
+      );
+      await waitForOrderFileTable();
+
+      expect(conversation.orderFileTable()?.orders).toEqual([['ORD-1112', '2026-10-05', '']]);
+    });
+
+    it('should read lines that end in a carriage return and a line feed', async () => {
+      const { conversation } = createConversation();
+
+      conversation.selectOrderFile(createOrderFile('order_id,vestiging\r\nORD-1001,Eindhoven\r\n'));
+      await waitForOrderFileTable();
+
+      expect(conversation.orderFileTable()).toEqual({
+        columnNames: ['order_id', 'vestiging'],
+        orders: [['ORD-1001', 'Eindhoven']],
+      });
+    });
+
+    it('should skip empty lines', async () => {
+      const { conversation } = createConversation();
+
+      conversation.selectOrderFile(createOrderFile('order_id,vestiging\n\nORD-1001,Eindhoven\n\n'));
+      await waitForOrderFileTable();
+
+      expect(conversation.orderFileTable()?.orders).toEqual([['ORD-1001', 'Eindhoven']]);
+    });
+
+    it('should add empty cells to a line with fewer cells than columns', async () => {
+      const { conversation } = createConversation();
+
+      conversation.selectOrderFile(createOrderFile('order_id,vestiging,vervoerder\nORD-1001\n'));
+      await waitForOrderFileTable();
+
+      expect(conversation.orderFileTable()?.orders).toEqual([['ORD-1001', '', '']]);
+    });
+
+    it('should leave out the cells after the last column', async () => {
+      const { conversation } = createConversation();
+
+      conversation.selectOrderFile(
+        createOrderFile('order_id,vestiging\nORD-1001,Eindhoven,BoxKoerier\n'),
+      );
+      await waitForOrderFileTable();
+
+      expect(conversation.orderFileTable()?.orders).toEqual([['ORD-1001', 'Eindhoven']]);
+    });
+  });
+
+  describe('Columns of the order file', () => {
+    it('should take the column names from the header line', async () => {
+      const { conversation } = createConversation();
+
+      conversation.selectOrderFile(
+        createOrderFile('order_id,vestiging,vervoerder\nORD-1001,Eindhoven,BoxKoerier\n'),
+      );
+      await waitForOrderFileTable();
+
+      expect(conversation.orderFileTable()?.columnNames).toEqual([
+        'order_id',
+        'vestiging',
+        'vervoerder',
+      ]);
+    });
+
+    it('should give no columns and no orders for an empty file', async () => {
+      const { conversation } = createConversation();
+
+      conversation.selectOrderFile(createOrderFile(''));
+      await waitForOrderFileTable();
+
+      expect(conversation.orderFileTable()).toEqual({ columnNames: [], orders: [] });
+    });
   });
 
   describe('Question', () => {
@@ -731,4 +837,8 @@ function createHttpError(status: number, errorBody: unknown): HttpErrorResponse 
 
 function createFile(fileName: string): File {
   return new File([ORDER_FILE_CONTENT], fileName, { type: 'text/csv' });
+}
+
+function createOrderFile(orderFileText: string): File {
+  return new File([orderFileText], 'orders.csv', { type: 'text/csv' });
 }

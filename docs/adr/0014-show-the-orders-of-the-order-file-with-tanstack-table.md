@@ -32,7 +32,7 @@ for a data table, and it gives the pages now and the sorting and the search late
 owner approved the dependency.
 
 - The app uses `@tanstack/angular-table` at version 9.3.2.
-- The function `toOrderFileTable` reads the order file. It splits the lines and the commas. It
+- A private function in `Conversation` reads the order file. It splits the lines and the commas. It
   does not support quoted fields, because the brief fixes one CSV format. The app has no CSV
   library.
 - `Conversation` reads the selected file with an Angular `resource`. It keeps the columns and the
