@@ -29,17 +29,17 @@ export class OrderAnalysisBoard {
   protected readonly accessCodeStore = inject(AccessCodeStore);
   private readonly injector = inject(Injector);
 
-  private readonly isAccessCodeFormOpen = signal(false);
+  private readonly isChangingAccessCode = signal(false);
 
   protected readonly isAccessCodeFormShown = computed(
-    () => !this.accessCodeStore.hasAccessCode() || this.isAccessCodeFormOpen(),
+    () => !this.accessCodeStore.hasAccessCode() || this.isChangingAccessCode(),
   );
 
   private readonly changeAccessCodeButton =
     viewChild.required<ElementRef<HTMLButtonElement>>('changeAccessCodeButton');
 
   protected openAccessCodeForm(): void {
-    this.isAccessCodeFormOpen.set(true);
+    this.isChangingAccessCode.set(true);
   }
 
   protected saveAccessCode(accessCode: string): void {
@@ -48,7 +48,7 @@ export class OrderAnalysisBoard {
   }
 
   protected closeAccessCodeForm(): void {
-    this.isAccessCodeFormOpen.set(false);
+    this.isChangingAccessCode.set(false);
     // The form disappears with the keyboard focus in it. Keep the focus at the access code.
     afterNextRender(() => this.changeAccessCodeButton().nativeElement.focus(), {
       injector: this.injector,
