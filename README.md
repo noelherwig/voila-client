@@ -29,6 +29,7 @@ calculation. Django checks that choice and calculates the answer.
 | [CONTRIBUTING.md](CONTRIBUTING.md)           | Workflow and writing rules            |
 | [docs/adr](docs/adr/README.md)               | Architecture decisions (MADR)         |
 | [docs/architecture.md](docs/architecture.md) | Structure, layers, tests and delivery |
+| [docs/brief.md](docs/brief.md)               | The assignments behind this project   |
 | [docs/code-style.md](docs/code-style.md)     | Code rules                            |
 | [docs/rfc](docs/rfc/README.md)               | Proposals                             |
 | [docs/testing.md](docs/testing.md)           | Test rules                            |
