@@ -51,8 +51,8 @@ owner approved the dependency.
 - Good, because the table shows any CSV file, also a file that the server rejects.
 - Bad, because the app has a new dependency. The library adds 30 kB to the lazy chunk of the
   dashboard.
-- Bad, because the initial bundle grows by 8 kB to 510 kB. The bundle was already above the warning
-  budget of 500 kB. The error budget is 1 MB.
+- Bad, because the initial bundle grows by 8 kB, because the app now uses `resource` of Angular.
+  The initial bundle stays below the budget of 500 kB: it is 450 kB after ADR-0013.
 - Bad, because a quoted field with a comma splits into two cells. The server reads such a file
   correctly, so the table and the answer can differ.
 - Bad, because the app reads the file one time for the table and one time for each question.
