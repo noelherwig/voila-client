@@ -14,6 +14,15 @@ const BRANCH_GROUPS_BY_PERCENTAGE: Group[] = [
   { name: 'Utrecht', lateCount: 0, deliveredCount: 40, latePercentage: 0 },
 ];
 
+const BRANCH_GROUPS_WITH_SHORT_BAR: Group[] = [
+  { name: 'Zwolle', lateCount: 4, deliveredCount: 10, latePercentage: 40 },
+  { name: 'Eindhoven', lateCount: 1, deliveredCount: 30, latePercentage: 3.3 },
+];
+
+const NARROW_CHART_WIDTH_PX = 300;
+
+const TOO_NARROW_CHART_WIDTH_PX = 120;
+
 describe('LateOrderChart', () => {
   describe('Caption', () => {
     it('should name the chart after its caption', async () => {
@@ -64,18 +73,41 @@ describe('LateOrderChart', () => {
       expect(within(screen.getByRole('img')).getByText('9')).toHaveAttribute('text-anchor', 'end');
     });
 
-    it('should put the label inside a bar of half the longest bar or more', async () => {
-      await renderChart();
+    it('should put the label inside a shorter bar when the label fits', async () => {
+      await renderChart({ metric: 'late_percentage' });
 
-      expect(within(screen.getByRole('img')).getByText('6')).toHaveAttribute('text-anchor', 'end');
+      expect(within(screen.getByRole('img')).getByText('15% (9 van 60)')).toHaveAttribute(
+        'text-anchor',
+        'end',
+      );
     });
 
-    it('should put the label outside a bar shorter than half the longest bar', async () => {
-      await renderChart();
+    it('should put the label outside a bar when the label does not fit', async () => {
+      await renderChart({ metric: 'late_percentage', groups: BRANCH_GROUPS_WITH_SHORT_BAR });
 
-      expect(within(screen.getByRole('img')).getByText('4')).toHaveAttribute(
+      expect(within(screen.getByRole('img')).getByText('3,3% (1 van 30)')).toHaveAttribute(
         'text-anchor',
         'start',
+      );
+    });
+
+    it('should put the label outside a bar when a narrow chart has no room for it', async () => {
+      setChartWidth(NARROW_CHART_WIDTH_PX);
+      await renderChart({ metric: 'late_percentage' });
+
+      expect(within(screen.getByRole('img')).getByText('15% (9 van 60)')).toHaveAttribute(
+        'text-anchor',
+        'start',
+      );
+    });
+
+    it('should keep the label inside the longest bar when a narrow chart has no room for it', async () => {
+      setChartWidth(TOO_NARROW_CHART_WIDTH_PX);
+      await renderChart({ metric: 'late_percentage' });
+
+      expect(within(screen.getByRole('img')).getByText('40% (4 van 10)')).toHaveAttribute(
+        'text-anchor',
+        'end',
       );
     });
 
@@ -189,6 +221,12 @@ async function renderChart(
       metric: inputs.metric ?? 'late_count',
     },
   });
+}
+
+function setChartWidth(chartWidthPx: number) {
+  vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue(
+    DOMRect.fromRect({ width: chartWidthPx, height: 0 }),
+  );
 }
 
 function getGroupRows(): string[][] {
