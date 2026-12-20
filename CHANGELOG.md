@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.0](https://github.com/noelherwig/voila-client/compare/v0.4.0...v0.5.0) (2026-12-20)
+
+
+### Features
+
+* explain the calculation under the chart ([#42](https://github.com/noelherwig/voila-client/issues/42)) ([fa94977](https://github.com/noelherwig/voila-client/commit/fa94977389e380384a5d7254dc3217d0c014f217))
+
 ## [0.4.0](https://github.com/noelherwig/voila-client/compare/v0.3.0...v0.4.0) (2026-12-20)
 
 
