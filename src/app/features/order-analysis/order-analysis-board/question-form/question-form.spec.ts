@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/angular';
+import { fireEvent, render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { QuestionForm } from './question-form';
 
@@ -50,6 +50,61 @@ describe('QuestionForm', () => {
       await user.click(screen.getByRole('button', { name: 'Vraag stellen' }));
 
       expect(getQuestionField()).toHaveValue(QUESTION);
+    });
+  });
+
+  describe('Enter key', () => {
+    it('should emit the question when the user presses Enter', async () => {
+      const user = userEvent.setup();
+      const { questionAskedSpy } = await renderForm();
+      await user.type(getQuestionField(), QUESTION);
+
+      await user.keyboard('{Enter}');
+
+      expect(questionAskedSpy).toHaveBeenCalledWith(QUESTION);
+      expect(getQuestionField()).toHaveValue(QUESTION);
+    });
+
+    it('should add a new line and emit nothing when the user presses Shift+Enter', async () => {
+      const user = userEvent.setup();
+      const { questionAskedSpy } = await renderForm();
+      await user.type(getQuestionField(), 'Welke vestiging');
+
+      await user.keyboard('{Shift>}{Enter}{/Shift}');
+
+      expect(getQuestionField()).toHaveValue('Welke vestiging\n');
+      expect(questionAskedSpy).not.toHaveBeenCalled();
+    });
+
+    it('should show a message and emit nothing when the user presses Enter in an empty field', async () => {
+      const user = userEvent.setup();
+      const { questionAskedSpy } = await renderForm();
+      await user.click(getQuestionField());
+
+      await user.keyboard('{Enter}');
+
+      expect(screen.getByRole('alert')).toHaveTextContent(EMPTY_QUESTION_MESSAGE);
+      expect(questionAskedSpy).not.toHaveBeenCalled();
+    });
+
+    it('should emit nothing when the user presses Enter while a question waits', async () => {
+      const user = userEvent.setup();
+      const { questionAskedSpy } = await renderForm({ isAsking: true });
+      await user.type(getQuestionField(), QUESTION);
+
+      await user.keyboard('{Enter}');
+
+      expect(questionAskedSpy).not.toHaveBeenCalled();
+    });
+
+    it('should emit nothing when the user presses Enter to end a composed word', async () => {
+      const user = userEvent.setup();
+      const { questionAskedSpy } = await renderForm();
+      await user.type(getQuestionField(), QUESTION);
+
+      fireEvent.keyDown(getQuestionField(), { key: 'Enter', isComposing: true });
+
+      expect(questionAskedSpy).not.toHaveBeenCalled();
     });
   });
 

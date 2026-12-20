@@ -179,6 +179,20 @@ When('I ask {string}', async ({ page }, question: string) => {
   await askQuestion(page, question);
 });
 
+When('I type {string} and press Enter', async ({ page }, question: string) => {
+  await getQuestionField(page).fill(question);
+  await getQuestionField(page).press('Enter');
+});
+
+When('I type {string} and press Shift+Enter', async ({ page }, question: string) => {
+  await getQuestionField(page).fill(question);
+  await getQuestionField(page).press('Shift+Enter');
+});
+
+Then('the question field shows a new line after {string}', async ({ page }, question: string) => {
+  await expect(getQuestionField(page)).toHaveValue(`${question}\n`);
+});
+
 Then('I see the order file {string}', async ({ page }, fileName: string) => {
   await expect(getSelectedOrderFile(page)).toContainText(fileName);
 });
@@ -322,8 +336,12 @@ Then('I do not see a chart', async ({ page }) => {
 });
 
 async function askQuestion(page: Page, question: string): Promise<void> {
-  await page.getByLabel('Typ je vraag', { exact: true }).fill(question);
+  await getQuestionField(page).fill(question);
   await page.getByRole('button', { name: 'Vraag stellen' }).click();
+}
+
+function getQuestionField(page: Page) {
+  return page.getByLabel('Typ je vraag', { exact: true });
 }
 
 async function removeOrderFile(page: Page): Promise<void> {
