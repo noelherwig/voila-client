@@ -96,18 +96,46 @@ describe('OrderAnalysisBoard', () => {
       expect(within(chart).getByRole('cell', { name: '3 van 12 orders' })).toBeInTheDocument();
     });
 
-    it('should explain the calculation of the answer under the chart', async () => {
+    it('should explain the calculation of the answer in the answer card', async () => {
       const user = userEvent.setup();
       await renderBoard();
       await user.upload(getOrderFileInput(), createFile('orders.csv'));
       await user.type(screen.getByLabelText('Typ je vraag'), QUESTION);
 
       await user.click(screen.getByRole('button', { name: 'Vraag stellen' }));
-      const explanation = await screen.findByRole('region', { name: 'Uitleg' });
+      const answerCard = await screen.findByRole('region', { name: QUESTION });
 
-      expect(within(explanation).getByText(LATE_ORDERS_PER_BRANCH.explanation)).toBeInTheDocument();
-      expect(within(explanation).getByText('90 geleverde orders tellen mee')).toBeInTheDocument();
-      expect(within(explanation).getByText('12 open orders tellen niet mee')).toBeInTheDocument();
+      expect(within(answerCard).getByText(LATE_ORDERS_PER_BRANCH.explanation)).toBeInTheDocument();
+    });
+
+    it('should show the orders of the order file that count in the answer card', async () => {
+      const user = userEvent.setup();
+      await renderBoard();
+      await user.upload(getOrderFileInput(), createFile('orders.csv'));
+      await user.type(screen.getByLabelText('Typ je vraag'), QUESTION);
+
+      await user.click(screen.getByRole('button', { name: 'Vraag stellen' }));
+      const answerCard = await screen.findByRole('region', { name: QUESTION });
+
+      expect(
+        within(answerCard).getByText(
+          'Op basis van 90 geleverde orders. 12 open orders tellen niet mee.',
+        ),
+      ).toBeInTheDocument();
+    });
+
+    it('should show the question and the choice of the agent in the answer card', async () => {
+      const user = userEvent.setup();
+      await renderBoard();
+      await user.upload(getOrderFileInput(), createFile('orders.csv'));
+      await user.type(screen.getByLabelText('Typ je vraag'), QUESTION);
+
+      await user.click(screen.getByRole('button', { name: 'Vraag stellen' }));
+      const answerCard = await screen.findByRole('region', { name: QUESTION });
+
+      expect(
+        within(answerCard).getByText('AI-assistent koos: aantal te laat per vestiging'),
+      ).toBeInTheDocument();
     });
 
     it('should show the missing data and the explanation in place of a chart', async () => {
@@ -126,7 +154,7 @@ describe('OrderAnalysisBoard', () => {
         within(unsupportedQuestion).getByText(MISSING_REVENUE.explanation),
       ).toBeInTheDocument();
       expect(screen.queryByRole('figure')).not.toBeInTheDocument();
-      expect(screen.queryByRole('region', { name: 'Uitleg' })).not.toBeInTheDocument();
+      expect(screen.queryByText(/^AI-assistent koos:/)).not.toBeInTheDocument();
     });
 
     it('should show the message of the server after an error', async () => {

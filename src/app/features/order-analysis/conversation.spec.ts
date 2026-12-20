@@ -317,6 +317,20 @@ describe('Conversation', () => {
       expect(conversation.answeredQuestion()).toEqual(LATE_ORDERS_PER_BRANCH);
     });
 
+    it('should keep the question with its answer', async () => {
+      const { conversation, pendingAnswers } = createConversation();
+      conversation.selectOrderFile(createFile('orders.csv'));
+      conversation.askQuestion(QUESTION);
+      await waitForFileRead();
+
+      pendingAnswers[0]?.next(LATE_ORDERS_PER_BRANCH);
+
+      expect(conversation.questionWithAnswer()).toEqual({
+        question: QUESTION,
+        answeredQuestion: LATE_ORDERS_PER_BRANCH,
+      });
+    });
+
     it('should hide the earlier answer while it asks a new question', async () => {
       const { conversation, pendingAnswers } = await createAnsweredConversation();
 

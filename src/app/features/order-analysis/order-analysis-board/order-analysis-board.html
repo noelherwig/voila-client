@@ -26,17 +26,11 @@
     <app-question-error-message [questionError]="questionError" />
   }
 
-  @if (conversation.answeredQuestion(); as answeredQuestion) {
-    <app-late-order-chart
-      [groups]="answeredQuestion.groups"
-      [groupBy]="answeredQuestion.groupBy"
-      [metric]="answeredQuestion.metric"
-    />
-
-    <app-calculation-explanation
-      [explanation]="answeredQuestion.explanation"
+  @if (conversation.questionWithAnswer(); as questionWithAnswer) {
+    <app-answer-card
+      [question]="questionWithAnswer.question"
+      [answeredQuestion]="questionWithAnswer.answeredQuestion"
       [deliveredOrderCount]="conversation.deliveredOrderCount()"
-      [openOrderCount]="answeredQuestion.openOrderCount"
     />
   }
 
