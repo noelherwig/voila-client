@@ -17,8 +17,7 @@ fixes only the parts that do not depend on the design. The words come from
 
 Each slice of the milestone adds a part of one screen: the chart, the percentage, the explanation,
 the earlier questions, the missing data and the errors. Without a target, each slice moves the
-earlier parts. In Checkcub, the pages layer and the state service came as refactors after the
-first features.
+earlier parts. A refactor after each slice costs more time than a target before the first slice.
 
 The design of the screen does not exist yet. The child components and the screen layout follow
 from that design, so this RFC does not fix them.
