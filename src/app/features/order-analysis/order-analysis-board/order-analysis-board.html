@@ -32,8 +32,14 @@
 
     <app-question-form
       [isOrderFileMissing]="conversation.isOrderFileMissing()"
+      [isAsking]="conversation.isAsking()"
+      [isAnswerSlow]="conversation.isAnswerSlow()"
       (questionAsked)="conversation.askQuestion($event)"
     />
+
+    @if (conversation.questionError(); as questionError) {
+      <app-question-error-message [questionError]="questionError" />
+    }
 
     @if (conversation.answeredQuestion(); as answeredQuestion) {
       <app-late-order-chart

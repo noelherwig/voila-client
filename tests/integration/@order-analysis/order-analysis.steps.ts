@@ -60,6 +60,9 @@ const WRONG_ACCESS_CODE_ERROR: ErrorBody = {
   error: 'De toegangscode is onjuist.',
 };
 
+/** The page of a server that fails without the JSON error body of voila-server. */
+const SERVER_FAILURE_PAGE = '<html><body>Internal Server Error</body></html>';
+
 Given('I selected the order file {string}', async ({ page }, fileName: string) => {
   await selectOrderFile(page, fileName, ORDER_FILE_CONTENT);
   await expect(getSelectedOrderFile(page)).toContainText(fileName);
@@ -98,6 +101,34 @@ Given('the server rejects the access code', async ({ page }) => {
   await page.route('**/api/ask', (route) =>
     route.fulfill({ status: 401, json: WRONG_ACCESS_CODE_ERROR }),
   );
+});
+
+Given(
+  'the server answers with the error {string} and status {int}',
+  async ({ page }, errorMessage: string, status: number) => {
+    const errorBody: ErrorBody = { error: errorMessage };
+    await page.route('**/api/ask', (route) => route.fulfill({ status, json: errorBody }));
+  },
+);
+
+Given('the server cannot be reached', async ({ page }) => {
+  await page.route('**/api/ask', (route) => route.abort('connectionrefused'));
+});
+
+Given('the server fails without an error message', async ({ page }) => {
+  await page.route('**/api/ask', (route) =>
+    route.fulfill({ status: 500, contentType: 'text/html', body: SERVER_FAILURE_PAGE }),
+  );
+});
+
+// The fake clock of the page lets a step move the time forward. The route never answers.
+Given('the server answers slowly', async ({ page }) => {
+  await page.clock.install();
+  await page.route('**/api/ask', () => new Promise<void>(() => undefined));
+});
+
+When('{int} seconds pass', async ({ page }, seconds: number) => {
+  await page.clock.runFor(seconds * 1000);
 });
 
 Given(

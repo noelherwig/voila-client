@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { ACCESS_CODE_STORAGE_KEY, AccessCodeStore } from '@core/access-code/access-code-store';
 import { LOCAL_STORAGE } from '@shared/browser-tokens';
@@ -10,7 +11,7 @@ import {
   type AskRequest,
   type UnsupportedQuestion,
 } from '@open-api/voila-server';
-import { type Observable, of } from 'rxjs';
+import { NEVER, type Observable, of, throwError } from 'rxjs';
 import { OrderAnalysisApi } from '../order-analysis-api';
 import { OrderAnalysisBoard } from './order-analysis-board';
 
@@ -235,10 +236,68 @@ describe('OrderAnalysisBoard', () => {
       expect(askSpy).not.toHaveBeenCalled();
     });
 
+    it('should show the message of the server after an error', async () => {
+      const user = userEvent.setup();
+      await renderBoard({
+        storedAccessCode: 'obvious-fake-access-code',
+        serverAnswer: throwError(
+          () =>
+            new HttpErrorResponse({
+              status: 429,
+              error: { error: 'Te veel vragen. Probeer het over een uur opnieuw.' },
+            }),
+        ),
+      });
+      await user.upload(screen.getByLabelText('CSV-bestand kiezen'), createFile('orders.csv'));
+      await user.type(screen.getByLabelText('Typ je vraag'), QUESTION);
+
+      await user.click(screen.getByRole('button', { name: 'Vraag stellen' }));
+      const questionErrorMessage = await screen.findByRole('alert');
+
+      expect(questionErrorMessage).toHaveTextContent(
+        'Te veel vragen. Probeer het over een uur opnieuw.',
+      );
+    });
+
+    it('should disable the button "Vraag stellen" while the question waits', async () => {
+      const user = userEvent.setup();
+      await renderBoard({ storedAccessCode: 'obvious-fake-access-code', serverAnswer: NEVER });
+      await user.upload(screen.getByLabelText('CSV-bestand kiezen'), createFile('orders.csv'));
+      await user.type(screen.getByLabelText('Typ je vraag'), QUESTION);
+
+      await user.click(screen.getByRole('button', { name: 'Vraag stellen' }));
+
+      expect(screen.getByRole('button', { name: 'Vraag stellen' })).toBeDisabled();
+      expect(screen.getByRole('status', { name: 'Antwoord laden' })).toBeInTheDocument();
+    });
+
     it('should show no chart before the user asks a question', async () => {
       await renderBoard({ storedAccessCode: 'obvious-fake-access-code' });
 
       expect(screen.queryByRole('figure')).not.toBeInTheDocument();
+    });
+  });
+
+  describe('Slow answer', () => {
+    beforeEach(() => {
+      vi.useFakeTimers({ shouldAdvanceTime: true });
+    });
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it('should show that the server starts when the answer is slow', async () => {
+      const user = userEvent.setup({ advanceTimers: (delay) => vi.advanceTimersByTime(delay) });
+      await renderBoard({ storedAccessCode: 'obvious-fake-access-code', serverAnswer: NEVER });
+      await user.upload(screen.getByLabelText('CSV-bestand kiezen'), createFile('orders.csv'));
+      await user.type(screen.getByLabelText('Typ je vraag'), QUESTION);
+      await user.click(screen.getByRole('button', { name: 'Vraag stellen' }));
+
+      await vi.advanceTimersByTimeAsync(5000);
+      const slowAnswerMessage = await screen.findByRole('alert');
+
+      expect(slowAnswerMessage).toHaveTextContent('De server start op. Dit kan een minuut duren.');
     });
   });
 
@@ -312,13 +371,15 @@ describe('OrderAnalysisBoard', () => {
   });
 });
 
-async function renderBoard(options: { storedAccessCode?: string; answer?: Answer } = {}) {
+async function renderBoard(
+  options: { storedAccessCode?: string; answer?: Answer; serverAnswer?: Observable<Answer> } = {},
+) {
   const fakeStorage = new FakeStorage(
     options.storedAccessCode ? { [ACCESS_CODE_STORAGE_KEY]: options.storedAccessCode } : {},
   );
 
-  const askSpy = vi.fn<(askRequest: AskRequest) => Observable<Answer>>(() =>
-    of(options.answer ?? LATE_ORDERS_PER_BRANCH),
+  const askSpy = vi.fn<(askRequest: AskRequest) => Observable<Answer>>(
+    () => options.serverAnswer ?? of(options.answer ?? LATE_ORDERS_PER_BRANCH),
   );
 
   await render(OrderAnalysisBoard, {

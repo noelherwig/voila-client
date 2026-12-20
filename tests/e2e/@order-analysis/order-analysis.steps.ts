@@ -24,3 +24,33 @@ Given('I saved the access code of the server', async ({ page }) => {
 When('I select the demo order file', async ({ page }) => {
   await selectOrderFile(page, 'demo-orders.csv', readFileSync(DEMO_ORDER_FILE_PATH, 'utf8'));
 });
+
+When(
+  'I select the demo order file without the column {string}',
+  async ({ page }, columnName: string) => {
+    const demoOrderFileContent = readFileSync(DEMO_ORDER_FILE_PATH, 'utf8');
+    await selectOrderFile(
+      page,
+      `demo-orders-without-${columnName}.csv`,
+      removeColumn(demoOrderFileContent, columnName),
+    );
+  },
+);
+
+function removeColumn(orderFileContent: string, columnName: string): string {
+  const lines = orderFileContent.trim().split(/\r?\n/);
+  const columnIndex = lines[0]?.split(',').indexOf(columnName) ?? -1;
+
+  if (columnIndex === -1) {
+    throw new Error(`The demo order file has no column "${columnName}".`);
+  }
+
+  return lines
+    .map((line) =>
+      line
+        .split(',')
+        .filter((_cell, cellIndex) => cellIndex !== columnIndex)
+        .join(','),
+    )
+    .join('\n');
+}

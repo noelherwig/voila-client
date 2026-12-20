@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { Subject } from 'rxjs';
 import { Conversation } from './conversation';
@@ -5,6 +6,7 @@ import {
   type Answer,
   type AnsweredQuestion,
   type AskRequest,
+  type ErrorBody,
   type UnsupportedQuestion,
 } from '@open-api/voila-server';
 import { OrderAnalysisApi } from './order-analysis-api';
@@ -32,6 +34,8 @@ const REVENUE_QUESTION: UnsupportedQuestion = {
   missingData: ['omzet'],
   explanation: 'Het CSV-bestand heeft geen kolom met de omzet.',
 };
+
+const SERVER_ERROR_BODY: ErrorBody = { error: 'Het bestand mist de kolommen: vestiging.' };
 
 describe('Conversation', () => {
   describe('Order file selection', () => {
@@ -250,16 +254,219 @@ describe('Conversation', () => {
 
   describe('Other answers', () => {
     it('should show no answer after an error of the server', async () => {
-      const { conversation, pendingAnswers } = createConversation();
-      conversation.selectOrderFile(createFile('orders.csv'));
-      conversation.askQuestion(QUESTION);
-      await waitForFileRead();
+      const { conversation, pendingAnswers } = await createAskingConversation();
 
       pendingAnswers[0]?.error(new Error('The server failed.'));
 
       expect(conversation.answeredQuestion()).toBeNull();
       expect(conversation.unsupportedQuestion()).toBeNull();
       expect(conversation.isOrderFileMissing()).toBe(false);
+    });
+  });
+
+  describe('Waiting for an answer', () => {
+    it('should not wait for an answer at the start', () => {
+      const { conversation } = createConversation();
+
+      expect(conversation.isAsking()).toBe(false);
+    });
+
+    it('should wait for an answer after the user asks a question', async () => {
+      const { conversation } = await createAskingConversation();
+
+      expect(conversation.isAsking()).toBe(true);
+    });
+
+    it('should stop the wait after the answer', async () => {
+      const { conversation } = await createAnsweredConversation();
+
+      expect(conversation.isAsking()).toBe(false);
+    });
+
+    it('should stop the wait after an error of the server', async () => {
+      const { conversation, pendingAnswers } = await createAskingConversation();
+
+      pendingAnswers[0]?.error(createHttpError(502, SERVER_ERROR_BODY));
+
+      expect(conversation.isAsking()).toBe(false);
+    });
+
+    it('should stop the wait when the user selects a new order file', async () => {
+      const { conversation } = await createAskingConversation();
+
+      conversation.selectOrderFile(createFile('other-orders.csv'));
+
+      expect(conversation.isAsking()).toBe(false);
+    });
+
+    it('should not wait for an answer without an order file', () => {
+      const { conversation } = createConversation();
+
+      conversation.askQuestion(QUESTION);
+
+      expect(conversation.isAsking()).toBe(false);
+    });
+  });
+
+  describe('Slow answer', () => {
+    beforeEach(() => {
+      vi.useFakeTimers();
+    });
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it('should not mark the answer as slow before 5 seconds', async () => {
+      const { conversation } = createConversation();
+      conversation.selectOrderFile(createFile('orders.csv'));
+      conversation.askQuestion(QUESTION);
+
+      await vi.advanceTimersByTimeAsync(4999);
+
+      expect(conversation.isAnswerSlow()).toBe(false);
+    });
+
+    it('should mark the answer as slow after 5 seconds', async () => {
+      const { conversation } = createConversation();
+      conversation.selectOrderFile(createFile('orders.csv'));
+      conversation.askQuestion(QUESTION);
+
+      await vi.advanceTimersByTimeAsync(5000);
+
+      expect(conversation.isAnswerSlow()).toBe(true);
+      expect(conversation.isAsking()).toBe(true);
+    });
+
+    it('should remove the slow mark after the answer', async () => {
+      const { conversation, pendingAnswers } = createConversation();
+      conversation.selectOrderFile(createFile('orders.csv'));
+      conversation.askQuestion(QUESTION);
+      await vi.advanceTimersByTimeAsync(5000);
+
+      pendingAnswers[0]?.next(LATE_ORDERS_PER_BRANCH);
+
+      expect(conversation.isAnswerSlow()).toBe(false);
+      expect(conversation.answeredQuestion()).toEqual(LATE_ORDERS_PER_BRANCH);
+    });
+
+    it('should keep the answer when it arrives before 5 seconds', async () => {
+      const { conversation, pendingAnswers } = createConversation();
+      conversation.selectOrderFile(createFile('orders.csv'));
+      conversation.askQuestion(QUESTION);
+      await vi.advanceTimersByTimeAsync(0);
+      pendingAnswers[0]?.next(LATE_ORDERS_PER_BRANCH);
+
+      await vi.advanceTimersByTimeAsync(5000);
+
+      expect(conversation.isAnswerSlow()).toBe(false);
+      expect(conversation.answeredQuestion()).toEqual(LATE_ORDERS_PER_BRANCH);
+    });
+
+    it('should start the 5 seconds again for a new question', async () => {
+      const { conversation } = createConversation();
+      conversation.selectOrderFile(createFile('orders.csv'));
+      conversation.askQuestion('Eerste vraag?');
+      await vi.advanceTimersByTimeAsync(4000);
+      conversation.askQuestion(QUESTION);
+
+      await vi.advanceTimersByTimeAsync(4000);
+
+      expect(conversation.isAnswerSlow()).toBe(false);
+    });
+
+    it('should not mark the answer as slow after the user removes the order file', async () => {
+      const { conversation } = createConversation();
+      conversation.selectOrderFile(createFile('orders.csv'));
+      conversation.askQuestion(QUESTION);
+      conversation.removeOrderFile();
+
+      await vi.advanceTimersByTimeAsync(5000);
+
+      expect(conversation.isAnswerSlow()).toBe(false);
+    });
+  });
+
+  describe('Question error', () => {
+    it('should have no question error at the start', () => {
+      const { conversation } = createConversation();
+
+      expect(conversation.questionError()).toBeNull();
+    });
+
+    it('should keep the message of the server for an error with a message', async () => {
+      const { conversation, pendingAnswers } = await createAskingConversation();
+
+      pendingAnswers[0]?.error(createHttpError(400, SERVER_ERROR_BODY));
+
+      expect(conversation.questionError()).toEqual({
+        status: 'serverError',
+        serverMessage: SERVER_ERROR_BODY.error,
+      });
+    });
+
+    it('should mark the server as unreachable when the request gets no response', async () => {
+      const { conversation, pendingAnswers } = await createAskingConversation();
+
+      pendingAnswers[0]?.error(createHttpError(0, null));
+
+      expect(conversation.questionError()).toEqual({ status: 'unreachable' });
+    });
+
+    it('should give an unknown error for an error of the server without a message', async () => {
+      const { conversation, pendingAnswers } = await createAskingConversation();
+
+      pendingAnswers[0]?.error(createHttpError(500, '<html>Internal Server Error</html>'));
+
+      expect(conversation.questionError()).toEqual({ status: 'unknownError' });
+    });
+
+    it('should give an unknown error for a message of the server that is not text', async () => {
+      const { conversation, pendingAnswers } = await createAskingConversation();
+
+      pendingAnswers[0]?.error(createHttpError(500, { error: 500 }));
+
+      expect(conversation.questionError()).toEqual({ status: 'unknownError' });
+    });
+
+    it('should give an unknown error for an error that is not an HTTP error', async () => {
+      const { conversation, pendingAnswers } = await createAskingConversation();
+
+      pendingAnswers[0]?.error(new Error('The file could not be read.'));
+
+      expect(conversation.questionError()).toEqual({ status: 'unknownError' });
+    });
+
+    it('should show no question error after a wrong access code', async () => {
+      const { conversation, pendingAnswers } = await createAskingConversation();
+
+      pendingAnswers[0]?.error(createHttpError(401, { error: 'De toegangscode is onjuist.' }));
+
+      expect(conversation.questionError()).toBeNull();
+    });
+
+    it('should remove the question error when the user asks a new question', async () => {
+      const { conversation, pendingAnswers } = await createAskingConversation();
+      pendingAnswers[0]?.error(createHttpError(400, SERVER_ERROR_BODY));
+
+      conversation.askQuestion(QUESTION);
+
+      expect(conversation.questionError()).toBeNull();
+    });
+
+    it('should remove the question error when the user selects a new order file', async () => {
+      const { conversation, pendingAnswers } = await createAskingConversation();
+      pendingAnswers[0]?.error(createHttpError(400, SERVER_ERROR_BODY));
+
+      conversation.selectOrderFile(createFile('other-orders.csv'));
+
+      expect(conversation.questionError()).toBeNull();
+    });
+
+    it('should show no question error for an answer', async () => {
+      const { conversation } = await createAnsweredConversation();
+
+      expect(conversation.questionError()).toBeNull();
     });
   });
 
@@ -425,11 +632,17 @@ function createConversation() {
   return { conversation: TestBed.inject(Conversation), askSpy, pendingAnswers };
 }
 
-async function createAnsweredConversation() {
+async function createAskingConversation() {
   const conversationParts = createConversation();
   conversationParts.conversation.selectOrderFile(createFile('orders.csv'));
   conversationParts.conversation.askQuestion(QUESTION);
   await waitForFileRead();
+
+  return conversationParts;
+}
+
+async function createAnsweredConversation() {
+  const conversationParts = await createAskingConversation();
   conversationParts.pendingAnswers[0]?.next(LATE_ORDERS_PER_BRANCH);
 
   return conversationParts;
@@ -448,6 +661,10 @@ async function createUnsupportedConversation() {
 /** The conversation reads the order file with a promise. Wait until the read is done. */
 async function waitForFileRead(): Promise<void> {
   await new Promise((resolve) => setTimeout(resolve));
+}
+
+function createHttpError(status: number, errorBody: unknown): HttpErrorResponse {
+  return new HttpErrorResponse({ status, error: errorBody, url: 'https://server.test/api/ask' });
 }
 
 function createFile(fileName: string): File {

@@ -18,8 +18,18 @@
       </div>
     }
 
-    <div>
-      <button hlmBtn type="submit">Vraag stellen</button>
+    @if (isAnswerSlow()) {
+      <div hlmAlert>
+        <ng-icon name="lucideClock" aria-hidden="true" />
+        <p hlmAlertTitle>De server start op. Dit kan een minuut duren.</p>
+      </div>
+    }
+
+    <div class="flex items-center gap-3">
+      <button hlmBtn type="submit" [disabled]="isAsking()">Vraag stellen</button>
+      @if (isAsking()) {
+        <hlm-spinner aria-label="Antwoord laden" />
+      }
     </div>
   </form>
 </section>
