@@ -1,6 +1,6 @@
 {
   "name": "voila-client",
-  "version": "0.14.0",
+  "version": "0.15.0",
   "description": "Voilà AI Dashboard: the Angular client. Ask a question about an order CSV and see the answer in a chart.",
   "license": "MIT",
   "private": true,
