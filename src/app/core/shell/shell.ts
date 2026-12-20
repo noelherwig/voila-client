@@ -9,6 +9,10 @@ import { ThemeToggle } from '../theme/theme-toggle/theme-toggle';
  *
  * The routed page fills the height of the main content as a flex column. A page can then center
  * its content vertically, for example the empty state of the not-found page.
+ *
+ * A decorative spotlight shines from the top-left corner, as on the Spartan site. It sits behind
+ * the header and the main content. The gradient fades out inside its box, so no straight edge
+ * shows.
  */
 @Component({
   selector: 'app-shell',
