@@ -1,4 +1,11 @@
 import { Component, computed, input } from '@angular/core';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import {
+  lucideChevronLeft,
+  lucideChevronRight,
+  lucideChevronsLeft,
+  lucideChevronsRight,
+} from '@ng-icons/lucide';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmTableImports } from '@spartan-ng/helm/table';
 import {
@@ -23,7 +30,15 @@ const ORDER_TABLE_FEATURES = tableFeatures({
  */
 @Component({
   selector: 'app-order-table',
-  imports: [HlmButton, HlmTableImports],
+  imports: [NgIcon, HlmButton, HlmTableImports],
+  providers: [
+    provideIcons({
+      lucideChevronLeft,
+      lucideChevronRight,
+      lucideChevronsLeft,
+      lucideChevronsRight,
+    }),
+  ],
   templateUrl: './order-table.html',
 })
 export class OrderTable {
@@ -38,11 +53,17 @@ export class OrderTable {
   }));
 
   protected readonly pageRows = computed(() => this.table.getRowModel().rows);
-  protected readonly hasOrders = computed(() => this.orders().length > 0);
+  protected readonly orderCount = computed(() => this.orders().length);
+  protected readonly hasOrders = computed(() => this.orderCount() > 0);
+  protected readonly hasOneOrder = computed(() => this.orderCount() === 1);
   protected readonly pageNumber = computed(() => this.table.atoms.pagination.get().pageIndex + 1);
   protected readonly pageCount = computed(() => this.table.getPageCount());
   protected readonly canShowPreviousPage = computed(() => this.table.getCanPreviousPage());
   protected readonly canShowNextPage = computed(() => this.table.getCanNextPage());
+
+  protected showFirstPage(): void {
+    this.table.firstPage();
+  }
 
   protected showPreviousPage(): void {
     this.table.previousPage();
@@ -50,5 +71,9 @@ export class OrderTable {
 
   protected showNextPage(): void {
     this.table.nextPage();
+  }
+
+  protected showLastPage(): void {
+    this.table.lastPage();
   }
 }

@@ -69,11 +69,41 @@ describe('OrderTable', () => {
       expect(screen.getByText('Pagina 1 van 3')).toBeInTheDocument();
     });
 
-    it('should disable "Vorige" on the first page', async () => {
+    it('should disable "Eerste" and "Vorige" on the first page', async () => {
       await renderOrderTable(ORDERS);
 
+      expect(screen.getByRole('button', { name: 'Eerste' })).toBeDisabled();
       expect(screen.getByRole('button', { name: 'Vorige' })).toBeDisabled();
       expect(screen.getByRole('button', { name: 'Volgende' })).toBeEnabled();
+      expect(screen.getByRole('button', { name: 'Laatste' })).toBeEnabled();
+    });
+
+    it('should show the last page after "Laatste"', async () => {
+      await renderOrderTable(ORDERS);
+
+      await userEvent.click(screen.getByRole('button', { name: 'Laatste' }));
+
+      expect(getFirstOrderId()).toBe('ORD-1021');
+      expect(screen.getByText('Pagina 3 van 3')).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Laatste' })).toBeDisabled();
+    });
+
+    it('should show the first page after "Eerste"', async () => {
+      await renderOrderTable(ORDERS);
+      await userEvent.click(screen.getByRole('button', { name: 'Laatste' }));
+
+      await userEvent.click(screen.getByRole('button', { name: 'Eerste' }));
+
+      expect(getFirstOrderId()).toBe('ORD-1001');
+      expect(screen.getByText('Pagina 1 van 3')).toBeInTheDocument();
+    });
+
+    it('should put the page buttons in the group "Pagina\'s"', async () => {
+      await renderOrderTable(ORDERS);
+
+      expect(
+        within(screen.getByRole('group', { name: "Pagina's" })).getAllByRole('button'),
+      ).toHaveLength(4);
     });
 
     it('should show the first page again for the orders of a new order file', async () => {
@@ -88,6 +118,20 @@ describe('OrderTable', () => {
     });
   });
 
+  describe('Order count', () => {
+    it('should show the number of orders in the file', async () => {
+      await renderOrderTable(ORDERS);
+
+      expect(screen.getByText('23 orders')).toBeInTheDocument();
+    });
+
+    it('should show "1 order" for a file with one order', async () => {
+      await renderOrderTable(ORDERS.slice(0, 1));
+
+      expect(screen.getByText('1 order')).toBeInTheDocument();
+    });
+  });
+
   describe('No orders', () => {
     it('should show "Geen orders in dit bestand" for a file without orders', async () => {
       await renderOrderTable([]);
@@ -97,11 +141,12 @@ describe('OrderTable', () => {
       ).toBeInTheDocument();
     });
 
-    it('should show no page buttons for a file without orders', async () => {
+    it('should show no page buttons and no order count for a file without orders', async () => {
       await renderOrderTable([]);
 
-      expect(screen.queryByRole('button', { name: 'Volgende' })).not.toBeInTheDocument();
-      expect(screen.queryByText(/^Pagina/)).not.toBeInTheDocument();
+      expect(screen.queryByRole('group', { name: "Pagina's" })).not.toBeInTheDocument();
+      expect(screen.queryByText(/^Pagina \d/)).not.toBeInTheDocument();
+      expect(screen.queryByText(/orders?$/)).not.toBeInTheDocument();
     });
   });
 });
