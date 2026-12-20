@@ -23,6 +23,18 @@ const LATE_ORDERS_PER_BRANCH: AnsweredQuestion = {
   explanation: 'Utrecht heeft de meeste te late orders.',
 };
 
+const LATE_PERCENTAGE_PER_BRANCH: AnsweredQuestion = {
+  status: 'answered',
+  metric: 'late_percentage',
+  groupBy: 'vestiging',
+  groups: [
+    { name: 'Zwolle', lateCount: 3, deliveredCount: 12, latePercentage: 25 },
+    { name: 'Eindhoven', lateCount: 4, deliveredCount: 20, latePercentage: 20 },
+  ],
+  openOrderCount: 12,
+  explanation: 'Zwolle heeft het hoogste percentage te late orders.',
+};
+
 describe('OrderAnalysisBoard', () => {
   describe('Access code', () => {
     it('should ask for the access code when no code is saved', async () => {
@@ -148,6 +160,23 @@ describe('OrderAnalysisBoard', () => {
       expect(askSpy).toHaveBeenCalledWith(expect.objectContaining({ question: QUESTION }));
     });
 
+    it('should show the late percentage when the agent chooses it', async () => {
+      const user = userEvent.setup();
+      await renderBoard({
+        storedAccessCode: 'obvious-fake-access-code',
+        answer: LATE_PERCENTAGE_PER_BRANCH,
+      });
+      await user.upload(screen.getByLabelText('CSV-bestand kiezen'), createFile('orders.csv'));
+      await user.type(screen.getByLabelText('Typ je vraag'), QUESTION);
+
+      await user.click(screen.getByRole('button', { name: 'Vraag stellen' }));
+      const chart = await screen.findByRole('figure', {
+        name: 'Percentage te late orders per vestiging',
+      });
+
+      expect(within(chart).getByRole('cell', { name: '3 van 12 orders' })).toBeInTheDocument();
+    });
+
     it('should ask for an order file when the user asks a question without one', async () => {
       const user = userEvent.setup();
       const { askSpy } = await renderBoard({ storedAccessCode: 'obvious-fake-access-code' });
@@ -200,13 +229,13 @@ describe('OrderAnalysisBoard', () => {
   });
 });
 
-async function renderBoard(options: { storedAccessCode?: string } = {}) {
+async function renderBoard(options: { storedAccessCode?: string; answer?: Answer } = {}) {
   const fakeStorage = new FakeStorage(
     options.storedAccessCode ? { [ACCESS_CODE_STORAGE_KEY]: options.storedAccessCode } : {},
   );
 
   const askSpy = vi.fn<(askRequest: AskRequest) => Observable<Answer>>(() =>
-    of(LATE_ORDERS_PER_BRANCH),
+    of(options.answer ?? LATE_ORDERS_PER_BRANCH),
   );
 
   await render(OrderAnalysisBoard, {

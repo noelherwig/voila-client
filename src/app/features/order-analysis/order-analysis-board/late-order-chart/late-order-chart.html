@@ -15,14 +15,20 @@
       <thead hlmTHead>
         <tr hlmTr>
           <th hlmTh scope="col">{{ groupColumnHeader() }}</th>
-          <th hlmTh scope="col">Aantal te laat</th>
+          <th hlmTh scope="col">{{ valueColumnHeader() }}</th>
+          @if (isOrderCountShown()) {
+            <th hlmTh scope="col">Orders</th>
+          }
         </tr>
       </thead>
       <tbody hlmTBody>
-        @for (group of groups(); track group.name) {
+        @for (chartRow of chartRows(); track chartRow.name) {
           <tr hlmTr>
-            <th hlmTh scope="row">{{ group.name }}</th>
-            <td hlmTd>{{ group.lateCount }}</td>
+            <th hlmTh scope="row">{{ chartRow.name }}</th>
+            <td hlmTd>{{ chartRow.valueText }}</td>
+            @if (chartRow.orderCountText) {
+              <td hlmTd>{{ chartRow.orderCountText }}</td>
+            }
           </tr>
         }
       </tbody>
