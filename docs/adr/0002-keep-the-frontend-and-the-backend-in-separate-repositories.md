@@ -10,7 +10,7 @@ decision-makers: Project owner
 
 Voilà has an Angular frontend on GitHub Pages and a Django backend with a Claude agent on Render.
 The backend is in the repository
-[voila-backend](https://github.com/noelherwig/voila-backend). Where do we keep the code of the two
+[voila-server](https://github.com/noelherwig/voila-server). Where do we keep the code of the two
 parts: in one monorepo or in two repositories?
 
 The first version of this project was a monorepo: Angular at the root and Django in `backend/`. An
@@ -30,7 +30,7 @@ monorepo.
 
 ## Considered Options
 
-- Two repositories: `voila-frontend` and `voila-backend`
+- Two repositories: `voila-client` and `voila-server`
 - One repository with Angular at the root and Django in `backend/`
 - One repository with the folders `frontend/` and `backend/`
 
@@ -47,14 +47,15 @@ changes, and each repository has one toolchain and one set of rules.
 - Good, because each repository has its own CI, its own deployment and its own versions.
 - Bad, because the API contract is in two places: the types in the API service of the frontend and
   the README of the backend. A change of the contract needs a pull request in each repository.
-- Bad, because a frontend test cannot use the backend code. The e2e scenarios replace the API with
-  fixed answers (`page.route`). A small set of `@smoke` scenarios calls the real backend.
+- Bad, because a frontend test cannot start the backend from the same repository. The integration
+  scenarios replace the API with fixed answers (`page.route`). Only the e2e scenarios call the real
+  backend.
 - Bad, because a change in both parts cannot be one commit.
 
 ### Confirmation
 
-The API service of the frontend owns the types of the contract. The `@smoke` scenarios fail when
-the real backend no longer matches these types.
+The API service of the frontend owns the types of the contract. The e2e scenarios fail when the
+real backend no longer matches these types.
 
 ## Pros and Cons of the Options
 
