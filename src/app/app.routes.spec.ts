@@ -5,7 +5,7 @@ import { FakeMediaQuery } from '@testing/fake-media-query';
 import { FakeStorage } from '@testing/fake-storage';
 import { App } from './app';
 import { routes } from './app.routes';
-import { ACCESS_CODE_STORAGE_KEY } from './core/access-code/access-code-store';
+import { ACCESS_CODE_STORAGE_KEY } from './core/auth/access-code-store';
 import { PREFERS_DARK_QUERY } from './core/theme/theme-tokens';
 
 describe('routes', () => {

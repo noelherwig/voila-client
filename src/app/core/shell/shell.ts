@@ -1,6 +1,6 @@
 import { Component, type ElementRef, viewChild } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
-import { LogOutButton } from '../access-code/log-out-button/log-out-button';
+import { LogOutButton } from '../auth/log-out-button/log-out-button';
 import { AppLogo } from '../app-logo/app-logo';
 import { ThemeToggle } from '../theme/theme-toggle/theme-toggle';
 

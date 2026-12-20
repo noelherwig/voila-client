@@ -1,6 +1,6 @@
 import { type Routes } from '@angular/router';
-import { accessCodeGuard } from './core/access-code/access-code-guard';
-import { loginPageGuard } from './core/access-code/login-page-guard';
+import { accessCodeGuard } from './core/auth/access-code-guard';
+import { loginPageGuard } from './core/auth/login-page-guard';
 import { APP_NAME } from './core/app-info';
 import { Shell } from './core/shell/shell';
 

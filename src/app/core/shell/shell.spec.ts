@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { LOCAL_STORAGE } from '@shared/browser-tokens';
 import { FakeMediaQuery } from '@testing/fake-media-query';
 import { FakeStorage } from '@testing/fake-storage';
-import { ACCESS_CODE_STORAGE_KEY } from '../access-code/access-code-store';
+import { ACCESS_CODE_STORAGE_KEY } from '../auth/access-code-store';
 import { PREFERS_DARK_QUERY } from '../theme/theme-tokens';
 import { Shell } from './shell';
 
