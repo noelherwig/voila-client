@@ -4,7 +4,12 @@ import { LogOutButton } from '../auth/log-out-button/log-out-button';
 import { AppLogo } from '../app-logo/app-logo';
 import { ThemeToggle } from '../theme/theme-toggle/theme-toggle';
 
-/** Application frame: skip link, header with the logo and the buttons, and the routed content. */
+/**
+ * Application frame: skip link, header with the logo and the buttons, and the routed content.
+ *
+ * The routed page fills the height of the main content as a flex column. A page can then center
+ * its content vertically, for example the empty state of the not-found page.
+ */
 @Component({
   selector: 'app-shell',
   imports: [RouterOutlet, AppLogo, LogOutButton, ThemeToggle],
