@@ -32,8 +32,9 @@ calculation. Django checks that choice and calculates the answer.
 | [docs/brief.md](docs/brief.md)               | The assignments behind this project   |
 | [docs/code-style.md](docs/code-style.md)     | Code rules                            |
 | [docs/domain.md](docs/domain.md)             | Domain words                          |
+| [docs/ideas.md](docs/ideas.md)               | Ideas that are not decided            |
 | [docs/rfc](docs/rfc/README.md)               | Proposals                             |
-| [docs/roadmap.md](docs/roadmap.md)           | Work that is out of scope             |
+| [docs/roadmap.md](docs/roadmap.md)           | Decided work for later                |
 | [docs/testing.md](docs/testing.md)           | Test rules                            |
 | [tests/CLAUDE.md](tests/CLAUDE.md)           | Integration and e2e rules (Gherkin)   |
 
