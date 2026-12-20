@@ -83,7 +83,7 @@ in `tests/integration` and `tests/e2e`.
 
 - Find elements in the order of
   [Find elements](../docs/testing.md#find-elements). An example is
-  `page.getByRole('button', { name: 'Opslaan' })`.
+  `page.getByRole('button', { name: 'Inloggen' })`.
 - `page.locator('html')` is the only exception to the rule against CSS selectors. The `<html>`
   element has no role. The theme steps use it to check the `dark` class.
 - Do not use fixed waits (`waitForTimeout`). Use web-first assertions (`await expect(...)`).

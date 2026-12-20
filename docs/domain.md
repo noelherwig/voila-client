@@ -69,6 +69,8 @@ UI. Use one word for each meaning.
 | Code name   | Dutch UI text | Meaning                                                                                                   |
 | ----------- | ------------- | --------------------------------------------------------------------------------------------------------- |
 | access code | toegangscode  | The code that the server needs in the header `X-Access-Code`.                                             |
+| login page  | Inloggen      | The page that asks for the access code. No user account exists behind it.                                 |
+| log out     | Uitloggen     | Remove the access code from the browser. The app then opens the login page.                               |
 | auth        | —             | The part of the app that keeps, sends and asks for the access code: `core/auth/`. No user account exists. |
 
 ## Words that we do not use
@@ -81,4 +83,4 @@ UI. Use one word for each meaning.
 | prompt, query                    | question      | The user asks a question. The prompt is a detail of the server. |
 | response, reply                  | answer        | Use "response" only for the HTTP response.                      |
 | result, data                     | answer, group | ESLint blocks these generic names.                              |
-| password, token, key             | access code   | The code is not a login.                                        |
+| password, token, key             | access code   | The code is not the password of an account. No account exists.  |

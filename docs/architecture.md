@@ -45,13 +45,15 @@ src/
 ├── open-api/                  voila-server.ts: the types of the API contract (ADR-0006, ADR-0008)
 ├── styles.css                 Tailwind and the Spartan theme variables (semantic tokens)
 ├── app/
-│   ├── app.ts, app.html       root component
+│   ├── app.ts, app.html       root component with the <router-outlet>
 │   ├── app.config.ts          app-wide providers
-│   ├── app.routes.ts          top-level routes, all lazy
+│   ├── app.routes.ts          top-level routes: the login page, and the shell with lazy pages
 │   ├── core/                  app-wide code that the app loads one time
-│   │   ├── auth/              AccessCodeStore and accessCodeInterceptor (the header X-Access-Code)
-│   │   │   └── access-code-form/  AccessCodeForm component (the field "Typ de toegangscode")
+│   │   ├── auth/              AccessCodeStore, accessCodeInterceptor, accessCodeGuard, loginPageGuard
+│   │   │   ├── access-code-form/  AccessCodeForm component (the field "Toegangscode")
+│   │   │   └── log-out-button/    LogOutButton component (the button "Uitloggen")
 │   │   ├── app-info.ts        app name and similar constants
+│   │   ├── app-logo/          AppLogo component (the knight and the app name)
 │   │   ├── error-handling/    GlobalErrorHandler
 │   │   ├── http/              errorInterceptor and SERVER_URL
 │   │   ├── shell/             Shell component (header, skip link, <router-outlet>)
@@ -61,6 +63,7 @@ src/
 │   │   └── browser-tokens.ts  WINDOW and LOCAL_STORAGE
 │   ├── pages/                 one folder for each route target
 │   │   ├── dashboard/         start page: heading and the order analysis (Dashboard)
+│   │   ├── login/             login page: the access code form and an image (Login, ADR-0010)
 │   │   └── not-found/         page for the wildcard route (NotFound)
 │   └── features/              domain code: one folder for each area
 │       └── order-analysis/    Conversation (state), OrderAnalysisApi and OrderAnalysisBoard with its children
@@ -144,11 +147,21 @@ Each layer imports only from the layers below it. The root files can import each
   inputs
 - `provideHttpClient(withInterceptors([accessCodeInterceptor, errorInterceptor]))`.
   `accessCodeInterceptor` adds the access code to each request to `SERVER_URL`. After a 401 of the
-  server, it removes the code, so the app asks for it again.
+  server, it removes the code and opens the login page.
 - `provideSpartanHlm()`
 
-`app.routes.ts` loads each page in `pages/` lazily with `loadComponent`. The wildcard route `**`
-loads `pages/not-found`. Each route sets its own `title` from `APP_NAME` in `core/app-info.ts`.
+`app.routes.ts` loads each page in `pages/` lazily with `loadComponent`. Each route sets its own
+`title` from `APP_NAME` in `core/app-info.ts`.
+
+| Route   | Layout                      | Page              | Guard                                             |
+| ------- | --------------------------- | ----------------- | ------------------------------------------------- |
+| `login` | none                        | `pages/login`     | `loginPageGuard`: with a code, `/` opens          |
+| `''`    | `Shell` (header, skip link) | `pages/dashboard` | `accessCodeGuard`: without a code, `/login` opens |
+| `**`    | `Shell`                     | `pages/not-found` | none                                              |
+
+- The shell is a layout route. Its `<router-outlet>` shows the pages inside it.
+- The login page has no header of the shell. It shows the logo and the theme toggle itself.
+- [ADR-0010](adr/0010-show-a-login-page-that-asks-for-the-access-code.md) records the reasons.
 
 ### Add a page
 
