@@ -13,8 +13,9 @@
     <app-late-order-chart
       [caption]="caption()"
       [groups]="answeredQuestion().groups"
-      [groupBy]="answeredQuestion().groupBy"
       [metric]="answeredQuestion().metric"
+      [groupColumnHeader]="groupColumnHeader()"
+      [valueColumnHeader]="valueColumnHeader()"
     />
     <p class="text-xs text-muted-foreground">{{ orderCountText() }}</p>
   </div>

@@ -1,5 +1,5 @@
 import { render, screen, within } from '@testing-library/angular';
-import { type Group, type GroupBy, type Metric } from '@open-api/voila-server';
+import { type Group, type Metric } from '@open-api/voila-server';
 import { LateOrderChart } from './late-order-chart';
 
 const BRANCH_GROUPS: Group[] = [
@@ -145,16 +145,16 @@ describe('LateOrderChart', () => {
       expect(getGroupRows().map(([groupName]) => groupName)).toEqual(['Zwolle', 'Utrecht']);
     });
 
-    it('should name the group column after the branch', async () => {
-      await renderChart({ groupBy: 'vestiging' });
-
-      expect(screen.getByRole('columnheader', { name: 'Vestiging' })).toBeInTheDocument();
-    });
-
-    it('should name the group column after the carrier', async () => {
-      await renderChart({ groupBy: 'vervoerder' });
+    it('should name the group column after its header', async () => {
+      await renderChart({ groupColumnHeader: 'Vervoerder' });
 
       expect(screen.getByRole('columnheader', { name: 'Vervoerder' })).toBeInTheDocument();
+    });
+
+    it('should name the value column after its header', async () => {
+      await renderChart({ valueColumnHeader: 'Percentage te laat' });
+
+      expect(screen.getByRole('columnheader', { name: 'Percentage te laat' })).toBeInTheDocument();
     });
 
     it('should show a single group', async () => {
@@ -189,10 +189,9 @@ describe('LateOrderChart', () => {
       ]);
     });
 
-    it('should name the columns after the late percentage and the orders', async () => {
+    it('should show an order count column for the late percentage', async () => {
       await renderChart({ metric: 'late_percentage', groups: BRANCH_GROUPS_BY_PERCENTAGE });
 
-      expect(screen.getByRole('columnheader', { name: 'Percentage te laat' })).toBeInTheDocument();
       expect(screen.getByRole('columnheader', { name: 'Orders' })).toBeInTheDocument();
     });
 
@@ -211,14 +210,21 @@ describe('LateOrderChart', () => {
 });
 
 async function renderChart(
-  inputs: { caption?: string; groups?: Group[]; groupBy?: GroupBy; metric?: Metric } = {},
+  inputs: {
+    caption?: string;
+    groups?: Group[];
+    metric?: Metric;
+    groupColumnHeader?: string;
+    valueColumnHeader?: string;
+  } = {},
 ) {
   await render(LateOrderChart, {
     inputs: {
       caption: inputs.caption ?? 'Aantal te late orders per vestiging',
       groups: inputs.groups ?? BRANCH_GROUPS,
-      groupBy: inputs.groupBy ?? 'vestiging',
       metric: inputs.metric ?? 'late_count',
+      groupColumnHeader: inputs.groupColumnHeader ?? 'Vestiging',
+      valueColumnHeader: inputs.valueColumnHeader ?? 'Aantal te laat',
     },
   });
 }

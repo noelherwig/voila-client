@@ -3,9 +3,34 @@ import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideInfo, lucideSparkles } from '@ng-icons/lucide';
 import { HlmBadgeImports } from '@spartan-ng/helm/badge';
 import { HlmCardImports } from '@spartan-ng/helm/card';
-import { type AnsweredQuestion } from '@open-api/voila-server';
-import { GROUPING_TEXTS, METRIC_TEXTS } from '../../answer-texts';
+import { type AnsweredQuestion, type GroupBy, type Metric } from '@open-api/voila-server';
 import { LateOrderChart } from './late-order-chart/late-order-chart';
+
+/**
+ * The Dutch UI text of each metric. The card builds its texts from the metric of the answer, so
+ * this text is not in the template. The drawn chart also needs its accessible name as a string.
+ */
+const METRIC_TEXTS: Record<
+  Metric,
+  { valueName: string; valueColumnHeader: string; choiceName: string }
+> = {
+  late_count: {
+    valueName: 'Aantal te late orders',
+    valueColumnHeader: 'Aantal te laat',
+    choiceName: 'aantal te laat',
+  },
+  late_percentage: {
+    valueName: 'Percentage te late orders',
+    valueColumnHeader: 'Percentage te laat',
+    choiceName: 'percentage te laat',
+  },
+};
+
+/** The Dutch UI text of each grouping. The API values only look like the UI text. */
+const GROUPING_TEXTS: Record<GroupBy, { groupName: string; columnHeader: string }> = {
+  vestiging: { groupName: 'vestiging', columnHeader: 'Vestiging' },
+  vervoerder: { groupName: 'vervoerder', columnHeader: 'Vervoerder' },
+};
 
 /**
  * Shows an answered question in one card: the question as the heading, the choice of the agent, the
@@ -34,6 +59,9 @@ export class AnswerCard {
   protected readonly choiceName = computed(
     () => `${this.metricTexts().choiceName} per ${this.groupingTexts().groupName}`,
   );
+
+  protected readonly groupColumnHeader = computed(() => this.groupingTexts().columnHeader);
+  protected readonly valueColumnHeader = computed(() => this.metricTexts().valueColumnHeader);
 
   protected readonly orderCountText = computed(() => {
     const deliveredOrderText = `Op basis van ${toCountText(this.deliveredOrderCount(), 'geleverde order', 'geleverde orders')}.`;

@@ -74,6 +74,20 @@ describe('AnswerCard', () => {
         screen.getByRole('figure', { name: 'Percentage te late orders per vervoerder' }),
       ).toBeInTheDocument();
     });
+
+    it('should name the columns of the chart after the branch and the late count', async () => {
+      await renderCard();
+
+      expect(screen.getByRole('columnheader', { name: 'Vestiging' })).toBeInTheDocument();
+      expect(screen.getByRole('columnheader', { name: 'Aantal te laat' })).toBeInTheDocument();
+    });
+
+    it('should name the columns of the chart after the carrier and the late percentage', async () => {
+      await renderCard({ answeredQuestion: LATE_PERCENTAGE_PER_CARRIER });
+
+      expect(screen.getByRole('columnheader', { name: 'Vervoerder' })).toBeInTheDocument();
+      expect(screen.getByRole('columnheader', { name: 'Percentage te laat' })).toBeInTheDocument();
+    });
   });
 
   describe('Explanation', () => {

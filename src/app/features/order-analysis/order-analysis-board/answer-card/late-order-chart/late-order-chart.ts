@@ -4,8 +4,7 @@ import { HlmTableImports } from '@spartan-ng/helm/table';
 import { barX, defineChart, text } from '@tanstack/charts';
 import { scaleBand } from '@tanstack/charts/scales/band';
 import { scaleLinear } from '@tanstack/charts/scales/linear';
-import { type Group, type GroupBy, type Metric } from '@open-api/voila-server';
-import { GROUPING_TEXTS, METRIC_TEXTS } from '../../../answer-texts';
+import { type Group, type Metric } from '@open-api/voila-server';
 
 /** A row holds one bar and the gap to the next bar. */
 const BAR_ROW_HEIGHT_PX = 40;
@@ -63,14 +62,10 @@ interface PlacedChartRow extends ChartRow {
 export class LateOrderChart {
   readonly caption = input.required<string>();
   readonly groups = input.required<Group[]>();
-  readonly groupBy = input.required<GroupBy>();
   readonly metric = input.required<Metric>();
+  readonly groupColumnHeader = input.required<string>();
+  readonly valueColumnHeader = input.required<string>();
 
-  private readonly groupingTexts = computed(() => GROUPING_TEXTS[this.groupBy()]);
-  private readonly metricTexts = computed(() => METRIC_TEXTS[this.metric()]);
-
-  protected readonly groupColumnHeader = computed(() => this.groupingTexts().columnHeader);
-  protected readonly valueColumnHeader = computed(() => this.metricTexts().valueColumnHeader);
   protected readonly isOrderCountShown = computed(() => this.metric() === 'late_percentage');
 
   protected readonly chartRows = computed((): ChartRow[] =>
