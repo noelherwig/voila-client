@@ -29,26 +29,12 @@ The client and the server have separate repositories.
 | `voila-client` | This Angular app                    | pnpm, Node | GitHub Pages |
 | `voila-server` | The Django API and the Claude agent | uv, Python | Render       |
 
-We chose separate repositories for these reasons:
-
-- Each repository has one language, one package manager and one set of rules.
-- The client has strict rules: 100% coverage, lint rules for the layers and Gherkin scenarios. The
-  server has lighter rules.
-- The tooling of the client expects Angular at the root of the repository. ESLint, the coverage
-  check, the Pages scripts, the Git hooks and the Claude Code hook then need no extra paths.
-- Each repository has its own CI, its own deployment and its own versions.
-
-The choice has these costs:
-
 - The API contract is in two places: the types in the API service of the client and the README of
   the server. A change of the contract needs a pull request in each repository.
-- A change in both parts cannot be one commit.
-- A client test cannot start the server from this repository. The integration scenarios replace
-  the API with fixed answers. Only the e2e scenarios call the real server, so they find a contract
-  that no longer matches.
-
-A monorepo is a better choice when a team often changes both parts in one change, or when the
-client generates its types from the server.
+- Only the e2e scenarios call the real server. The integration scenarios replace the API with
+  fixed answers.
+- [ADR-0002](adr/0002-use-separate-repositories-for-the-client-and-the-server.md) records the
+  reasons, the costs and the monorepo options.
 
 ## Source layout
 
