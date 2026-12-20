@@ -187,12 +187,12 @@ function isCsvFile(file: File): boolean {
   return file.name.toLowerCase().endsWith('.csv');
 }
 
-// After a 401, the access code form asks for a new code. The question then shows no error.
 function toFailedQuestionState(error: unknown): QuestionState {
   if (!(error instanceof HttpErrorResponse)) {
     return { status: 'failed', questionError: { status: 'unknownError' } };
   }
 
+  // The access code form shows its own message after a 401 and asks for a new code.
   if (error.status === 401) {
     return { status: 'none' };
   }
