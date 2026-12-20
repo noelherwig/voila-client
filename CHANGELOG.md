@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.18.0](https://github.com/noelherwig/voila-client/compare/v0.17.0...v0.18.0) (2026-12-20)
+
+
+### Features
+
+* show the answer in one sentence and highlight the answer bar ([#93](https://github.com/noelherwig/voila-client/issues/93)) ([f661989](https://github.com/noelherwig/voila-client/commit/f66198923b556ac8614d6452a424f1d3da665d3f))
+* show the page in the width of the chat and the header in the full width ([#98](https://github.com/noelherwig/voila-client/issues/98)) ([c94528c](https://github.com/noelherwig/voila-client/commit/c94528cb9c01f0ce7e2456223a8070e08f65db32))
+* show the question field as a chat input ([#96](https://github.com/noelherwig/voila-client/issues/96)) ([e592243](https://github.com/noelherwig/voila-client/commit/e5922439039e3616339a2603d916fe5ed45bdf5c))
+
 ## [0.17.0](https://github.com/noelherwig/voila-client/compare/v0.16.0...v0.17.0) (2026-12-20)
 
 
