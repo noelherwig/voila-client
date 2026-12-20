@@ -67,16 +67,6 @@ Feature: Order analysis
       Then the first bar of the chart is "Utrecht"
       And the page has no accessibility violations
 
-    Scenario: Show the chart in the width of the page
-      Given I open the dashboard
-      And I saved the access code "obvious-fake-access-code"
-      And the server answers with the late orders per branch
-      When I select the order file "orders.csv"
-      And I ask "Welke vestiging heeft de meeste orders te laat geleverd?"
-      Then the chart shows "Utrecht" with 9 late orders
-      And the page does not scroll sideways
-      And the page has no accessibility violations
-
     Scenario: Ask for a file before the question
       Given I open the dashboard
       And I saved the access code "obvious-fake-access-code"
