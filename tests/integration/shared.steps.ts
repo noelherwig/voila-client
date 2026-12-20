@@ -1,6 +1,6 @@
 import { expect, Given, Then, toAppUrl, When } from '../fixtures';
 
-Given('I open the home page', async ({ page }) => {
+Given('I open the dashboard', async ({ page }) => {
   await page.goto(toAppUrl('/'));
 });
 

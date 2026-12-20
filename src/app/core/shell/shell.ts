@@ -17,8 +17,8 @@ export class Shell {
 
   private readonly mainContent = viewChild.required<ElementRef<HTMLElement>>('mainContent');
 
-  // The base href makes "#main-content" point to the root URL. The browser then opens the home
-  // page. This method stops that navigation and moves the focus to the main content.
+  // The base href makes "#main-content" point to the root URL. The browser then opens the
+  // dashboard. This method stops that navigation and moves the focus to the main content.
   protected focusMainContent(skipLinkClick: Event): void {
     skipLinkClick.preventDefault();
     this.mainContent().nativeElement.focus();

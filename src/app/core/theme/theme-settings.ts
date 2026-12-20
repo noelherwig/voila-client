@@ -12,10 +12,6 @@ const THEME_PREFERENCES: readonly ThemePreference[] = ['light', 'dark', 'system'
 /** Storage key of the preference. The inline script in index.html also reads this key. */
 export const THEME_STORAGE_KEY = 'theme-preference';
 
-function isThemePreference(storedValue: unknown): storedValue is ThemePreference {
-  return THEME_PREFERENCES.includes(storedValue as ThemePreference);
-}
-
 /**
  * Holds the theme preference of the user (light, dark or system). The service applies the
  * resulting theme to the document and stores the preference.
@@ -83,4 +79,8 @@ export class ThemeSettings {
       // The storage can be unavailable. Then the preference stays only for this session.
     }
   }
+}
+
+function isThemePreference(storedValue: unknown): storedValue is ThemePreference {
+  return THEME_PREFERENCES.includes(storedValue as ThemePreference);
 }

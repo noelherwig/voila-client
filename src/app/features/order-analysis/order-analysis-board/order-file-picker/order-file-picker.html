@@ -1,0 +1,44 @@
+<section class="flex flex-col gap-4">
+  <h2 class="text-xl font-semibold">CSV-bestand</h2>
+
+  <hlm-field class="max-w-md">
+    <label hlmFieldLabel for="order-file-input">CSV-bestand kiezen</label>
+    <input
+      #fileInput
+      hlmInput
+      id="order-file-input"
+      type="file"
+      accept=".csv"
+      (change)="emitSelectedFile(fileInput.files)"
+    />
+    <hlm-field-description>Kies het CSV-bestand met de orders.</hlm-field-description>
+  </hlm-field>
+
+  @if (isOrderFileRejected()) {
+    <div hlmAlert variant="destructive" class="max-w-md">
+      <ng-icon name="lucideCircleAlert" aria-hidden="true" />
+      <p hlmAlertTitle>Kies een CSV-bestand.</p>
+    </div>
+  }
+
+  @if (orderFileName(); as selectedFileName) {
+    <div hlmAttachment role="group" aria-label="Gekozen CSV-bestand" class="w-full max-w-md">
+      <div hlmAttachmentMedia>
+        <ng-icon name="lucideFileSpreadsheet" aria-hidden="true" />
+      </div>
+      <div hlmAttachmentContent>
+        <span hlmAttachmentTitle>{{ selectedFileName }}</span>
+        <span hlmAttachmentDescription>CSV-bestand</span>
+      </div>
+      <div hlmAttachmentActions>
+        <button
+          hlmAttachmentAction
+          aria-label="CSV-bestand verwijderen"
+          (click)="removeOrderFile()"
+        >
+          <ng-icon name="lucideX" aria-hidden="true" />
+        </button>
+      </div>
+    </div>
+  }
+</section>

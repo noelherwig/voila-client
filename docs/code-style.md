@@ -41,6 +41,8 @@ This file contains the rules for the code in `src/`. The process rules are in
 - Give a type its own type file only when it crosses a layer and no file owns it.
 - A plain function file exports one function. The function name is the file name in camelCase.
 - Each function file has its own spec file.
+- Put a private helper function at the bottom of its file, after the exported code. An example
+  is `isCsvFile` in `conversation.ts`.
 - A type file has the name of its type: `date-range.ts` exports `DateRange`.
 - A type file with related types has the name of their common topic.
 - A type file exports only types. Do not use a type suffix such as `.types.ts`.
@@ -51,7 +53,7 @@ This file contains the rules for the code in `src/`. The process rules are in
 The local ESLint rule `local/one-function-per-file` checks the function files, the spec files and
 the barrel files. ESLint also blocks a type suffix such as `.types.ts` in a file name. The coverage
 check finds a type file from its content, not from its name. Review checks the names of the type
-files, if a function is shared, and if a type crosses a layer.
+files, if a function is shared, if a type crosses a layer and the place of the private helpers.
 
 ### Placement of components
 
@@ -152,6 +154,12 @@ state, so no state stays after the parent closes.
 - The service loads all data of the feature. This includes the data that the user does not
   change, for example the drivers.
 - The service combines the data for the children, for example `deliveries` with their late status.
+- Keep each writable signal private in the service. Show the state with `computed` or
+  `asReadonly()`.
+- Model states that exclude each other as one union type with a `status` field. Do not use
+  separate booleans for them.
+- An example is `OrderFileState` in `Conversation`: no file, a selected file or a rejected file.
+  The type makes a selected and rejected file impossible.
 - The parent reads the signals and passes their values to the inputs of the children.
 - The parent calls the service from the outputs of the children.
 - Test the logic in the spec of the service. The spec of the parent tests the wiring.

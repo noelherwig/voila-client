@@ -63,7 +63,7 @@ in `tests/integration` and `tests/e2e`.
 - Quote the Dutch UI text exactly, for example `When I choose the "Donker" theme`.
 - Write one behaviour in each scenario.
 - Start each scenario with a `Given` that sets the start state, for example
-  `Given I open the home page`.
+  `Given I open the dashboard`.
 - Write one case in each scenario. Do not use `Scenario Outline` or `Examples`.
 - Write steps from the point of view of the user ("I choose the "Donker" theme"). Do not write steps
   about the DOM.

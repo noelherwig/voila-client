@@ -9,7 +9,7 @@ describe('NotFound', () => {
     expect(screen.getByRole('heading', { name: 'Pagina niet gevonden' })).toBeInTheDocument();
   });
 
-  it('should link back to the home page', async () => {
+  it('should link back to the dashboard', async () => {
     await render(NotFound, { providers: [provideRouter([])] });
 
     expect(screen.getByRole('link', { name: 'Naar de startpagina' })).toHaveAttribute('href', '/');

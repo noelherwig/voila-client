@@ -15,6 +15,8 @@ When('I choose the {string} theme', async ({ page }, name: string) => {
   // Wait until the page shows the choice. The app has then applied and stored the theme.
   await expect(option).toBeChecked();
   await page.keyboard.press('Escape');
+  // Wait until the color transitions end. Otherwise axe measures the contrast of mixed colors.
+  await page.waitForFunction(() => document.getAnimations().length === 0);
 });
 
 Then('the dark theme is active', async ({ page }) => {

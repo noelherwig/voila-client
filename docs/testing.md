@@ -22,6 +22,14 @@ tests are in [tests/CLAUDE.md](../tests/CLAUDE.md).
 The file patterns, the locations and the commands of the layers are in
 [architecture.md](architecture.md#tests).
 
+The layers differ in where the test runs, not in how many parts it renders.
+
+- A unit test runs in Vitest and jsdom. It can render a parent with its real children and the real
+  state service.
+- An integration scenario runs in Playwright against the built app in a real browser.
+- Some sources call a unit test with real children an integration test. This project calls it a
+  unit test.
+
 - Put each test in the cheapest layer that can prove the behaviour.
 - Write the acceptance criteria of the issue as integration scenarios. See
   [Planning](../CONTRIBUTING.md#planning).

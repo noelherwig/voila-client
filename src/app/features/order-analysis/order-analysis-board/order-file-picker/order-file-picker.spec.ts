@@ -1,0 +1,132 @@
+import { render, screen } from '@testing-library/angular';
+import userEvent from '@testing-library/user-event';
+import { OrderFilePicker } from './order-file-picker';
+
+describe('OrderFilePicker', () => {
+  describe('File selection', () => {
+    it('should show a file field to choose the order file', async () => {
+      await renderPicker();
+
+      expect(getFileInput()).toHaveAttribute('type', 'file');
+    });
+
+    it('should accept only CSV files in the file dialog', async () => {
+      await renderPicker();
+
+      expect(getFileInput()).toHaveAttribute('accept', '.csv');
+    });
+
+    it('should emit the file that the user selects', async () => {
+      const user = userEvent.setup();
+      const { orderFileSelectedSpy } = await renderPicker();
+      const orderFile = createFile('orders.csv');
+
+      await user.upload(getFileInput(), orderFile);
+
+      expect(orderFileSelectedSpy).toHaveBeenCalledWith(orderFile);
+    });
+
+    it('should emit nothing when the user cancels the file dialog', async () => {
+      const user = userEvent.setup();
+      const { orderFileSelectedSpy } = await renderPicker();
+
+      await user.upload(getFileInput(), []);
+
+      expect(orderFileSelectedSpy).not.toHaveBeenCalled();
+    });
+
+    it('should emit nothing for a change without a file list', async () => {
+      const { orderFileSelectedSpy } = await renderPicker();
+      const fileInput = getFileInput();
+      Object.defineProperty(fileInput, 'files', { value: null });
+
+      fileInput.dispatchEvent(new Event('change'));
+
+      expect(orderFileSelectedSpy).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('Selected order file', () => {
+    it('should show the name of the order file', async () => {
+      await renderPicker({ orderFileName: 'orders.csv' });
+
+      expect(screen.getByRole('group', { name: 'Gekozen CSV-bestand' })).toHaveTextContent(
+        'orders.csv',
+      );
+    });
+
+    it('should show no order file without a name', async () => {
+      await renderPicker();
+
+      expect(screen.queryByRole('group', { name: 'Gekozen CSV-bestand' })).not.toBeInTheDocument();
+    });
+
+    it('should emit a removal when the user removes the order file', async () => {
+      const user = userEvent.setup();
+      const { orderFileRemovedSpy } = await renderPicker({ orderFileName: 'orders.csv' });
+
+      await user.click(screen.getByRole('button', { name: 'CSV-bestand verwijderen' }));
+
+      expect(orderFileRemovedSpy).toHaveBeenCalledOnce();
+    });
+
+    it('should clear the file field after a removal', async () => {
+      const user = userEvent.setup();
+      await renderPicker({ orderFileName: 'orders.csv' });
+      const fileInput = getFileInput();
+      await user.upload(fileInput, createFile('orders.csv'));
+
+      await user.click(screen.getByRole('button', { name: 'CSV-bestand verwijderen' }));
+
+      expect(fileInput.value).toBe('');
+    });
+
+    it('should move the focus to the file field after a removal', async () => {
+      const user = userEvent.setup();
+      await renderPicker({ orderFileName: 'orders.csv' });
+
+      await user.click(screen.getByRole('button', { name: 'CSV-bestand verwijderen' }));
+
+      expect(getFileInput()).toHaveFocus();
+    });
+  });
+
+  describe('Rejected file', () => {
+    it('should show a message when the file is rejected', async () => {
+      await renderPicker({ isOrderFileRejected: true });
+
+      expect(screen.getByRole('alert')).toHaveTextContent('Kies een CSV-bestand.');
+    });
+
+    it('should show no message when the file is not rejected', async () => {
+      await renderPicker();
+
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    });
+  });
+});
+
+async function renderPicker(
+  inputs: { orderFileName?: string | null; isOrderFileRejected?: boolean } = {},
+) {
+  const orderFileSelectedSpy = vi.fn();
+  const orderFileRemovedSpy = vi.fn();
+
+  await render(OrderFilePicker, {
+    inputs: {
+      orderFileName: inputs.orderFileName ?? null,
+      isOrderFileRejected: inputs.isOrderFileRejected ?? false,
+    },
+    on: { orderFileSelected: orderFileSelectedSpy, orderFileRemoved: orderFileRemovedSpy },
+  });
+
+  return { orderFileSelectedSpy, orderFileRemovedSpy };
+}
+
+function getFileInput(): HTMLInputElement {
+  return screen.getByLabelText('CSV-bestand kiezen');
+}
+
+function createFile(fileName: string): File {
+  return new File(['vestiging,vervoerder\n'], fileName, { type: 'text/csv' });
+}

@@ -41,4 +41,4 @@ export function toAppUrl(appRoute: string): string {
 /** Step functions that use the fixtures above. Import them in each `*.steps.ts` file. */
 export const { Given, When, Then } = createBdd(test);
 
-export { expect };
+export { expect, type Page };
