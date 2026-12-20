@@ -14,12 +14,13 @@
     <app-earlier-question-list [earlierQuestions]="conversation.earlierQuestions()" />
   }
 
-  <app-question-form
-    [isOrderFileMissing]="conversation.isOrderFileMissing()"
-    [isAsking]="conversation.isAsking()"
-    [isAnswerSlow]="conversation.isAnswerSlow()"
-    (questionAsked)="conversation.askQuestion($event)"
-  />
+  @if (conversation.orderFileName()) {
+    <app-question-form
+      [isAsking]="conversation.isAsking()"
+      [isAnswerSlow]="conversation.isAnswerSlow()"
+      (questionAsked)="conversation.askQuestion($event)"
+    />
+  }
 
   @if (conversation.questionError(); as questionError) {
     <app-question-error-message [questionError]="questionError" />

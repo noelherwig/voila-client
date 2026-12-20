@@ -389,32 +389,12 @@ describe('Conversation', () => {
   });
 
   describe('Missing order file', () => {
-    it('should ask for an order file when the user asks a question without one', () => {
+    it('should not send a question without an order file', () => {
       const { conversation, askSpy } = createConversation();
 
       conversation.askQuestion(QUESTION);
 
-      expect(conversation.isOrderFileMissing()).toBe(true);
       expect(askSpy).not.toHaveBeenCalled();
-    });
-
-    it('should ask for an order file when the user asks a question after a rejected file', () => {
-      const { conversation, askSpy } = createConversation();
-      conversation.selectOrderFile(createFile('orders.xlsx'));
-
-      conversation.askQuestion(QUESTION);
-
-      expect(conversation.isOrderFileMissing()).toBe(true);
-      expect(askSpy).not.toHaveBeenCalled();
-    });
-
-    it('should clear the message when the user selects an order file', () => {
-      const { conversation } = createConversation();
-      conversation.askQuestion(QUESTION);
-
-      conversation.selectOrderFile(createFile('orders.csv'));
-
-      expect(conversation.isOrderFileMissing()).toBe(false);
     });
   });
 
@@ -456,7 +436,6 @@ describe('Conversation', () => {
 
       expect(conversation.answeredQuestion()).toBeNull();
       expect(conversation.unsupportedQuestion()).toBeNull();
-      expect(conversation.isOrderFileMissing()).toBe(false);
     });
   });
 

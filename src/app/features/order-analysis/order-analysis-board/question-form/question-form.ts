@@ -1,7 +1,7 @@
 import { Component, input, output, signal } from '@angular/core';
 import { form, FormField, FormRoot, required, validate } from '@angular/forms/signals';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideCircleAlert, lucideClock } from '@ng-icons/lucide';
+import { lucideClock } from '@ng-icons/lucide';
 import { HlmAlertImports } from '@spartan-ng/helm/alert';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
@@ -25,11 +25,10 @@ import { HlmTextareaImports } from '@spartan-ng/helm/textarea';
     HlmSpinnerImports,
     HlmTextareaImports,
   ],
-  providers: [provideIcons({ lucideCircleAlert, lucideClock })],
+  providers: [provideIcons({ lucideClock })],
   templateUrl: './question-form.html',
 })
 export class QuestionForm {
-  readonly isOrderFileMissing = input.required<boolean>();
   readonly isAsking = input.required<boolean>();
   readonly isAnswerSlow = input.required<boolean>();
 

@@ -108,8 +108,30 @@ Feature: Order analysis
       And the page has no accessibility violations
 
   Rule: Ask a question about an order file
-    The app sends the order file and the question to the server. The chart shows the late count
-    of each group, in the order of the server.
+    The app shows the question field only after the selection of an order file. The app sends the
+    order file and the question to the server. The chart shows the late count of each group, in
+    the order of the server.
+
+    Scenario: Do not show the question field before an order file is selected
+      Given I open the dashboard
+      And I logged in with the access code "obvious-fake-access-code"
+      Then I do not see the field "Typ je vraag"
+      And the page has no accessibility violations
+
+    Scenario: Show the question field after the selection of an order file
+      Given I open the dashboard
+      And I logged in with the access code "obvious-fake-access-code"
+      When I select the order file "orders.csv"
+      Then I see the field "Typ je vraag"
+      And the page has no accessibility violations
+
+    Scenario: Hide the question field again after a removal
+      Given I open the dashboard
+      And I logged in with the access code "obvious-fake-access-code"
+      And I selected the order file "orders.csv"
+      When I remove the order file
+      Then I do not see the field "Typ je vraag"
+      And the page has no accessibility violations
 
     Scenario: Show the late orders per branch
       Given I open the dashboard
@@ -127,13 +149,6 @@ Feature: Order analysis
       When I select the order file "orders.csv"
       And I ask "Welke vestiging heeft de meeste orders te laat geleverd?"
       Then the first bar of the chart is "Utrecht"
-      And the page has no accessibility violations
-
-    Scenario: Ask for a file before the question
-      Given I open the dashboard
-      And I logged in with the access code "obvious-fake-access-code"
-      When I ask "Welke vestiging heeft de meeste orders te laat geleverd?"
-      Then I see the message "Kies eerst een CSV-bestand."
       And the page has no accessibility violations
 
     Scenario: Log in again after a wrong access code
