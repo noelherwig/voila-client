@@ -27,8 +27,6 @@ Feature: Order analysis with the real server
     And the page has no accessibility violations
 
   Scenario: Show the error of the server for an order file without a required column
-    # The server checks the columns before it calls the agent. This scenario does not call the
-    # Claude API.
     Given I open the dashboard
     And I saved the access code of the server
     When I select the demo order file without the column "vestiging"
