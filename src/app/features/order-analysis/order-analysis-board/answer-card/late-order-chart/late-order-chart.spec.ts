@@ -49,6 +49,48 @@ describe('LateOrderChart', () => {
     });
   });
 
+  describe('Bar labels', () => {
+    it('should show no axis, because each bar shows its value', async () => {
+      await renderChart({ metric: 'late_count' });
+
+      expect(
+        within(screen.getByRole('img')).queryByText('Aantal te late orders'),
+      ).not.toBeInTheDocument();
+    });
+
+    it('should put the label inside the longest bar', async () => {
+      await renderChart();
+
+      expect(within(screen.getByRole('img')).getByText('9')).toHaveAttribute('text-anchor', 'end');
+    });
+
+    it('should put the label inside a bar of half the longest bar or more', async () => {
+      await renderChart();
+
+      expect(within(screen.getByRole('img')).getByText('6')).toHaveAttribute('text-anchor', 'end');
+    });
+
+    it('should put the label outside a bar shorter than half the longest bar', async () => {
+      await renderChart();
+
+      expect(within(screen.getByRole('img')).getByText('4')).toHaveAttribute(
+        'text-anchor',
+        'start',
+      );
+    });
+
+    it('should put the labels outside the bars when no group has late orders', async () => {
+      await renderChart({
+        groups: [{ name: 'Utrecht', lateCount: 0, deliveredCount: 60, latePercentage: 0 }],
+      });
+
+      expect(within(screen.getByRole('img')).getByText('0')).toHaveAttribute(
+        'text-anchor',
+        'start',
+      );
+    });
+  });
+
   describe('Groups', () => {
     it('should show the late count of each group', async () => {
       await renderChart();

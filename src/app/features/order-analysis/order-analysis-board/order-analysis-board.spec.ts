@@ -79,18 +79,19 @@ describe('OrderAnalysisBoard', () => {
       expect(within(chart).getByRole('cell', { name: '3 van 12 orders' })).toBeInTheDocument();
     });
 
-    it('should explain the calculation of the answer under the chart', async () => {
+    it('should explain the calculation of the answer in the answer card', async () => {
       const user = userEvent.setup();
       await renderBoard();
       await user.upload(getOrderFileInput(), createFile('orders.csv'));
       await user.type(screen.getByLabelText('Typ je vraag'), QUESTION);
 
       await user.click(screen.getByRole('button', { name: 'Vraag stellen' }));
-      const explanation = await screen.findByRole('region', { name: 'Uitleg' });
+      const answerCard = await screen.findByRole('region', { name: QUESTION });
 
-      expect(within(explanation).getByText(LATE_ORDERS_PER_BRANCH.explanation)).toBeInTheDocument();
       expect(
-        screen.getByText('Op basis van 90 geleverde orders. 12 open orders tellen niet mee.'),
+        within(answerCard).getByText(
+          `${LATE_ORDERS_PER_BRANCH.explanation} Op basis van 90 geleverde orders. 12 open orders tellen niet mee.`,
+        ),
       ).toBeInTheDocument();
     });
 
@@ -125,7 +126,6 @@ describe('OrderAnalysisBoard', () => {
       ).toBeInTheDocument();
       expect(screen.queryByRole('figure')).not.toBeInTheDocument();
       expect(screen.queryByText(/^AI-assistent koos:/)).not.toBeInTheDocument();
-      expect(screen.queryByRole('region', { name: 'Uitleg' })).not.toBeInTheDocument();
     });
 
     it('should ask for an order file when the user asks a question without one', async () => {

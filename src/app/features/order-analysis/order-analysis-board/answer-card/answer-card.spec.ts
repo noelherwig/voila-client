@@ -76,12 +76,14 @@ describe('AnswerCard', () => {
     });
   });
 
-  describe('Order counts', () => {
-    it('should show the delivered orders that count and the open orders that do not count', async () => {
+  describe('Explanation', () => {
+    it('should show the explanation of the server with the orders that count', async () => {
       await renderCard({ deliveredOrderCount: 100 });
 
       expect(
-        screen.getByText('Op basis van 100 geleverde orders. 12 open orders tellen niet mee.'),
+        screen.getByText(
+          `${LATE_ORDERS_PER_BRANCH.explanation} Op basis van 100 geleverde orders. 12 open orders tellen niet mee.`,
+        ),
       ).toBeInTheDocument();
     });
 
@@ -92,14 +94,14 @@ describe('AnswerCard', () => {
       });
 
       expect(
-        screen.getByText('Op basis van 1 geleverde order. 1 open order telt niet mee.'),
+        screen.getByText(/ Op basis van 1 geleverde order\. 1 open order telt niet mee\.$/),
       ).toBeInTheDocument();
     });
 
     it('should use the plural form for no delivered orders', async () => {
       await renderCard({ deliveredOrderCount: 0 });
 
-      expect(screen.getByText(/^Op basis van 0 geleverde orders\./)).toBeInTheDocument();
+      expect(screen.getByText(/ Op basis van 0 geleverde orders\. /)).toBeInTheDocument();
     });
 
     it('should hide the open orders when the order file has none', async () => {
@@ -108,17 +110,7 @@ describe('AnswerCard', () => {
         deliveredOrderCount: 100,
       });
 
-      expect(screen.getByText('Op basis van 100 geleverde orders.')).toBeInTheDocument();
-    });
-  });
-
-  describe('Explanation', () => {
-    it('should show the explanation of the server under the heading "Uitleg"', async () => {
-      await renderCard();
-
-      const explanation = screen.getByRole('region', { name: 'Uitleg' });
-
-      expect(within(explanation).getByText(LATE_ORDERS_PER_BRANCH.explanation)).toBeInTheDocument();
+      expect(screen.getByText(/ Op basis van 100 geleverde orders\.$/)).toBeInTheDocument();
     });
   });
 });
