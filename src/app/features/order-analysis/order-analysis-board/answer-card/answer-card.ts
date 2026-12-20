@@ -1,6 +1,6 @@
 import { Component, computed, input } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideSparkles } from '@ng-icons/lucide';
+import { lucideInfo, lucideSparkles } from '@ng-icons/lucide';
 import { HlmBadgeImports } from '@spartan-ng/helm/badge';
 import { HlmCardImports } from '@spartan-ng/helm/card';
 import { type AnsweredQuestion } from '@open-api/voila-server';
@@ -9,14 +9,14 @@ import { LateOrderChart } from './late-order-chart/late-order-chart';
 
 /**
  * Shows an answered question in one card: the question as the heading, the choice of the agent, the
- * explanation of the calculation with the orders that count, and the chart. The heading and the
- * choice together show how the agent read the question. The explanation answers the question in
- * words, and the chart shows the proof.
+ * chart with the orders that count, and the explanation of the calculation. The heading and the
+ * choice together show how the agent read the question. The chart answers the question, and the
+ * muted explanation at the bottom tells how the server calculated it.
  */
 @Component({
   selector: 'app-answer-card',
   imports: [HlmBadgeImports, HlmCardImports, NgIcon, LateOrderChart],
-  providers: [provideIcons({ lucideSparkles })],
+  providers: [provideIcons({ lucideInfo, lucideSparkles })],
   templateUrl: './answer-card.html',
 })
 export class AnswerCard {
@@ -35,7 +35,7 @@ export class AnswerCard {
     () => `${this.metricTexts().choiceName} per ${this.groupingTexts().groupName}`,
   );
 
-  private readonly orderCountText = computed(() => {
+  protected readonly orderCountText = computed(() => {
     const deliveredOrderText = `Op basis van ${toCountText(this.deliveredOrderCount(), 'geleverde order', 'geleverde orders')}.`;
     const openOrderCount = this.answeredQuestion().openOrderCount;
 
@@ -43,10 +43,6 @@ export class AnswerCard {
       ? deliveredOrderText
       : `${deliveredOrderText} ${toCountText(openOrderCount, 'open order telt', 'open orders tellen')} niet mee.`;
   });
-
-  protected readonly explanationText = computed(
-    () => `${this.answeredQuestion().explanation} ${this.orderCountText()}`,
-  );
 }
 
 function toCountText(orderCount: number, singularText: string, pluralText: string): string {

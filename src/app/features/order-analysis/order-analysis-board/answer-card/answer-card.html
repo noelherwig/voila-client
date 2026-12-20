@@ -7,15 +7,22 @@
       <ng-icon name="lucideSparkles" aria-hidden="true" />
       AI-assistent koos: {{ choiceName() }}
     </p>
-    <p>{{ explanationText() }}</p>
   </hlm-card-header>
 
-  <div hlmCardContent class="py-6">
+  <div hlmCardContent class="flex flex-col gap-3 py-6">
     <app-late-order-chart
       [caption]="caption()"
       [groups]="answeredQuestion().groups"
       [groupBy]="answeredQuestion().groupBy"
       [metric]="answeredQuestion().metric"
     />
+    <p class="text-xs text-muted-foreground">{{ orderCountText() }}</p>
   </div>
+
+  <hlm-card-footer
+    class="items-start gap-2 border-t bg-muted/50 py-5 text-sm text-muted-foreground [.border-t]:pt-5"
+  >
+    <ng-icon name="lucideInfo" class="mt-0.5 shrink-0" aria-hidden="true" />
+    <p>{{ answeredQuestion().explanation }}</p>
+  </hlm-card-footer>
 </section>

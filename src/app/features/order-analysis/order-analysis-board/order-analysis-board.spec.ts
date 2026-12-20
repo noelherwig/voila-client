@@ -88,9 +88,21 @@ describe('OrderAnalysisBoard', () => {
       await user.click(screen.getByRole('button', { name: 'Vraag stellen' }));
       const answerCard = await screen.findByRole('region', { name: QUESTION });
 
+      expect(within(answerCard).getByText(LATE_ORDERS_PER_BRANCH.explanation)).toBeInTheDocument();
+    });
+
+    it('should show the orders of the order file that count in the answer card', async () => {
+      const user = userEvent.setup();
+      await renderBoard();
+      await user.upload(getOrderFileInput(), createFile('orders.csv'));
+      await user.type(screen.getByLabelText('Typ je vraag'), QUESTION);
+
+      await user.click(screen.getByRole('button', { name: 'Vraag stellen' }));
+      const answerCard = await screen.findByRole('region', { name: QUESTION });
+
       expect(
         within(answerCard).getByText(
-          `${LATE_ORDERS_PER_BRANCH.explanation} Op basis van 90 geleverde orders. 12 open orders tellen niet mee.`,
+          'Op basis van 90 geleverde orders. 12 open orders tellen niet mee.',
         ),
       ).toBeInTheDocument();
     });
