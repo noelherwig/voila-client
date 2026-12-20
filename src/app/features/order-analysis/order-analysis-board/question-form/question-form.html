@@ -1,57 +1,53 @@
-<section class="flex flex-col gap-4">
-  <h2 class="text-xl font-semibold">Vraag</h2>
-
-  <form [formRoot]="questionForm" class="flex max-w-2xl flex-col gap-4">
-    <hlm-field>
-      <label hlmFieldLabel for="question-input" class="sr-only">
-        @if (hasEarlierQuestions()) {
-          Stel een vervolgvraag
-        } @else {
-          Typ je vraag
+<form [formRoot]="questionForm" class="flex max-w-2xl flex-col gap-4">
+  <hlm-field>
+    <label hlmFieldLabel for="question-input" class="sr-only">
+      @if (hasEarlierQuestions()) {
+        Stel een vervolgvraag
+      } @else {
+        Typ je vraag
+      }
+    </label>
+    <hlm-input-group class="rounded-2xl">
+      <textarea
+        hlmInputGroupTextarea
+        id="question-input"
+        placeholder="Stel een vraag over de te late orders…"
+        cdkTextareaAutosize
+        cdkAutosizeMinRows="2"
+        cdkAutosizeMaxRows="8"
+        class="px-4 pt-3"
+        [formField]="questionForm.question"
+        (keydown)="submitOnEnter($event)"
+      ></textarea>
+      <hlm-input-group-addon align="block-end" class="justify-end gap-3 px-3 pb-3">
+        @if (isAsking()) {
+          <hlm-spinner aria-label="Antwoord laden" />
         }
-      </label>
-      <hlm-input-group class="rounded-2xl">
-        <textarea
-          hlmInputGroupTextarea
-          id="question-input"
-          placeholder="Stel een vraag over de te late orders…"
-          cdkTextareaAutosize
-          cdkAutosizeMinRows="2"
-          cdkAutosizeMaxRows="8"
-          class="px-4 pt-3"
-          [formField]="questionForm.question"
-          (keydown)="submitOnEnter($event)"
-        ></textarea>
-        <hlm-input-group-addon align="block-end" class="justify-end gap-3 px-3 pb-3">
-          @if (isAsking()) {
-            <hlm-spinner aria-label="Antwoord laden" />
-          }
-          <button
-            hlmInputGroupButton
-            type="submit"
-            variant="default"
-            size="icon-sm"
-            class="rounded-full"
-            aria-label="Vraag stellen"
-            title="Vraag stellen"
-            [disabled]="isAsking()"
-          >
-            <ng-icon name="lucideArrowUp" aria-hidden="true" />
-          </button>
-        </hlm-input-group-addon>
-      </hlm-input-group>
-      <hlm-field-description>
-        Vraag naar de te late orders per vestiging of vervoerder. Enter verstuurt, Shift+Enter geeft
-        een nieuwe regel.
-      </hlm-field-description>
-      <hlm-field-error>Vul een vraag in.</hlm-field-error>
-    </hlm-field>
+        <button
+          hlmInputGroupButton
+          type="submit"
+          variant="default"
+          size="icon-sm"
+          class="rounded-full"
+          aria-label="Vraag stellen"
+          title="Vraag stellen"
+          [disabled]="isAsking()"
+        >
+          <ng-icon name="lucideArrowUp" aria-hidden="true" />
+        </button>
+      </hlm-input-group-addon>
+    </hlm-input-group>
+    <hlm-field-description>
+      Vraag naar de te late orders per vestiging of vervoerder. Enter verstuurt, Shift+Enter geeft
+      een nieuwe regel.
+    </hlm-field-description>
+    <hlm-field-error>Vul een vraag in.</hlm-field-error>
+  </hlm-field>
 
-    @if (isAnswerSlow()) {
-      <div hlmAlert>
-        <ng-icon name="lucideClock" aria-hidden="true" />
-        <p hlmAlertTitle>De server start op. Dit kan een minuut duren.</p>
-      </div>
-    }
-  </form>
-</section>
+  @if (isAnswerSlow()) {
+    <div hlmAlert>
+      <ng-icon name="lucideClock" aria-hidden="true" />
+      <p hlmAlertTitle>De server start op. Dit kan een minuut duren.</p>
+    </div>
+  }
+</form>
