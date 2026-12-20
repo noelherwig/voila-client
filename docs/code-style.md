@@ -41,6 +41,8 @@ This file contains the rules for the code in `src/`. The process rules are in
 - Give a type its own type file only when it crosses a layer and no file owns it.
 - A plain function file exports one function. The function name is the file name in camelCase.
 - Each function file has its own spec file.
+- Put a private helper function at the bottom of its file, after the exported code. An example
+  is `isCsvFile` in `conversation.ts`.
 - A type file has the name of its type: `date-range.ts` exports `DateRange`.
 - A type file with related types has the name of their common topic.
 - A type file exports only types. Do not use a type suffix such as `.types.ts`.
@@ -51,7 +53,7 @@ This file contains the rules for the code in `src/`. The process rules are in
 The local ESLint rule `local/one-function-per-file` checks the function files, the spec files and
 the barrel files. ESLint also blocks a type suffix such as `.types.ts` in a file name. The coverage
 check finds a type file from its content, not from its name. Review checks the names of the type
-files, if a function is shared, and if a type crosses a layer.
+files, if a function is shared, if a type crosses a layer and the place of the private helpers.
 
 ### Placement of components
 

@@ -1,9 +1,5 @@
 import { computed, Service, signal } from '@angular/core';
 
-function isCsvFile(file: File): boolean {
-  return file.name.toLowerCase().endsWith('.csv');
-}
-
 /**
  * Keeps the state of one conversation about an order file. The parent `OrderAnalysisBoard`
  * provides it, so each board has its own conversation.
@@ -33,4 +29,8 @@ export class Conversation {
     this.selectedOrderFile.set(null);
     this.isSelectedFileRejected.set(false);
   }
+}
+
+function isCsvFile(file: File): boolean {
+  return file.name.toLowerCase().endsWith('.csv');
 }
