@@ -29,17 +29,22 @@ from that design, so this RFC does not fix them.
 The first slice only selects an order file. It does not call the server. The walking skeleton
 then stays small.
 
-| Order | Slice                                                      | Adds                                            |
-| ----- | ---------------------------------------------------------- | ----------------------------------------------- |
-| 1     | Select an order file (new issue)                           | The page, the feature, `Conversation`           |
-| 2     | Save the access code (split from #12)                      | `core/access-code/`                             |
-| 3     | Ask a question about an order file (#12, without the code) | `OrderAnalysisApi`, the chart, the e2e setup    |
-| 4     | Show the late percentage with the order count (#13)        | The percentage and the order count in the chart |
-| 5     | Explain the calculation (#14)                              | The explanation and the open orders             |
-| 6     | Ask a follow-up question about the same file (#15)         | The earlier questions                           |
-| 7     | Show the missing data for an unsupported question (#16)    | The missing data                                |
-| 8     | Show clear messages for errors and slow answers (#17)      | The error and loading states in `Conversation`  |
-| 9     | Add the architecture diagram and the README (#18)          | Documentation only                              |
+- Slice 1 shows only the name of the order file. It does not count the orders.
+- Only the server reads the order file. A count in the client is a second parser that can give a
+  different number.
+- Slice 5 shows the number of delivered orders and open orders from the answer of the server.
+
+| Order | Slice                                                      | Adds                                                      |
+| ----- | ---------------------------------------------------------- | --------------------------------------------------------- |
+| 1     | Select an order file (new issue)                           | The page, the feature, `Conversation`                     |
+| 2     | Save the access code (split from #12)                      | `core/access-code/`                                       |
+| 3     | Ask a question about an order file (#12, without the code) | `OrderAnalysisApi`, the chart, the e2e setup              |
+| 4     | Show the late percentage with the order count (#13)        | The percentage and the order count in the chart           |
+| 5     | Explain the calculation (#14)                              | The explanation, the delivered orders and the open orders |
+| 6     | Ask a follow-up question about the same file (#15)         | The earlier questions                                     |
+| 7     | Show the missing data for an unsupported question (#16)    | The missing data                                          |
+| 8     | Show clear messages for errors and slow answers (#17)      | The error and loading states in `Conversation`            |
+| 9     | Add the architecture diagram and the README (#18)          | Documentation only                                        |
 
 ### Target structure
 
@@ -140,4 +145,3 @@ The owner can change `voila-server`. These changes make the client simpler:
 ## Open questions
 
 - Which child components does the design need? The design is a separate step after this RFC.
-- Does slice 1 show the number of orders in the file, or only the file name?
