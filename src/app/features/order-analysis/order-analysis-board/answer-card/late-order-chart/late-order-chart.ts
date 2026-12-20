@@ -31,10 +31,12 @@ const CHARACTER_EM = 0.6;
 const LATE_ORDER_CHART_THEME = { ...HLM_CHART_THEME, muted: HLM_CHART_THEME.foreground };
 
 /**
- * The bar of each answer group keeps the chart color. The other bars are gray, so the chart shows
- * which group answers the question.
+ * The bar of each answer group has the strongest color of the theme: near-black in the light theme
+ * and near-white in the dark theme. The other bars are gray, so the chart shows which group answers
+ * the question. A label inside an answer bar uses the matching text color.
  */
-const ANSWER_BAR_COLOR = HLM_CHART_THEME.palette[0];
+const ANSWER_BAR_COLOR = 'var(--primary)';
+const ANSWER_BAR_LABEL_COLOR = 'var(--primary-foreground)';
 const OTHER_BAR_COLOR = 'var(--chart-muted)';
 
 /** The Dutch format of a percentage: "33,3" or "25". The server rounds to one decimal. */
@@ -47,7 +49,7 @@ interface ChartRow {
   valueText: string;
   orderCountText: string | null;
   barLabel: string;
-  barColor: string;
+  isAnswer: boolean;
 }
 
 interface PlacedChartRow extends ChartRow {
@@ -62,8 +64,8 @@ interface PlacedChartRow extends ChartRow {
  * label is inside its bar when it fits there. The chart has no room after the longest bar, so its
  * label always stays inside.
  *
- * The bar of each answer group has the chart color, and the other bars are gray. When no group
- * answers the question, each bar has the chart color.
+ * The bar of each answer group is highlighted, and the other bars are gray. When no group answers
+ * the question, each bar is gray.
  */
 @Component({
   selector: 'app-late-order-chart',
@@ -80,18 +82,9 @@ export class LateOrderChart {
 
   protected readonly isOrderCountShown = computed(() => this.metric() === 'late_percentage');
 
-  protected readonly chartRows = computed((): ChartRow[] => {
-    const groups = this.groups();
-    const hasAnswerGroup = groups.some((group) => group.isAnswer);
-
-    return groups.map((group) =>
-      toChartRow(
-        group,
-        this.metric(),
-        !hasAnswerGroup || group.isAnswer ? ANSWER_BAR_COLOR : OTHER_BAR_COLOR,
-      ),
-    );
-  });
+  protected readonly chartRows = computed((): ChartRow[] =>
+    this.groups().map((group) => toChartRow(group, this.metric())),
+  );
 
   protected readonly chartOptions = computed(() => {
     const chartRows = this.chartRows();
@@ -117,7 +110,7 @@ export class LateOrderChart {
               barX(placedChartRows, {
                 x: 'value',
                 y: 'name',
-                fill: (chartRow) => chartRow.barColor,
+                fill: (chartRow) => (chartRow.isAnswer ? ANSWER_BAR_COLOR : OTHER_BAR_COLOR),
                 radius: 4,
                 maxThickness: BAR_THICKNESS_PX,
               }),
@@ -129,7 +122,10 @@ export class LateOrderChart {
                 anchor: (chartRow) => (chartRow.isBarLabelInside ? 'end' : 'start'),
                 dx: (chartRow) =>
                   chartRow.isBarLabelInside ? -BAR_LABEL_GAP_PX : BAR_LABEL_GAP_PX,
-                fill: HLM_CHART_THEME.foreground,
+                fill: (chartRow) =>
+                  chartRow.isAnswer && chartRow.isBarLabelInside
+                    ? ANSWER_BAR_LABEL_COLOR
+                    : HLM_CHART_THEME.foreground,
               }),
             ],
             scales: {
@@ -153,7 +149,7 @@ export class LateOrderChart {
   });
 }
 
-function toChartRow(group: Group, metric: Metric, barColor: string): ChartRow {
+function toChartRow(group: Group, metric: Metric): ChartRow {
   if (metric === 'late_count') {
     const valueText = group.lateCount.toString();
 
@@ -163,7 +159,7 @@ function toChartRow(group: Group, metric: Metric, barColor: string): ChartRow {
       valueText,
       orderCountText: null,
       barLabel: valueText,
-      barColor,
+      isAnswer: group.isAnswer,
     };
   }
 
@@ -176,7 +172,7 @@ function toChartRow(group: Group, metric: Metric, barColor: string): ChartRow {
     valueText,
     orderCountText: `${lateOfDeliveredText} orders`,
     barLabel: `${valueText} (${lateOfDeliveredText})`,
-    barColor,
+    isAnswer: group.isAnswer,
   };
 }
 

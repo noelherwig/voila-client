@@ -19,7 +19,7 @@ const BRANCH_GROUPS_WITH_SHORT_BAR: Group[] = [
   { name: 'Eindhoven', lateCount: 1, deliveredCount: 30, latePercentage: 3.3, isAnswer: false },
 ];
 
-const ANSWER_BAR_COLOR = 'var(--chart-1)';
+const ANSWER_BAR_COLOR = 'var(--primary)';
 const OTHER_BAR_COLOR = 'var(--chart-muted)';
 
 const NARROW_CHART_WIDTH_PX = 300;
@@ -62,7 +62,7 @@ describe('LateOrderChart', () => {
   });
 
   describe('Answer bars', () => {
-    it('should show the bar of the answer group in the chart color', async () => {
+    it('should highlight the bar of the answer group', async () => {
       await renderChart();
 
       expect(getBar('Utrecht')).toHaveAttribute('fill', ANSWER_BAR_COLOR);
@@ -75,7 +75,7 @@ describe('LateOrderChart', () => {
       expect(getBar('Zwolle')).toHaveAttribute('fill', OTHER_BAR_COLOR);
     });
 
-    it('should show the bar of each answer group of a tie in the chart color', async () => {
+    it('should highlight the bar of each answer group of a tie', async () => {
       await renderChart({
         groups: [
           { name: 'Utrecht', lateCount: 9, deliveredCount: 60, latePercentage: 15, isAnswer: true },
@@ -95,7 +95,7 @@ describe('LateOrderChart', () => {
       expect(getBar('Eindhoven')).toHaveAttribute('fill', OTHER_BAR_COLOR);
     });
 
-    it('should show the bar of the lowest group in the chart color when it answers the question', async () => {
+    it('should highlight the bar of the lowest group when it answers the question', async () => {
       await renderChart({
         groups: [
           {
@@ -120,12 +120,40 @@ describe('LateOrderChart', () => {
       expect(getBar('Utrecht')).toHaveAttribute('fill', OTHER_BAR_COLOR);
     });
 
-    it('should show all bars in the chart color when no group answers the question', async () => {
+    it('should show all bars in gray when no group answers the question', async () => {
       await renderChart({ groups: BRANCH_GROUPS_BY_PERCENTAGE });
 
-      expect(getBar('Zwolle')).toHaveAttribute('fill', ANSWER_BAR_COLOR);
-      expect(getBar('Eindhoven')).toHaveAttribute('fill', ANSWER_BAR_COLOR);
-      expect(getBar('Utrecht')).toHaveAttribute('fill', ANSWER_BAR_COLOR);
+      expect(getBar('Zwolle')).toHaveAttribute('fill', OTHER_BAR_COLOR);
+      expect(getBar('Eindhoven')).toHaveAttribute('fill', OTHER_BAR_COLOR);
+      expect(getBar('Utrecht')).toHaveAttribute('fill', OTHER_BAR_COLOR);
+    });
+
+    it('should show the label inside an answer bar in the text color of that bar', async () => {
+      await renderChart();
+      const barLabel = within(screen.getByRole('img')).getByText('9');
+
+      expect(barLabel).toHaveAttribute('text-anchor', 'end');
+      expect(barLabel).toHaveAttribute('fill', 'var(--primary-foreground)');
+    });
+
+    it('should show the label outside an answer bar in the foreground color', async () => {
+      await renderChart({
+        metric: 'late_percentage',
+        groups: [
+          { name: 'Zwolle', lateCount: 4, deliveredCount: 10, latePercentage: 40, isAnswer: false },
+          {
+            name: 'Utrecht',
+            lateCount: 2,
+            deliveredCount: 60,
+            latePercentage: 3.3,
+            isAnswer: true,
+          },
+        ],
+      });
+      const barLabel = within(screen.getByRole('img')).getByText('3,3% (2 van 60)');
+
+      expect(barLabel).toHaveAttribute('text-anchor', 'start');
+      expect(barLabel).toHaveAttribute('fill', 'var(--foreground)');
     });
 
     it('should show the label inside a gray bar in the foreground color', async () => {
