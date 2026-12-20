@@ -42,7 +42,22 @@ area and needs no server change.
 
 The right column shows the abstract photo of the block from Unsplash. The Unsplash License allows
 this use. `public/login-background.webp` keeps the photo, so the page loads nothing from other
-hosts. `mix-blend-multiply` on `bg-muted` makes the photo light or dark with the theme.
+hosts.
+
+The page copies three details of the block preview on spartan.ng:
+
+| Detail          | Block preview                                 | Login page                                                           |
+| --------------- | --------------------------------------------- | -------------------------------------------------------------------- |
+| Photo           | `brightness-60` and `dark:brightness-[0.2]`   | The theme variable `--login-image-brightness` in `src/styles.css`    |
+| Spotlight       | An SVG gradient of spartan.ng with hex colors | The same SVG with `currentColor` and `text-muted-foreground`         |
+| Field to button | No hint, so a small gap                       | A slot of one line for the hint and the error, in place of two lines |
+
+- The code style blocks `dark:` overrides and raw colors. The theme variable and `currentColor`
+  follow the theme without them.
+- The hint and the error of the access code field each have one line, also on a screen of 320 pixels.
+  A slot of one line therefore keeps the button in place (ADR-0004).
+- The form overrides `min-h-[2lh]` of `libs/ui` with `min-h-[1lh]` on its own elements.
+  `libs/ui` does not change.
 
 ### Consequences
 
@@ -53,6 +68,7 @@ hosts. `mix-blend-multiply` on `bg-muted` makes the photo light or dark with the
 - Bad, because the user loses the selected order file and the question after a 401. A 401 happens
   only after the owner changes the code on the server.
 - Bad, because "Inloggen" suggests an account. The explanation on the page names the access code.
+- Bad, because a longer hint or error on the login page moves the button. Keep both at one line.
 
 ## Pros and Cons of the Options
 

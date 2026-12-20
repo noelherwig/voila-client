@@ -1,4 +1,4 @@
-<form [formRoot]="accessCodeForm" class="flex flex-col gap-6">
+<form [formRoot]="accessCodeForm" class="flex flex-col gap-4">
   @if (accessCodeStore.isAccessCodeRejected()) {
     <div hlmAlert variant="destructive">
       <ng-icon name="lucideCircleAlert" aria-hidden="true" />
@@ -15,8 +15,10 @@
       autocomplete="off"
       [formField]="accessCodeForm.accessCode"
     />
-    <hlm-field-description>De app bewaart de code in deze browser.</hlm-field-description>
-    <hlm-field-error>Vul de toegangscode in.</hlm-field-error>
+    <hlm-field-description class="group-has-[[data-slot=field-error]]/field:min-h-[1lh]">
+      De app bewaart de code in deze browser.
+    </hlm-field-description>
+    <hlm-field-error class="min-h-[1lh]">Vul de toegangscode in.</hlm-field-error>
   </hlm-field>
 
   <button hlmBtn type="submit" class="w-full">Inloggen</button>

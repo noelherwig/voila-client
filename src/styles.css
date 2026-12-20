@@ -46,6 +46,9 @@
   --sidebar-accent-foreground: oklch(0.205 0 0);
   --sidebar-border: oklch(0.922 0 0);
   --sidebar-ring: oklch(0.708 0 0);
+
+  /* The brightness of the image on the login page, as in the Spartan block login-02 (ADR-0010). */
+  --login-image-brightness: 60%;
 }
 
 :root.dark {
@@ -83,6 +86,8 @@
   --sidebar-accent-foreground: oklch(0.985 0 0);
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.556 0 0);
+
+  --login-image-brightness: 20%;
 }
 
 @layer base {
