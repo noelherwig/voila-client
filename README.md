@@ -84,10 +84,10 @@ permissions, Dependabot alerts and GitHub Pages.
 
 ## Deployment
 
-- Each push to `main` that passes CI goes to GitHub Pages.
+- Each push to `main` that passes CI and the e2e scenarios goes to GitHub Pages.
 - Each pull request gets a preview at `<pages-url>/pr-preview/pr-<number>/`. The workflow removes
   the preview when the pull request closes.
-- After each push to `main`, the workflow "E2E" runs the e2e scenarios against the real server.
+- Before each deployment, the workflow "E2E" runs the e2e scenarios against the real server.
 - Merge the Release PR after each slice. The merge makes a version tag and a GitHub Release.
 
 ## AI-assisted development

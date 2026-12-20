@@ -217,8 +217,8 @@ The project has three test layers.
   with status 404.
 - The integration scenarios run in Chromium on your computer. CI runs them in Chromium, Firefox and
   WebKit on each pull request.
-- The e2e scenarios run in Chromium, on your computer and after each push to `main`. They do not
-  run on pull requests, because each run calls the Claude API.
+- The e2e scenarios run in Chromium, on your computer and before each deployment of `main`. They do
+  not run on pull requests, because each run calls the Claude API.
 - The e2e scenarios read the access code of the server from `VOILA_ACCESS_CODE`. The workflow
   "E2E" gets it from the GitHub secret with the same name.
 - The server must allow the origin `http://localhost:4300` in `CORS_ALLOWED_ORIGINS`.
@@ -240,8 +240,8 @@ The project has three test layers.
 | ------------- | --------------------------------------------------------------------------------------------------- |
 | Workflows     | The workflows are in `.github/workflows`.                                                           |
 | PR checks     | The workflow "PR checks" checks the PR title, `Closes #<issue>` and an ADR for each new dependency. |
-| Deployment    | After CI passes on `main`, the deploy workflow publishes the build to the `gh-pages` branch.        |
-| E2E           | The workflow "E2E" runs the e2e scenarios after each push to `main`. The deployment does not wait.  |
+| Deployment    | After CI and the e2e scenarios pass on `main`, the deploy workflow publishes to `gh-pages`.         |
+| E2E           | The deploy workflow calls the workflow "E2E" on the commit that CI tested. You can also start it.   |
 | PR previews   | Each pull request gets a preview at `<pages-url>/pr-preview/pr-<number>/`.                          |
 | Base href     | CI calculates the base href from the repository name with `scripts/pages-base-href.mjs`.            |
 | Deep links    | The build copies `index.html` to `404.html`.                                                        |

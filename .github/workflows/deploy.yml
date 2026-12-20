@@ -1,4 +1,6 @@
-# Deploys main to GitHub Pages (gh-pages branch) after CI passes on main.
+# Deploys main to GitHub Pages (gh-pages branch). After CI passes on main, the job "e2e" runs the
+# e2e scenarios on the same commit. The job "deploy" runs only when the scenarios pass. When the
+# server is down, re-run the failed jobs of this run.
 name: Deploy
 
 on:
@@ -11,13 +13,24 @@ concurrency:
   group: pages-deploy
   cancel-in-progress: false
 
-permissions:
-  contents: write
+permissions: {}
 
 jobs:
-  deploy:
+  e2e:
     if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
+    permissions:
+      contents: read
+    uses: ./.github/workflows/e2e.yml
+    with:
+      ref: ${{ github.event.workflow_run.head_sha }}
+    secrets:
+      VOILA_ACCESS_CODE: ${{ secrets.VOILA_ACCESS_CODE }}
+
+  deploy:
+    needs: e2e
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
