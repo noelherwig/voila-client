@@ -11,7 +11,7 @@
   />
 
   @if (orderFileName(); as selectedFileName) {
-    <div hlmAttachment role="group" aria-label="Gekozen CSV-bestand" class="w-full max-w-md">
+    <div hlmAttachment role="group" aria-label="Gekozen CSV-bestand" class="w-full">
       <div hlmAttachmentMedia>
         <ng-icon name="lucideFileSpreadsheet" aria-hidden="true" />
       </div>
@@ -34,7 +34,7 @@
       hlmEmpty
       role="group"
       aria-labelledby="order-file-empty-title"
-      class="mx-auto max-w-md border transition-colors"
+      class="border transition-colors"
       [class.border-primary]="isFileOverDropArea()"
       [class.bg-muted]="isFileOverDropArea()"
       (dragenter)="trackDragEnter()"
@@ -70,7 +70,7 @@
   }
 
   @if (isOrderFileRejected()) {
-    <div hlmAlert variant="destructive" class="mx-auto max-w-md">
+    <div hlmAlert variant="destructive">
       <ng-icon name="lucideCircleAlert" aria-hidden="true" />
       <p hlmAlertTitle>Kies een CSV-bestand.</p>
     </div>

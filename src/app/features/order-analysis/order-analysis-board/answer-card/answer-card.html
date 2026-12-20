@@ -7,11 +7,15 @@
       <ng-icon name="lucideSparkles" aria-hidden="true" />
       AI-assistent koos: {{ choiceName() }}
     </p>
+    <p id="answer-card-summary" class="text-base font-medium">
+      {{ answeredQuestion().summary }}
+    </p>
   </hlm-card-header>
 
   <div hlmCardContent class="flex flex-col gap-3 py-6">
     <app-late-order-chart
       [caption]="caption()"
+      descriptionId="answer-card-summary"
       [groups]="answeredQuestion().groups"
       [metric]="answeredQuestion().metric"
       [groupColumnHeader]="groupColumnHeader()"

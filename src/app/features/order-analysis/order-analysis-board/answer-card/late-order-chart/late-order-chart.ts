@@ -30,7 +30,11 @@ const CHARACTER_EM = 0.6;
  */
 const LATE_ORDER_CHART_THEME = { ...HLM_CHART_THEME, muted: HLM_CHART_THEME.foreground };
 
-/** The Dutch format of a percentage: "33,3" or "25". The server rounds to one decimal. */
+const ANSWER_BAR_COLOR = 'var(--primary)';
+const ANSWER_BAR_LABEL_COLOR = 'var(--primary-foreground)';
+const OTHER_BAR_COLOR = 'var(--chart-muted)';
+
+/** The Dutch format of a percentage: "33,3" or "25". */
 const PERCENTAGE_FORMAT = new Intl.NumberFormat('nl-NL', { maximumFractionDigits: 1 });
 
 /** One group as the chart and the table show it. */
@@ -40,6 +44,7 @@ interface ChartRow {
   valueText: string;
   orderCountText: string | null;
   barLabel: string;
+  isAnswer: boolean;
 }
 
 interface PlacedChartRow extends ChartRow {
@@ -53,6 +58,9 @@ interface PlacedChartRow extends ChartRow {
  * Each bar shows its value, so the chart has no axis, no grid and no hover or keyboard focus. A
  * label is inside its bar when it fits there. The chart has no room after the longest bar, so its
  * label always stays inside.
+ *
+ * The bar of each answer group is highlighted, and the other bars are gray. When no group answers
+ * the question, each bar is gray.
  */
 @Component({
   selector: 'app-late-order-chart',
@@ -61,6 +69,7 @@ interface PlacedChartRow extends ChartRow {
 })
 export class LateOrderChart {
   readonly caption = input.required<string>();
+  readonly descriptionId = input.required<string>();
   readonly groups = input.required<Group[]>();
   readonly metric = input.required<Metric>();
   readonly groupColumnHeader = input.required<string>();
@@ -96,6 +105,7 @@ export class LateOrderChart {
               barX(placedChartRows, {
                 x: 'value',
                 y: 'name',
+                fill: (chartRow) => (chartRow.isAnswer ? ANSWER_BAR_COLOR : OTHER_BAR_COLOR),
                 radius: 4,
                 maxThickness: BAR_THICKNESS_PX,
               }),
@@ -107,7 +117,10 @@ export class LateOrderChart {
                 anchor: (chartRow) => (chartRow.isBarLabelInside ? 'end' : 'start'),
                 dx: (chartRow) =>
                   chartRow.isBarLabelInside ? -BAR_LABEL_GAP_PX : BAR_LABEL_GAP_PX,
-                fill: HLM_CHART_THEME.foreground,
+                fill: (chartRow) =>
+                  chartRow.isAnswer && chartRow.isBarLabelInside
+                    ? ANSWER_BAR_LABEL_COLOR
+                    : HLM_CHART_THEME.foreground,
               }),
             ],
             scales: {
@@ -141,6 +154,7 @@ function toChartRow(group: Group, metric: Metric): ChartRow {
       valueText,
       orderCountText: null,
       barLabel: valueText,
+      isAnswer: group.isAnswer,
     };
   }
 
@@ -153,6 +167,7 @@ function toChartRow(group: Group, metric: Metric): ChartRow {
     valueText,
     orderCountText: `${lateOfDeliveredText} orders`,
     barLabel: `${valueText} (${lateOfDeliveredText})`,
+    isAnswer: group.isAnswer,
   };
 }
 
