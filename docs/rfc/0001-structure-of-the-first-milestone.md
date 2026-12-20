@@ -44,22 +44,25 @@ then stays small.
 ### Target structure
 
 ```
-src/app/
-├── app.routes.ts                       '' loads pages/dashboard
-├── pages/
-│   ├── dashboard/                      replaces pages/home: heading and <app-order-analysis-board />
-│   └── not-found/
-├── features/order-analysis/
-│   ├── order-analysis-board/           the parent: provides Conversation, shows the children
-│   │   └── <child components>          follow from the design
-│   ├── order-analysis-api.ts           POST /api/ask and the types of the API contract
-│   └── conversation.ts                 the state service: file, questions, answer, status
-└── core/
-    ├── access-code/
-    │   ├── access-code-store.ts        keeps the access code in localStorage
-    │   ├── access-code-interceptor.ts  adds X-Access-Code; removes the code after a 401
-    │   └── access-code-form/           the field "Toegangscode"
-    └── http/                           errorInterceptor and the server URL
+src/
+├── open-api/
+│   └── voila-server.ts                     the types of the API contract, hand-written
+└── app/
+    ├── app.routes.ts                       '' loads pages/dashboard
+    ├── pages/
+    │   ├── dashboard/                      replaces pages/home: heading and <app-order-analysis-board />
+    │   └── not-found/
+    ├── features/order-analysis/
+    │   ├── order-analysis-board/           the parent: provides Conversation, shows the children
+    │   │   └── <child components>          follow from the design
+    │   ├── order-analysis-api.ts           POST /api/ask with the types from src/open-api
+    │   └── conversation.ts                 the state service: file, questions, answer, status
+    └── core/
+        ├── access-code/
+        │   ├── access-code-store.ts        keeps the access code in localStorage
+        │   ├── access-code-interceptor.ts  adds X-Access-Code; removes the code after a 401
+        │   └── access-code-form/           the field "Toegangscode"
+        └── http/                           errorInterceptor and the server URL
 ```
 
 - The feature is `order-analysis`. The name tells the subject: the orders in the order file.
@@ -73,8 +76,17 @@ src/app/
 
 ### API contract
 
-The types of the full contract go into `order-analysis-api.ts` in slice 3, for all later slices.
-The fixed answers of the integration scenarios also start in slice 3.
+The types of the full contract go into `src/open-api/voila-server.ts` in slice 3, for all later
+slices. The fixed answers of the integration scenarios also start in slice 3.
+
+- The file is hand-written. Its header tells this. It does not claim that a tool generated it.
+- The file has the shape of a generated file. A generator from an OpenAPI schema of the server can
+  replace it later. See "Generated contract" in the [roadmap](../roadmap.md).
+- The file contains only types. It imports nothing.
+- `OrderAnalysisApi` and the steps in `tests/` import the types with `import type`.
+- Slice 3 adds the folder, the path alias `@open-api/*` and the element in the ESLint boundaries.
+- Slice 3 changes the rule for the types of the API contract in
+  [code-style.md](../code-style.md#files-in-srcapp) and records the decision in an ADR.
 
 ```ts
 type Metric = 'late_count' | 'late_percentage';
@@ -111,6 +123,10 @@ The owner can change `voila-server`. These changes make the client simpler:
 
 - **Fix the child components now.** The design does not exist yet, so the components can change.
   A wrong target costs more than no target.
+- **The types of the contract in the API service of the feature.** This is the current rule. A
+  generator then has no place of its own, and the tests import from a feature.
+- **The types of the contract in a folder in the root of the repository.** The tsconfig, ESLint
+  and the coverage check then need an extra path.
 - **The access code in the shell.** The shell then knows about the server. Only the order analysis
   needs the code.
 - **Check the columns of the order file in the client.** The rules are then in two places. The
