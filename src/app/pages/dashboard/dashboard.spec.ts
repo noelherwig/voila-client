@@ -8,6 +8,12 @@ describe('Dashboard', () => {
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Voilà AI Dashboard');
   });
 
+  it('should not show the tagline, because the logo shows it', async () => {
+    await renderDashboard();
+
+    expect(screen.queryByText('Voor de juiste zet.')).not.toBeInTheDocument();
+  });
+
   it('should show the order analysis', async () => {
     await renderDashboard();
 

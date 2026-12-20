@@ -2,7 +2,11 @@ import { Component } from '@angular/core';
 import { OrderAnalysisBoard } from '@features/order-analysis/order-analysis-board/order-analysis-board';
 import { APP_NAME } from '@core/app-info';
 
-/** The start page. It shows the app name and the order analysis. */
+/**
+ * The start page. It shows the order analysis.
+ *
+ * The `h1` is only for screen readers, because the logo in the header already shows the app name.
+ */
 @Component({
   selector: 'app-dashboard',
   imports: [OrderAnalysisBoard],
