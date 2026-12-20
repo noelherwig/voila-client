@@ -74,7 +74,7 @@ describe('OrderFilePicker', () => {
       const user = userEvent.setup();
       await renderPicker({ orderFileName: 'orders.csv' });
       const fileInput = getFileInput();
-      Object.defineProperty(fileInput, 'value', { value: 'orders.csv', writable: true });
+      await user.upload(fileInput, createFile('orders.csv'));
 
       await user.click(screen.getByRole('button', { name: 'CSV-bestand verwijderen' }));
 
