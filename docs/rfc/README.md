@@ -30,4 +30,7 @@ A small and clear change does not need an RFC.
 ## Index
 
 <!-- rfc-index:start -->
+
+- [RFC-0001](./0001-structure-of-the-first-milestone.md): Structure of the first milestone
+
 <!-- rfc-index:end -->

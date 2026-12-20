@@ -7,6 +7,7 @@ rules. Claude Code loads them with this file.
 - Project overview, setup and commands: @README.md
 - Workflow and writing rules: @CONTRIBUTING.md
 - Code rules: @docs/code-style.md
+- Domain words: @docs/domain.md
 - Test rules: @docs/testing.md
 - Structure, layers and tooling: @docs/architecture.md
 - Integration and e2e rules: `tests/CLAUDE.md`. Claude Code loads it when you work in `tests/`.
