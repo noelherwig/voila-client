@@ -29,29 +29,29 @@ describe('AccessCodeForm', () => {
     it('should emit the access code that the user saves', async () => {
       const user = userEvent.setup();
       const { accessCodeSavedSpy } = await renderForm();
-      await user.type(getAccessCodeField(), 'demo');
+      await user.type(getAccessCodeField(), 'fake-access-code');
 
       await user.click(screen.getByRole('button', { name: 'Opslaan' }));
 
-      expect(accessCodeSavedSpy).toHaveBeenCalledWith('demo');
+      expect(accessCodeSavedSpy).toHaveBeenCalledWith('fake-access-code');
     });
 
     it('should save the access code with the Enter key', async () => {
       const user = userEvent.setup();
       const { accessCodeSavedSpy } = await renderForm();
 
-      await user.type(getAccessCodeField(), 'demo{Enter}');
+      await user.type(getAccessCodeField(), 'fake-access-code{Enter}');
 
-      expect(accessCodeSavedSpy).toHaveBeenCalledWith('demo');
+      expect(accessCodeSavedSpy).toHaveBeenCalledWith('fake-access-code');
     });
 
     it('should remove the spaces around the access code', async () => {
       const user = userEvent.setup();
       const { accessCodeSavedSpy } = await renderForm();
 
-      await user.type(getAccessCodeField(), '  demo  {Enter}');
+      await user.type(getAccessCodeField(), '  fake-access-code  {Enter}');
 
-      expect(accessCodeSavedSpy).toHaveBeenCalledWith('demo');
+      expect(accessCodeSavedSpy).toHaveBeenCalledWith('fake-access-code');
     });
   });
 
