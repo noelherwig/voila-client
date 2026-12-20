@@ -34,6 +34,10 @@ Then('I see the message {string}', async ({ page }, message: string) => {
   await expect(page.getByRole('alert')).toHaveText(message);
 });
 
+Then('I see the field {string}', async ({ page }, label: string) => {
+  await expect(page.getByLabel(label, { exact: true })).toBeVisible();
+});
+
 Then('the main heading is {string}', async ({ page }, text: string) => {
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(text);
 });

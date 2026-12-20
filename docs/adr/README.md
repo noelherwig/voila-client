@@ -23,5 +23,8 @@ This folder holds the architecture decisions of the project. Each decision is on
 - [ADR-0002](./0002-use-separate-repositories-for-the-client-and-the-server.md): Use separate repositories for the client and the server
 - [ADR-0003](./0003-let-the-user-enter-the-access-code-and-keep-it-in-local-storage.md): Let the user enter the access code and keep it in local storage
 - [ADR-0004](./0004-show-the-error-of-a-form-field-in-place-of-its-hint.md): Show the error of a form field in place of its hint
+- [ADR-0005](./0005-get-the-server-url-from-angular-environment-files.md): Get the server URL from Angular environment files
+- [ADR-0006](./0006-keep-the-api-contract-types-in-src-open-api-in-the-shape-of-openapi-typescript.md): Keep the API contract types in src/open-api in the shape of openapi-typescript
+- [ADR-0007](./0007-draw-the-bar-chart-with-the-spartan-chart-and-tanstack-charts.md): Draw the bar chart with the Spartan chart and TanStack Charts
 
 <!-- adr-index:end -->

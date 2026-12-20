@@ -1,15 +1,35 @@
-import { expect, Given, type Page, Then, When } from '../../fixtures';
+import type { components } from '@open-api/voila-server';
+import { expect, Given, type Page, selectOrderFile, Then, When } from '../../fixtures';
 
-/** A small order file. The app does not read the content in this slice. */
+/** A small order file. The fixed answers of the server do not depend on its content. */
 const ORDER_FILE_CONTENT = 'vestiging,vervoerder,beloofde_leverdatum,werkelijke_leverdatum\n';
 
+/** The answer of the server to a question about the late orders per branch, in the server order. */
+const LATE_ORDERS_PER_BRANCH: components['schemas']['AnsweredQuestion'] = {
+  status: 'answered',
+  metric: 'late_count',
+  groupBy: 'vestiging',
+  groups: [
+    { name: 'Utrecht', lateCount: 9, deliveredCount: 60, latePercentage: 15 },
+    { name: 'Eindhoven', lateCount: 6, deliveredCount: 30, latePercentage: 20 },
+    { name: 'Zwolle', lateCount: 4, deliveredCount: 10, latePercentage: 40 },
+  ],
+  openOrderCount: 12,
+  explanation: 'Utrecht heeft de meeste te late orders: 9 van de 60 geleverde orders.',
+};
+
+/** The answer of the server to a wrong access code. */
+const WRONG_ACCESS_CODE_ERROR: components['schemas']['ErrorBody'] = {
+  error: 'De toegangscode is onjuist.',
+};
+
 Given('I selected the order file {string}', async ({ page }, fileName: string) => {
-  await selectOrderFile(page, fileName);
+  await selectOrderFile(page, fileName, ORDER_FILE_CONTENT);
   await expect(getSelectedOrderFile(page)).toContainText(fileName);
 });
 
 When('I select the order file {string}', async ({ page }, fileName: string) => {
-  await selectOrderFile(page, fileName);
+  await selectOrderFile(page, fileName, ORDER_FILE_CONTENT);
 });
 
 Given('I removed the order file', async ({ page }) => {
@@ -21,6 +41,21 @@ When('I remove the order file', async ({ page }) => {
   await removeOrderFile(page);
 });
 
+Given('the server answers with the late orders per branch', async ({ page }) => {
+  await page.route('**/api/ask', (route) => route.fulfill({ json: LATE_ORDERS_PER_BRANCH }));
+});
+
+Given('the server rejects the access code', async ({ page }) => {
+  await page.route('**/api/ask', (route) =>
+    route.fulfill({ status: 401, json: WRONG_ACCESS_CODE_ERROR }),
+  );
+});
+
+When('I ask {string}', async ({ page }, question: string) => {
+  await page.getByLabel('Vraag', { exact: true }).fill(question);
+  await page.getByRole('button', { name: 'Vraag stellen' }).click();
+});
+
 Then('I see the order file {string}', async ({ page }, fileName: string) => {
   await expect(getSelectedOrderFile(page)).toContainText(fileName);
 });
@@ -29,16 +64,17 @@ Then('I do not see an order file', async ({ page }) => {
   await expect(getSelectedOrderFile(page)).toBeHidden();
 });
 
-async function selectOrderFile(page: Page, fileName: string): Promise<void> {
-  const fileChooserPromise = page.waitForEvent('filechooser');
-  await page.getByLabel('CSV-bestand kiezen').click();
-  const fileChooser = await fileChooserPromise;
-  await fileChooser.setFiles({
-    name: fileName,
-    mimeType: 'text/csv',
-    buffer: Buffer.from(ORDER_FILE_CONTENT),
-  });
-}
+Then(
+  'the chart shows {string} with {int} late orders',
+  async ({ page }, groupName: string, lateCount: number) => {
+    const groupRow = getChartTable(page).getByRole('row', { name: groupName });
+    await expect(groupRow.getByRole('cell')).toHaveText(lateCount.toString());
+  },
+);
+
+Then('the first bar of the chart is {string}', async ({ page }, groupName: string) => {
+  await expect(getChartTable(page).getByRole('rowheader').first()).toHaveText(groupName);
+});
 
 async function removeOrderFile(page: Page): Promise<void> {
   await page.getByRole('button', { name: 'CSV-bestand verwijderen' }).click();
@@ -46,4 +82,10 @@ async function removeOrderFile(page: Page): Promise<void> {
 
 function getSelectedOrderFile(page: Page) {
   return page.getByRole('group', { name: 'Gekozen CSV-bestand' });
+}
+
+// The chart figure contains the drawn bars and a table with the same groups in the same order.
+// The bars have no accessible names, so the steps read the table.
+function getChartTable(page: Page) {
+  return page.getByRole('figure', { name: /^Aantal te late orders per / }).getByRole('table');
 }

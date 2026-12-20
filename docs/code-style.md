@@ -22,7 +22,7 @@ This file contains the rules for the code in `src/`. The process rules are in
 | A function that other files use     | Its own file: `is-late.ts` exports `isLate`    |
 | A function that one file uses       | Private in that file                           |
 | A type that one file owns           | The file that owns it                          |
-| A type of the API contract          | The API service of its feature                 |
+| A type of the API contract          | `src/open-api/voila-server.ts`                 |
 | A type that crosses a layer         | A type file: `date-range.ts`                   |
 | A shared constant                   | `<noun>.ts`                                    |
 | A constant that only one file uses  | Private in that file                           |
@@ -35,9 +35,12 @@ This file contains the rules for the code in `src/`. The process rules are in
   exports `ThemePreference`.
 - Other files in the same layer import the type from that file. An example is `ThemeToggle`.
 - When a file higher up becomes the owner, move the type up to that file.
-- Put a type of the API contract in the API service of its feature. An example is `Delivery` in
-  `delivery-api.ts`.
-- `tests/` imports a type of the API contract with `import type`.
+- Put a type of the API contract in `src/open-api/voila-server.ts`. The file has the shape of the
+  output of openapi-typescript. [ADR-0006](adr/0006-keep-the-api-contract-types-in-src-open-api-in-the-shape-of-openapi-typescript.md)
+  records the reasons.
+- Give the type a short alias in the API service of its feature. An example is `AnsweredQuestion`
+  in `order-analysis-api.ts`. The other files of the feature import the alias from there.
+- `tests/` imports a type of the API contract from `@open-api/voila-server` with `import type`.
 - Give a type its own type file only when it crosses a layer and no file owns it.
 - A plain function file exports one function. The function name is the file name in camelCase.
 - Each function file has its own spec file.

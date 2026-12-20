@@ -1,9 +1,31 @@
-import { ACCESS_CODE_STORAGE_KEY } from '@core/access-code/access-code-store';
+import { TestBed } from '@angular/core/testing';
+import { ACCESS_CODE_STORAGE_KEY, AccessCodeStore } from '@core/access-code/access-code-store';
 import { LOCAL_STORAGE } from '@shared/browser-tokens';
-import { render, screen } from '@testing-library/angular';
+import { render, screen, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { FakeStorage } from '@testing/fake-storage';
+import { type Observable, of } from 'rxjs';
+import {
+  type Answer,
+  type AnsweredQuestion,
+  type AskRequest,
+  OrderAnalysisApi,
+} from '../order-analysis-api';
 import { OrderAnalysisBoard } from './order-analysis-board';
+
+const QUESTION = 'Welke vestiging heeft de meeste orders te laat geleverd?';
+
+const LATE_ORDERS_PER_BRANCH: AnsweredQuestion = {
+  status: 'answered',
+  metric: 'late_count',
+  groupBy: 'vestiging',
+  groups: [
+    { name: 'Utrecht', lateCount: 9, deliveredCount: 60, latePercentage: 15 },
+    { name: 'Eindhoven', lateCount: 6, deliveredCount: 30, latePercentage: 20 },
+  ],
+  openOrderCount: 12,
+  explanation: 'Utrecht heeft de meeste te late orders.',
+};
 
 describe('OrderAnalysisBoard', () => {
   describe('Access code', () => {
@@ -95,6 +117,53 @@ describe('OrderAnalysisBoard', () => {
     });
   });
 
+  describe('Rejected access code', () => {
+    it('should ask for the access code again with a message after a rejection', async () => {
+      await renderBoard({ storedAccessCode: 'obvious-fake-access-code' });
+
+      TestBed.inject(AccessCodeStore).rejectAccessCode();
+      await screen.findByLabelText('Toegangscode');
+
+      expect(screen.getByRole('alert')).toHaveTextContent('De toegangscode is onjuist.');
+      expect(screen.getByLabelText('Toegangscode')).toHaveFocus();
+      expect(screen.queryByLabelText('CSV-bestand kiezen')).not.toBeInTheDocument();
+    });
+  });
+
+  describe('Question', () => {
+    it('should show the late orders of the answer in the chart', async () => {
+      const user = userEvent.setup();
+      const { askSpy } = await renderBoard({ storedAccessCode: 'obvious-fake-access-code' });
+      await user.upload(screen.getByLabelText('CSV-bestand kiezen'), createFile('orders.csv'));
+      await user.type(screen.getByLabelText('Vraag'), QUESTION);
+
+      await user.click(screen.getByRole('button', { name: 'Vraag stellen' }));
+      const chart = await screen.findByRole('figure', {
+        name: 'Aantal te late orders per vestiging',
+      });
+
+      expect(within(chart).getByRole('rowheader', { name: 'Utrecht' })).toBeInTheDocument();
+      expect(askSpy).toHaveBeenCalledWith(expect.objectContaining({ question: QUESTION }));
+    });
+
+    it('should ask for an order file when the user asks a question without one', async () => {
+      const user = userEvent.setup();
+      const { askSpy } = await renderBoard({ storedAccessCode: 'obvious-fake-access-code' });
+      await user.type(screen.getByLabelText('Vraag'), QUESTION);
+
+      await user.click(screen.getByRole('button', { name: 'Vraag stellen' }));
+
+      expect(screen.getByRole('alert')).toHaveTextContent('Kies eerst een CSV-bestand.');
+      expect(askSpy).not.toHaveBeenCalled();
+    });
+
+    it('should show no chart before the user asks a question', async () => {
+      await renderBoard({ storedAccessCode: 'obvious-fake-access-code' });
+
+      expect(screen.queryByRole('figure')).not.toBeInTheDocument();
+    });
+  });
+
   describe('Order file', () => {
     it('should show the name of the selected order file', async () => {
       const user = userEvent.setup();
@@ -134,11 +203,18 @@ async function renderBoard(options: { storedAccessCode?: string } = {}) {
     options.storedAccessCode ? { [ACCESS_CODE_STORAGE_KEY]: options.storedAccessCode } : {},
   );
 
+  const askSpy = vi.fn<(askRequest: AskRequest) => Observable<Answer>>(() =>
+    of(LATE_ORDERS_PER_BRANCH),
+  );
+
   await render(OrderAnalysisBoard, {
-    providers: [{ provide: LOCAL_STORAGE, useValue: fakeStorage }],
+    providers: [
+      { provide: LOCAL_STORAGE, useValue: fakeStorage },
+      { provide: OrderAnalysisApi, useValue: { ask: askSpy } },
+    ],
   });
 
-  return { fakeStorage };
+  return { fakeStorage, askSpy };
 }
 
 function createFile(fileName: string): File {

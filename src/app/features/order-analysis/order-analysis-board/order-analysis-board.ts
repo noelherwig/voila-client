@@ -12,15 +12,17 @@ import { AccessCodeForm } from '@core/access-code/access-code-form/access-code-f
 import { AccessCodeStore } from '@core/access-code/access-code-store';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { Conversation } from '../conversation';
+import { LateOrderChart } from './late-order-chart/late-order-chart';
 import { OrderFilePicker } from './order-file-picker/order-file-picker';
+import { QuestionForm } from './question-form/question-form';
 
 /**
- * The order analysis: it provides the conversation and shows its parts. It asks for the access code
- * until the user saves one.
+ * The order analysis: it provides the conversation and shows its parts: the order file, the question
+ * and the chart of the answer. It asks for the access code until the user saves one.
  */
 @Component({
   selector: 'app-order-analysis-board',
-  imports: [AccessCodeForm, HlmButtonImports, OrderFilePicker],
+  imports: [AccessCodeForm, HlmButtonImports, LateOrderChart, OrderFilePicker, QuestionForm],
   providers: [Conversation],
   templateUrl: './order-analysis-board.html',
 })

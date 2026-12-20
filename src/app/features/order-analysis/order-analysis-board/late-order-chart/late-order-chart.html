@@ -1,0 +1,29 @@
+<figure class="flex flex-col gap-4" aria-labelledby="late-order-chart-caption">
+  <figcaption id="late-order-chart-caption" class="text-xl font-semibold">
+    {{ caption() }}
+  </figcaption>
+
+  <tanstack-chart hlmChart [options]="chartOptions()" />
+
+  <table hlmTable class="sr-only">
+    <caption>
+      {{
+        caption()
+      }}
+    </caption>
+    <thead hlmTHead>
+      <tr hlmTr>
+        <th hlmTh scope="col">{{ groupColumnHeader() }}</th>
+        <th hlmTh scope="col">Aantal te laat</th>
+      </tr>
+    </thead>
+    <tbody hlmTBody>
+      @for (group of groups(); track group.name) {
+        <tr hlmTr>
+          <th hlmTh scope="row">{{ group.name }}</th>
+          <td hlmTd>{{ group.lateCount }}</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</figure>

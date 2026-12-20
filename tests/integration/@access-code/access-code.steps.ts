@@ -13,10 +13,6 @@ When('I choose {string}', async ({ page }, name: string) => {
   await page.getByRole('button', { name }).click();
 });
 
-Then('I see the field {string}', async ({ page }, label: string) => {
-  await expect(page.getByLabel(label, { exact: true })).toBeVisible();
-});
-
 Then('I do not see the field {string}', async ({ page }, label: string) => {
   await expect(page.getByLabel(label, { exact: true })).toBeHidden();
 });

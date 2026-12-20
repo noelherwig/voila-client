@@ -61,7 +61,7 @@ pnpm start                     # http://localhost:4200
 | `pnpm test:unit`                      | Runs the unit tests (jsdom). Watch: `pnpm test:unit:watch`    |
 | `pnpm test:coverage`                  | Runs the unit tests and fails below 100% coverage             |
 | `pnpm test:integration`               | Runs the integration scenarios with a fixed API, and axe      |
-| `pnpm test:e2e`                       | Runs the e2e scenarios against the real server                |
+| `pnpm test:e2e`                       | Runs the e2e scenarios. Set `VOILA_ACCESS_CODE` first         |
 | `pnpm test:ui`                        | Opens the Playwright UI for the integration and e2e scenarios |
 | `pnpm features:check`                 | Checks the feature files and the unused steps                 |
 | `pnpm ng g @spartan-ng/cli:ui <name>` | Adds a Spartan component                                      |

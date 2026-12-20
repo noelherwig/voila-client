@@ -29,8 +29,8 @@ The client and the server have separate repositories.
 | `voila-client` | This Angular app                    | pnpm, Node | GitHub Pages |
 | `voila-server` | The Django API and the Claude agent | uv, Python | Render       |
 
-- The API contract is in two places: the types in the API service of the client and the README of
-  the server. A change of the contract needs a pull request in each repository.
+- The API contract is in two places: `src/open-api/voila-server.ts` in the client and the README
+  of the server. A change of the contract needs a pull request in each repository.
 - Only the e2e scenarios call the real server. The integration scenarios replace the API with
   fixed answers.
 - [ADR-0002](adr/0002-use-separate-repositories-for-the-client-and-the-server.md) records the
@@ -41,17 +41,19 @@ The client and the server have separate repositories.
 ```
 src/
 ├── main.ts                    bootstrap only
+├── environments/              build settings: the server URL of each build (ADR-0005)
+├── open-api/                  voila-server.ts: the types of the API contract (ADR-0006)
 ├── styles.css                 Tailwind and the Spartan theme variables (semantic tokens)
 ├── app/
 │   ├── app.ts, app.html       root component
 │   ├── app.config.ts          app-wide providers
 │   ├── app.routes.ts          top-level routes, all lazy
 │   ├── core/                  app-wide code that the app loads one time
-│   │   ├── access-code/       AccessCodeStore (the access code in local storage)
+│   │   ├── access-code/       AccessCodeStore and accessCodeInterceptor (the header X-Access-Code)
 │   │   │   └── access-code-form/  AccessCodeForm component (the field "Toegangscode")
 │   │   ├── app-info.ts        app name and similar constants
 │   │   ├── error-handling/    GlobalErrorHandler
-│   │   ├── http/              HTTP interceptors (errorInterceptor)
+│   │   ├── http/              errorInterceptor and SERVER_URL
 │   │   ├── shell/             Shell component (header, skip link, <router-outlet>)
 │   │   └── theme/             ThemeSettings, the media query token, theme types
 │   │       └── theme-toggle/  ThemeToggle component
@@ -61,7 +63,7 @@ src/
 │   │   ├── dashboard/         start page: heading and the order analysis (Dashboard)
 │   │   └── not-found/         page for the wildcard route (NotFound)
 │   └── features/              domain code: one folder for each area
-│       └── order-analysis/    Conversation (state) and OrderAnalysisBoard with its children
+│       └── order-analysis/    Conversation (state), OrderAnalysisApi and OrderAnalysisBoard with its children
 └── testing/                   test setup and test helpers
 libs/ui/                       generated Spartan helm components (@spartan-ng/helm/<name>)
 tests/                         Playwright BDD features and steps (integration and e2e)
@@ -79,9 +81,10 @@ error.
 | ------------------------------------------------------- | ------------------------------------------------------- |
 | Root files (`app.ts`, `app.config.ts`, `app.routes.ts`) | all code                                                |
 | `pages/<page>`                                          | its own folder, `features`, `core`, `shared`, `libs/ui` |
-| `core`                                                  | `core`, `shared`, `libs/ui`                             |
-| `features/<name>`                                       | its own folder, `core`, `shared`, `libs/ui`             |
+| `core`                                                  | `core`, `shared`, `libs/ui`, `src/environments`         |
+| `features/<name>`                                       | its own folder, `core`, `shared`, `libs/ui`, `open-api` |
 | `shared`                                                | `shared`, `libs/ui`                                     |
+| `src/open-api`, `src/environments`                      | nothing                                                 |
 | `*.spec.ts`                                             | the code above, and `src/testing`                       |
 
 ```
@@ -109,7 +112,10 @@ Each layer imports only from the layers below it. The root files can import each
 - When two pages use the same domain component, keep it in its feature. Do not put shared code
   directly in `pages/` or `features/`. ESLint reads each folder there as a page or a feature.
 - Code without business logic goes to `shared`. App-wide code and singletons go to `core`.
-- Use the path aliases `@pages/*`, `@features/*`, `@core/*`, `@shared/*` and `@testing/*`.
+- Only a feature imports the API contract in `src/open-api`. Only `core` reads the build settings
+  in `src/environments`.
+- Use the path aliases `@pages/*`, `@features/*`, `@core/*`, `@shared/*`, `@testing/*` and
+  `@open-api/*`.
 
 ### Where code goes
 
@@ -122,6 +128,8 @@ Each layer imports only from the layers below it. The root files can import each
 | A domain service, a domain type, a domain function       | `features/<name>/`                                     |
 | The state of a feature                                   | A service in `features/<name>/`, provided by a parent  |
 | A singleton service, an interceptor, an error handler    | `core/`                                                |
+| A type of the API contract                               | `src/open-api/voila-server.ts`                         |
+| The API calls of a feature                               | An API service in `features/<name>/`                   |
 | The layout of the app                                    | `core/`                                                |
 | A pipe, a directive, a utility, a wrapper around Spartan | `shared/`                                              |
 | A Spartan helm component                                 | `libs/ui/`, with `pnpm ng g @spartan-ng/cli:ui <name>` |
@@ -134,7 +142,9 @@ Each layer imports only from the layers below it. The root files can import each
 - `provideBrowserGlobalErrorListeners()`, and `GlobalErrorHandler` as the `ErrorHandler`
 - `provideRouter(routes, withComponentInputBinding())`, which binds route parameters to component
   inputs
-- `provideHttpClient(withInterceptors([errorInterceptor]))`
+- `provideHttpClient(withInterceptors([accessCodeInterceptor, errorInterceptor]))`.
+  `accessCodeInterceptor` adds the access code to each request to `SERVER_URL`. After a 401 of the
+  server, it removes the code, so the app asks for it again.
 - `provideSpartanHlm()`
 
 `app.routes.ts` loads each page in `pages/` lazily with `loadComponent`. The wildcard route `**`
@@ -209,6 +219,9 @@ The project has three test layers.
   WebKit on each pull request.
 - The e2e scenarios run in Chromium, on your computer and after each push to `main`. They do not
   run on pull requests, because each run calls the Claude API.
+- The e2e scenarios read the access code of the server from `VOILA_ACCESS_CODE`. The workflow
+  "E2E" gets it from the GitHub secret with the same name.
+- The server must allow the origin `http://localhost:4300` in `CORS_ALLOWED_ORIGINS`.
 - The rules for both layers are in [`tests/CLAUDE.md`](../tests/CLAUDE.md).
 
 ## Git hooks

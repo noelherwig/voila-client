@@ -2,6 +2,7 @@
   @if (isAccessCodeFormShown()) {
     <app-access-code-form
       [hasAccessCode]="accessCodeStore.hasAccessCode()"
+      [isAccessCodeRejected]="accessCodeStore.isAccessCodeRejected()"
       (accessCodeSaved)="saveAccessCode($event)"
       (changeCancelled)="closeAccessCodeForm()"
     />
@@ -24,5 +25,17 @@
       (orderFileSelected)="conversation.selectOrderFile($event)"
       (orderFileRemoved)="conversation.removeOrderFile()"
     />
+
+    <app-question-form
+      [isOrderFileMissing]="conversation.isOrderFileMissing()"
+      (questionAsked)="conversation.askQuestion($event)"
+    />
+
+    @if (conversation.answeredQuestion(); as answeredQuestion) {
+      <app-late-order-chart
+        [groups]="answeredQuestion.groups"
+        [groupBy]="answeredQuestion.groupBy"
+      />
+    }
   }
 </div>

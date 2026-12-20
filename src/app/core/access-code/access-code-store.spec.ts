@@ -19,6 +19,7 @@ describe('AccessCodeStore', () => {
       const accessCodeStore = TestBed.inject(AccessCodeStore);
 
       expect(accessCodeStore.hasAccessCode()).toBe(true);
+      expect(accessCodeStore.accessCode()).toBe('obvious-fake-access-code');
     });
 
     it('should ignore an empty stored access code', () => {
@@ -37,7 +38,7 @@ describe('AccessCodeStore', () => {
 
       accessCodeStore.saveAccessCode('obvious-fake-access-code');
 
-      expect(accessCodeStore.hasAccessCode()).toBe(true);
+      expect(accessCodeStore.accessCode()).toBe('obvious-fake-access-code');
       expect(fakeStorage.getItem(ACCESS_CODE_STORAGE_KEY)).toBe('obvious-fake-access-code');
     });
 
@@ -50,6 +51,41 @@ describe('AccessCodeStore', () => {
       accessCodeStore.saveAccessCode('nieuw');
 
       expect(fakeStorage.getItem(ACCESS_CODE_STORAGE_KEY)).toBe('nieuw');
+    });
+  });
+
+  describe('Rejected access code', () => {
+    it('should not reject the access code at the start', () => {
+      provideStorage(new FakeStorage({ [ACCESS_CODE_STORAGE_KEY]: 'obvious-fake-access-code' }));
+
+      const accessCodeStore = TestBed.inject(AccessCodeStore);
+
+      expect(accessCodeStore.isAccessCodeRejected()).toBe(false);
+    });
+
+    it('should forget and remove the access code after a rejection', () => {
+      const fakeStorage = provideStorage(
+        new FakeStorage({ [ACCESS_CODE_STORAGE_KEY]: 'obvious-fake-access-code' }),
+      );
+      const accessCodeStore = TestBed.inject(AccessCodeStore);
+
+      accessCodeStore.rejectAccessCode();
+
+      expect(accessCodeStore.hasAccessCode()).toBe(false);
+      expect(accessCodeStore.accessCode()).toBeNull();
+      expect(accessCodeStore.isAccessCodeRejected()).toBe(true);
+      expect(fakeStorage.getItem(ACCESS_CODE_STORAGE_KEY)).toBeNull();
+    });
+
+    it('should clear the rejection when the user saves a new access code', () => {
+      provideStorage(new FakeStorage({ [ACCESS_CODE_STORAGE_KEY]: 'obvious-fake-access-code' }));
+      const accessCodeStore = TestBed.inject(AccessCodeStore);
+      accessCodeStore.rejectAccessCode();
+
+      accessCodeStore.saveAccessCode('nieuw');
+
+      expect(accessCodeStore.isAccessCodeRejected()).toBe(false);
+      expect(accessCodeStore.accessCode()).toBe('nieuw');
     });
   });
 
@@ -69,6 +105,17 @@ describe('AccessCodeStore', () => {
       accessCodeStore.saveAccessCode('obvious-fake-access-code');
 
       expect(accessCodeStore.hasAccessCode()).toBe(true);
+    });
+
+    it('should forget the access code after a rejection when the storage cannot be written', () => {
+      provideStorage(new FakeStorage({}, true));
+      const accessCodeStore = TestBed.inject(AccessCodeStore);
+      accessCodeStore.saveAccessCode('obvious-fake-access-code');
+
+      accessCodeStore.rejectAccessCode();
+
+      expect(accessCodeStore.hasAccessCode()).toBe(false);
+      expect(accessCodeStore.isAccessCodeRejected()).toBe(true);
     });
   });
 });

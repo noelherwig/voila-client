@@ -167,6 +167,10 @@ module.exports = defineConfig([
         { type: 'shared', pattern: 'src/app/shared' },
         { type: 'testing', pattern: 'src/testing' },
         { type: 'ui', pattern: 'libs/ui/*' },
+        // The types of the API contract. See ADR-0006.
+        { type: 'open-api', pattern: 'src/open-api' },
+        // The settings of each build, such as the server URL. See ADR-0005.
+        { type: 'environment', pattern: 'src/environments' },
       ],
       'boundaries/files': [
         { pattern: '**/*.spec.ts', category: 'test' },
@@ -189,8 +193,9 @@ module.exports = defineConfig([
               allow: { to: { file: { categories: 'root' } } },
             },
             {
+              // Only core reads the build settings, for example for SERVER_URL.
               from: { element: { type: 'core' } },
-              allow: { to: { element: { types: ['core', 'shared', 'ui'] } } },
+              allow: { to: { element: { types: ['core', 'shared', 'ui', 'environment'] } } },
             },
             {
               // A page does not import a different page.
@@ -198,8 +203,9 @@ module.exports = defineConfig([
               allow: { to: { element: { types: ['feature', 'core', 'shared', 'ui'] } } },
             },
             {
+              // Only a feature imports the API contract. Its API service makes the aliases.
               from: { element: { type: 'feature' } },
-              allow: { to: { element: { types: ['core', 'shared', 'ui'] } } },
+              allow: { to: { element: { types: ['core', 'shared', 'ui', 'open-api'] } } },
             },
             {
               from: { element: { type: 'shared' } },

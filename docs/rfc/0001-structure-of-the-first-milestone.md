@@ -50,6 +50,7 @@ then stays small.
 
 ```
 src/
+├── environments/                           the server URL of each build (ADR-0005)
 ├── open-api/
 │   └── voila-server.ts                     the types of the API contract, hand-written
 └── app/
@@ -59,6 +60,9 @@ src/
     │   └── not-found/
     ├── features/order-analysis/
     │   ├── order-analysis-board/           the parent: provides Conversation, shows the children
+    │   │   ├── order-file-picker/          the field "CSV-bestand kiezen"
+    │   │   ├── question-form/              the field "Vraag"
+    │   │   ├── late-order-chart/           the bar chart of the answer
     │   │   └── <child components>          follow from the design
     │   ├── order-analysis-api.ts           POST /api/ask with the types from src/open-api
     │   └── conversation.ts                 the state service: file, questions, answer, status
@@ -67,7 +71,7 @@ src/
         │   ├── access-code-store.ts        keeps the access code in localStorage
         │   ├── access-code-interceptor.ts  adds X-Access-Code; removes the code after a 401
         │   └── access-code-form/           the field "Toegangscode"
-        └── http/                           errorInterceptor and the server URL
+        └── http/                           errorInterceptor and SERVER_URL
 ```
 
 - The feature is `order-analysis`. The name tells the subject: the orders in the order file.
