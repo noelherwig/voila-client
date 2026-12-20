@@ -6,6 +6,12 @@ const DROP_HINT = 'Laat het CSV-bestand hier los.';
 
 describe('OrderFilePicker', () => {
   describe('Empty state', () => {
+    it('should give the picker a heading for screen readers', async () => {
+      await renderPicker();
+
+      expect(screen.getByRole('heading', { level: 2, name: 'CSV-bestand' })).toBeInTheDocument();
+    });
+
     it('should show the empty state while no order file is selected', async () => {
       await renderPicker();
 
