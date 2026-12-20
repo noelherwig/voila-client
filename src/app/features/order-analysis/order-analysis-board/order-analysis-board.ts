@@ -8,8 +8,8 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { AccessCodeForm } from '@core/access-code/access-code-form/access-code-form';
-import { AccessCodeStore } from '@core/access-code/access-code-store';
+import { AccessCodeForm } from '@core/auth/access-code-form/access-code-form';
+import { AccessCodeStore } from '@core/auth/access-code-store';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { Conversation } from '../conversation';
 import { CalculationExplanation } from './calculation-explanation/calculation-explanation';

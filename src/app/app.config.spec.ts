@@ -5,7 +5,7 @@ import { TestBed } from '@angular/core/testing';
 import { LOCAL_STORAGE } from '@shared/browser-tokens';
 import { FakeStorage } from '@testing/fake-storage';
 import { appConfig } from './app.config';
-import { ACCESS_CODE_STORAGE_KEY } from './core/access-code/access-code-store';
+import { ACCESS_CODE_STORAGE_KEY } from './core/auth/access-code-store';
 import { GlobalErrorHandler } from './core/error-handling/global-error-handler';
 import { SERVER_URL } from './core/http/server-url';
 

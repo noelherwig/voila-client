@@ -49,7 +49,7 @@ src/
 │   ├── app.config.ts          app-wide providers
 │   ├── app.routes.ts          top-level routes, all lazy
 │   ├── core/                  app-wide code that the app loads one time
-│   │   ├── access-code/       AccessCodeStore and accessCodeInterceptor (the header X-Access-Code)
+│   │   ├── auth/              AccessCodeStore and accessCodeInterceptor (the header X-Access-Code)
 │   │   │   └── access-code-form/  AccessCodeForm component (the field "Typ de toegangscode")
 │   │   ├── app-info.ts        app name and similar constants
 │   │   ├── error-handling/    GlobalErrorHandler

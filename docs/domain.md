@@ -66,9 +66,10 @@ UI. Use one word for each meaning.
 
 ## Access
 
-| Code name   | Dutch UI text | Meaning                                                       |
-| ----------- | ------------- | ------------------------------------------------------------- |
-| access code | toegangscode  | The code that the server needs in the header `X-Access-Code`. |
+| Code name   | Dutch UI text | Meaning                                                                                                   |
+| ----------- | ------------- | --------------------------------------------------------------------------------------------------------- |
+| access code | toegangscode  | The code that the server needs in the header `X-Access-Code`.                                             |
+| auth        | —             | The part of the app that keeps, sends and asks for the access code: `core/auth/`. No user account exists. |
 
 ## Words that we do not use
 
