@@ -1,31 +1,32 @@
+import { CdkTextareaAutosize } from '@angular/cdk/text-field';
 import { Component, input, output, signal } from '@angular/core';
-import { form, FormField, FormRoot, required, validate } from '@angular/forms/signals';
+import { form, FormField, FormRoot, required, submit, validate } from '@angular/forms/signals';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideClock } from '@ng-icons/lucide';
+import { lucideArrowUp, lucideClock } from '@ng-icons/lucide';
 import { HlmAlertImports } from '@spartan-ng/helm/alert';
-import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
+import { HlmInputGroupImports } from '@spartan-ng/helm/input-group';
 import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
-import { HlmTextareaImports } from '@spartan-ng/helm/textarea';
 
 /**
- * Lets the user ask a question in Dutch about the order file. It rejects an empty question. While
- * a question waits for its answer, it disables the button and shows a spinner. For a slow answer,
- * it tells the user that the server can need a minute to start.
+ * Lets the user ask a question in Dutch about the order file, in a chat input. Enter sends the
+ * question, and Shift+Enter adds a new line. It rejects an empty question. While a question waits
+ * for its answer, it disables the send button and shows a spinner. For a slow answer, it tells the
+ * user that the server can need a minute to start.
  */
 @Component({
   selector: 'app-question-form',
   imports: [
+    CdkTextareaAutosize,
     FormField,
     FormRoot,
     NgIcon,
     HlmAlertImports,
-    HlmButtonImports,
     HlmFieldImports,
+    HlmInputGroupImports,
     HlmSpinnerImports,
-    HlmTextareaImports,
   ],
-  providers: [provideIcons({ lucideClock })],
+  providers: [provideIcons({ lucideArrowUp, lucideClock })],
   templateUrl: './question-form.html',
 })
 export class QuestionForm {
@@ -54,4 +55,17 @@ export class QuestionForm {
       },
     },
   );
+
+  // An input method also sends Enter to end a composed word: that Enter must not send the question.
+  protected submitOnEnter(event: KeyboardEvent): void {
+    if (event.key !== 'Enter' || event.shiftKey || event.isComposing) {
+      return;
+    }
+
+    event.preventDefault();
+
+    if (!this.isAsking()) {
+      void submit(this.questionForm);
+    }
+  }
 }

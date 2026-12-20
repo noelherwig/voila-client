@@ -108,9 +108,9 @@ Feature: Order analysis
       And the page has no accessibility violations
 
   Rule: Ask a question about an order file
-    The app shows the question field only after the selection of an order file. The app sends the
-    order file and the question to the server. The chart shows the late count of each group, in
-    the order of the server.
+    The app shows the question field only after the selection of an order file. Enter sends the
+    question, and Shift+Enter adds a new line. The app sends the order file and the question to the
+    server. The chart shows the late count of each group, in the order of the server.
 
     Scenario: Do not show the question field before an order file is selected
       Given I open the dashboard
@@ -140,6 +140,24 @@ Feature: Order analysis
       When I select the order file "orders.csv"
       And I ask "Welke vestiging heeft de meeste orders te laat geleverd?"
       Then the chart shows "Utrecht" with 9 late orders
+      And the page has no accessibility violations
+
+    Scenario: Ask a question with the Enter key
+      Given I open the dashboard
+      And I logged in with the access code "obvious-fake-access-code"
+      And the server answers with the late orders per branch
+      When I select the order file "orders.csv"
+      And I type "Welke vestiging heeft de meeste orders te laat geleverd?" and press Enter
+      Then the chart shows "Utrecht" with 9 late orders
+      And the page has no accessibility violations
+
+    Scenario: Add a new line with Shift+Enter
+      Given I open the dashboard
+      And I logged in with the access code "obvious-fake-access-code"
+      When I select the order file "orders.csv"
+      And I type "Welke vestiging" and press Shift+Enter
+      Then the question field shows a new line after "Welke vestiging"
+      And I do not see a chart
       And the page has no accessibility violations
 
     Scenario: Show the branch with the most late orders at the top
