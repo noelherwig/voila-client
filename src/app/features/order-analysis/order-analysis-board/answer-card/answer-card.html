@@ -1,0 +1,29 @@
+<section hlmCard class="gap-0 py-0" aria-labelledby="answer-card-heading">
+  <hlm-card-header class="justify-items-start gap-3 border-b py-5 [.border-b]:pb-5">
+    <h2 hlmCardTitle id="answer-card-heading" class="text-lg font-semibold">
+      {{ question() }}
+    </h2>
+    <p hlmBadge variant="secondary">
+      <ng-icon name="lucideSparkles" aria-hidden="true" />
+      AI-assistent koos: {{ choiceName() }}
+    </p>
+  </hlm-card-header>
+
+  <div hlmCardContent class="flex flex-col gap-3 py-6">
+    <app-late-order-chart
+      [caption]="caption()"
+      [groups]="answeredQuestion().groups"
+      [metric]="answeredQuestion().metric"
+      [groupColumnHeader]="groupColumnHeader()"
+      [valueColumnHeader]="valueColumnHeader()"
+    />
+    <p class="text-xs text-muted-foreground">{{ orderCountText() }}</p>
+  </div>
+
+  <hlm-card-footer
+    class="items-start gap-2 border-t bg-muted/50 py-5 text-sm text-muted-foreground [.border-t]:pt-5"
+  >
+    <ng-icon name="lucideInfo" class="mt-0.5 shrink-0" aria-hidden="true" />
+    <p>{{ answeredQuestion().explanation }}</p>
+  </hlm-card-footer>
+</section>

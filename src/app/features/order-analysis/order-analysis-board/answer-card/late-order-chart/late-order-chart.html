@@ -1,7 +1,5 @@
-<figure class="flex flex-col gap-4" aria-labelledby="late-order-chart-caption">
-  <figcaption id="late-order-chart-caption" class="text-xl font-semibold">
-    {{ caption() }}
-  </figcaption>
+<figure class="flex flex-col" aria-labelledby="late-order-chart-caption">
+  <figcaption id="late-order-chart-caption" class="sr-only">{{ caption() }}</figcaption>
 
   <tanstack-chart hlmChart [options]="chartOptions()" />
 

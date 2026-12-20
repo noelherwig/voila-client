@@ -220,11 +220,19 @@ Then(
 );
 
 Then('I see the explanation of the answer', async ({ page }) => {
-  await expect(getCalculationExplanation(page)).toContainText(LATE_ORDERS_PER_BRANCH.explanation);
+  await expect(getAnswerCard(page)).toContainText(LATE_ORDERS_PER_BRANCH.explanation);
 });
 
-Then('the explanation shows {string}', async ({ page }, text: string) => {
-  await expect(getCalculationExplanation(page).getByText(text, { exact: true })).toBeVisible();
+Then('the answer card shows {string}', async ({ page }, text: string) => {
+  await expect(getAnswerCard(page)).toContainText(text);
+});
+
+Then('the answer card has the heading {string}', async ({ page }, heading: string) => {
+  await expect(getAnswerCard(page).getByRole('heading', { level: 2 })).toHaveText(heading);
+});
+
+Then('I see the choice {string}', async ({ page }, choice: string) => {
+  await expect(getAnswerCard(page).getByText(choice, { exact: true })).toBeVisible();
 });
 
 Then('the first bar of the chart is {string}', async ({ page }, groupName: string) => {
@@ -316,6 +324,10 @@ function getSelectedOrderFile(page: Page) {
   return page.getByRole('group', { name: 'Gekozen CSV-bestand' });
 }
 
+function getAnswerCard(page: Page) {
+  return page.getByRole('region').filter({ has: getChart(page) });
+}
+
 function getOrderTable(page: Page) {
   return page.getByRole('table', { name: 'Orders', exact: true });
 }
@@ -333,10 +345,6 @@ function getChart(page: Page) {
 // The bars have no accessible names, so the steps read the table.
 function getChartTable(page: Page) {
   return getChart(page).getByRole('table');
-}
-
-function getCalculationExplanation(page: Page) {
-  return page.getByRole('region', { name: 'Uitleg' });
 }
 
 function getUnsupportedQuestion(page: Page) {

@@ -178,8 +178,8 @@ Feature: Order analysis
       And the page has no accessibility violations
 
   Rule: Explain the calculation
-    Under the chart, the app shows the explanation of the server. It also shows how many delivered
-    orders count and how many open orders do not count.
+    The card shows the explanation of the server in a muted footer. Under the chart, the card shows
+    how many delivered orders count and how many open orders do not count.
 
     Scenario: Show the explanation of the calculation
       Given I open the dashboard
@@ -190,22 +190,44 @@ Feature: Order analysis
       Then I see the explanation of the answer
       And the page has no accessibility violations
 
-    Scenario: Show the open orders that do not count
+    Scenario: Show the orders that count in the calculation
       Given I open the dashboard
       And I logged in with the access code "obvious-fake-access-code"
       And the server answers with the late orders per branch
       When I select the order file "orders.csv"
       And I ask "Welke vestiging heeft de meeste orders te laat geleverd?"
-      Then the explanation shows "12 open orders tellen niet mee"
+      Then the answer card shows "Op basis van 100 geleverde orders. 12 open orders tellen niet mee."
       And the page has no accessibility violations
 
-    Scenario: Show the delivered orders that count
+  Rule: Show the answer in a card
+    The app shows each answer in a card. The question is the heading of the card. The card also
+    shows the choice of the agent: the metric and the grouping of the answer.
+
+    Scenario: Show the question as the heading of the card
       Given I open the dashboard
       And I logged in with the access code "obvious-fake-access-code"
       And the server answers with the late orders per branch
       When I select the order file "orders.csv"
       And I ask "Welke vestiging heeft de meeste orders te laat geleverd?"
-      Then the explanation shows "100 geleverde orders tellen mee"
+      Then the answer card has the heading "Welke vestiging heeft de meeste orders te laat geleverd?"
+      And the page has no accessibility violations
+
+    Scenario: Show the choice of the late count
+      Given I open the dashboard
+      And I logged in with the access code "obvious-fake-access-code"
+      And the server answers with the late orders per branch
+      When I select the order file "orders.csv"
+      And I ask "Welke vestiging heeft de meeste orders te laat geleverd?"
+      Then I see the choice "AI-assistent koos: aantal te laat per vestiging"
+      And the page has no accessibility violations
+
+    Scenario: Show the choice of the late percentage
+      Given I open the dashboard
+      And I logged in with the access code "obvious-fake-access-code"
+      And the server answers with the late percentage per branch
+      When I select the order file "orders.csv"
+      And I ask "En bij welke vestiging is het percentage te late leveringen het hoogst?"
+      Then I see the choice "AI-assistent koos: percentage te laat per vestiging"
       And the page has no accessibility violations
 
   Rule: Ask a follow-up question
