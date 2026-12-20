@@ -1,9 +1,13 @@
 import { provideRouter } from '@angular/router';
-import { render, screen } from '@testing-library/angular';
+import { lucideChessKnight } from '@ng-icons/lucide';
+import { render, screen, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { FakeMediaQuery } from '@testing/fake-media-query';
 import { PREFERS_DARK_QUERY, THEME_STORAGE } from '../theme/theme-tokens';
 import { Shell } from './shell';
+
+/** Finds the `d` attribute of each `<path>` in SVG markup. */
+const SVG_PATH_ATTRIBUTE = /\sd="([^"]*)"/g;
 
 describe('Shell', () => {
   afterEach(() => {
@@ -43,6 +47,12 @@ describe('Shell', () => {
 
     expect(screen.getByRole('link', { name: 'Voilà AI Dashboard' })).toHaveAttribute('href', '/');
   });
+
+  it('should show the knight logo in the link to the home page', async () => {
+    await renderShell();
+
+    expect(getHomeLinkLogoPaths()).toEqual(getSvgPaths(lucideChessKnight));
+  });
 });
 
 async function renderShell() {
@@ -53,4 +63,15 @@ async function renderShell() {
       { provide: PREFERS_DARK_QUERY, useValue: new FakeMediaQuery(false) },
     ],
   });
+}
+
+function getHomeLinkLogoPaths(): string[] {
+  const homeLink = screen.getByRole('link', { name: 'Voilà AI Dashboard' });
+  const logo = within(homeLink).getByRole('img', { hidden: true });
+
+  return getSvgPaths(logo.innerHTML);
+}
+
+function getSvgPaths(svgMarkup: string): string[] {
+  return [...svgMarkup.matchAll(SVG_PATH_ATTRIBUTE)].map(([, pathData]) => pathData ?? '');
 }

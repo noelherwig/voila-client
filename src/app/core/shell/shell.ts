@@ -1,12 +1,15 @@
 import { Component, type ElementRef, viewChild } from '@angular/core';
 import { RouterLink, RouterOutlet } from '@angular/router';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import { lucideChessKnight } from '@ng-icons/lucide';
 import { APP_NAME } from '../app-info';
 import { ThemeToggle } from '../theme/theme-toggle/theme-toggle';
 
 /** Application frame: skip link, header with navigation and the routed content. */
 @Component({
   selector: 'app-shell',
-  imports: [RouterOutlet, RouterLink, ThemeToggle],
+  imports: [RouterOutlet, RouterLink, NgIcon, ThemeToggle],
+  providers: [provideIcons({ lucideChessKnight })],
   templateUrl: './shell.html',
 })
 export class Shell {
