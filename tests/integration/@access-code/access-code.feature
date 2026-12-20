@@ -5,6 +5,7 @@ Feature: Save the access code
   Scenario: Ask for the access code on the first visit
     Given I open the dashboard
     Then I see the field "Toegangscode"
+    And I see the hint "Je krijgt de code van de beheerder."
     And the page has no accessibility violations
 
   Scenario: Show the order file part after I save the access code
@@ -25,6 +26,7 @@ Feature: Save the access code
     Given I open the dashboard
     When I save the access code ""
     Then I see the message "Vul de toegangscode in."
+    And I do not see the hint "Je krijgt de code van de beheerder."
     And the page has no accessibility violations
 
   Scenario: Change the access code

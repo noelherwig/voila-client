@@ -20,3 +20,11 @@ Then('I see the field {string}', async ({ page }, label: string) => {
 Then('I do not see the field {string}', async ({ page }, label: string) => {
   await expect(page.getByLabel(label, { exact: true })).toBeHidden();
 });
+
+Then('I see the hint {string}', async ({ page }, hint: string) => {
+  await expect(page.getByText(hint)).toBeVisible();
+});
+
+Then('I do not see the hint {string}', async ({ page }, hint: string) => {
+  await expect(page.getByText(hint)).toBeHidden();
+});

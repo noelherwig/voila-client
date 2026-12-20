@@ -21,7 +21,7 @@ describe('AccessCodeForm', () => {
     it('should show no message before the user saves', async () => {
       await renderForm();
 
-      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+      expect(screen.queryByText(EMPTY_ACCESS_CODE_MESSAGE)).not.toBeInTheDocument();
     });
   });
 
@@ -93,6 +93,25 @@ describe('AccessCodeForm', () => {
       await user.click(screen.getByRole('button', { name: 'Opslaan' }));
 
       expect(getAccessCodeField()).toHaveFocus();
+    });
+
+    it('should show the message when the empty field loses the focus', async () => {
+      const user = userEvent.setup();
+      await renderForm({ hasAccessCode: true });
+
+      await user.tab();
+
+      expect(screen.getByRole('alert')).toHaveTextContent(EMPTY_ACCESS_CODE_MESSAGE);
+    });
+
+    it('should remove the message when the user types an access code', async () => {
+      const user = userEvent.setup();
+      await renderForm();
+      await user.click(screen.getByRole('button', { name: 'Opslaan' }));
+
+      await user.type(getAccessCodeField(), 'obvious-fake-access-code');
+
+      expect(screen.queryByText(EMPTY_ACCESS_CODE_MESSAGE)).not.toBeInTheDocument();
     });
   });
 

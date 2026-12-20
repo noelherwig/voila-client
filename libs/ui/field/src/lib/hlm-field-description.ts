@@ -37,10 +37,13 @@ export class HlmFieldDescription implements OnDestroy {
     : null;
 
   constructor() {
+    // Voilà change, see docs/adr/0004: the last item. The hint hides while the field shows its
+    // error, and it keeps two lines when the field has an error message.
     classes(() => [
       'text-muted-foreground text-start text-sm [[data-variant=legend]+&]:-mt-1.5 leading-normal font-normal group-has-data-horizontal/field:text-balance',
       'last:mt-0 nth-last-2:-mt-1',
       '[&>a:hover]:text-primary [&>a]:underline [&>a]:underline-offset-4',
+      'group-has-[[data-slot=field-error]]/field:min-h-[2lh] group-data-[matches-spartan-invalid=true]/field:hidden',
     ]);
   }
 
