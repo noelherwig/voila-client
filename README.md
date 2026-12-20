@@ -1,4 +1,4 @@
-# Angular Spartan Template
+# Voila Frontend
 
 A blank template for apps with [Angular](https://angular.dev) and
 [Spartan NG](https://www.spartan.ng) on GitHub Pages. The app has no features yet. It has a shell,

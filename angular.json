@@ -7,7 +7,7 @@
   },
   "newProjectRoot": "projects",
   "projects": {
-    "angular-spartan-template": {
+    "voila-frontend": {
       "projectType": "application",
       "schematics": {
         "@schematics/angular:component": {
@@ -60,10 +60,10 @@
           "builder": "@angular/build:dev-server",
           "configurations": {
             "production": {
-              "buildTarget": "angular-spartan-template:build:production"
+              "buildTarget": "voila-frontend:build:production"
             },
             "development": {
-              "buildTarget": "angular-spartan-template:build:development"
+              "buildTarget": "voila-frontend:build:development"
             }
           },
           "defaultConfiguration": "development"

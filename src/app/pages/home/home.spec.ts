@@ -5,6 +5,6 @@ describe('Home', () => {
   it('should render the app name as the main heading', async () => {
     await render(Home);
 
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Angular Spartan Template');
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Voila Frontend');
   });
 });

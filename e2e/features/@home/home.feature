@@ -3,6 +3,6 @@ Feature: Home page
 
   Scenario: The home page shows the app name
     Given I open the home page
-    Then the page title is "Angular Spartan Template"
-    And the main heading is "Angular Spartan Template"
+    Then the page title is "Voila Frontend"
+    And the main heading is "Voila Frontend"
     And the page has no accessibility violations

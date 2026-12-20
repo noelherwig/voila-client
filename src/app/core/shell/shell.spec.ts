@@ -41,7 +41,7 @@ describe('Shell', () => {
   it('should link the app name to the home page', async () => {
     await renderShell();
 
-    expect(screen.getByRole('link', { name: 'Angular Spartan Template' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Voila Frontend' })).toHaveAttribute(
       'href',
       '/',
     );
