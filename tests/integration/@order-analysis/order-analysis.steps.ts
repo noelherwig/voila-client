@@ -72,6 +72,21 @@ When('I select the order file {string}', async ({ page }, fileName: string) => {
   await selectOrderFile(page, fileName, ORDER_FILE_CONTENT);
 });
 
+When('I drop the order file {string}', async ({ page }, fileName: string) => {
+  const dataTransfer = await page.evaluateHandle(
+    ({ name, content }) => {
+      const droppedFiles = new DataTransfer();
+      droppedFiles.items.add(new File([content], name, { type: 'text/csv' }));
+      return droppedFiles;
+    },
+    { name: fileName, content: ORDER_FILE_CONTENT },
+  );
+  const dropArea = page.getByRole('group', { name: 'Nog geen CSV-bestand' });
+  await dropArea.dispatchEvent('dragenter', { dataTransfer });
+  await dropArea.dispatchEvent('dragover', { dataTransfer });
+  await dropArea.dispatchEvent('drop', { dataTransfer });
+});
+
 Given('I removed the order file', async ({ page }) => {
   await removeOrderFile(page);
   await expect(getSelectedOrderFile(page)).toBeHidden();
@@ -150,6 +165,14 @@ Then('I see the order file {string}', async ({ page }, fileName: string) => {
 
 Then('I do not see an order file', async ({ page }) => {
   await expect(getSelectedOrderFile(page)).toBeHidden();
+});
+
+Then('I see the text {string}', async ({ page }, text: string) => {
+  await expect(page.getByText(text, { exact: true })).toBeVisible();
+});
+
+Then('I do not see the text {string}', async ({ page }, text: string) => {
+  await expect(page.getByText(text, { exact: true })).toBeHidden();
 });
 
 Then(

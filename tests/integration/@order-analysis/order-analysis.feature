@@ -3,29 +3,38 @@ Feature: Order analysis
   The app shows the answer of the server in a bar chart.
 
   Rule: Select an order file
-    The app shows the name of the file. The app accepts only a file that ends in ".csv".
+    The user chooses the file or drops it on the empty state. The app shows the name of the file.
+    The app accepts only a file that ends in ".csv".
+
+    Scenario: Show the empty state before an order file is selected
+      Given I open the dashboard
+      And I logged in with the access code "obvious-fake-access-code"
+      Then I see the text "Nog geen CSV-bestand"
+      And I see the button "CSV-bestand kiezen"
+      And the page has no accessibility violations
 
     Scenario: Show the name of the selected order file
       Given I open the dashboard
       And I logged in with the access code "obvious-fake-access-code"
       When I select the order file "orders.csv"
       Then I see the order file "orders.csv"
+      And I do not see the text "Nog geen CSV-bestand"
       And the page has no accessibility violations
 
-    Scenario: Replace the order file with a different file
+    Scenario: Show the name of a dropped order file
       Given I open the dashboard
       And I logged in with the access code "obvious-fake-access-code"
-      And I selected the order file "orders.csv"
-      When I select the order file "other-orders.csv"
-      Then I see the order file "other-orders.csv"
+      When I drop the order file "orders.csv"
+      Then I see the order file "orders.csv"
       And the page has no accessibility violations
 
-    Scenario: Remove the order file
+    Scenario: Show the empty state again after a removal
       Given I open the dashboard
       And I logged in with the access code "obvious-fake-access-code"
       And I selected the order file "orders.csv"
       When I remove the order file
       Then I do not see an order file
+      And I see the text "Nog geen CSV-bestand"
       And the page has no accessibility violations
 
     Scenario: Select the same order file again after a removal
@@ -184,7 +193,8 @@ Feature: Order analysis
       And I logged in with the access code "obvious-fake-access-code"
       And the server answers with the late orders per branch
       And I asked "Welke vestiging heeft de meeste orders te laat geleverd?" about the order file "orders.csv"
-      When I select the order file "other-orders.csv"
+      When I remove the order file
+      And I select the order file "other-orders.csv"
       Then I do not see the earlier questions
       And the page has no accessibility violations
 

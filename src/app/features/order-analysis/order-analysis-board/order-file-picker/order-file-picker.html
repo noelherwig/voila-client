@@ -1,25 +1,14 @@
 <section class="flex flex-col gap-4">
-  <h2 class="text-xl font-semibold">CSV-bestand</h2>
+  <h2 class="sr-only">CSV-bestand</h2>
 
-  <hlm-field class="max-w-md">
-    <label hlmFieldLabel for="order-file-input">CSV-bestand kiezen</label>
-    <input
-      #fileInput
-      hlmInput
-      id="order-file-input"
-      type="file"
-      accept=".csv"
-      (change)="emitSelectedFile(fileInput.files)"
-    />
-    <hlm-field-description>Kies het CSV-bestand met de orders.</hlm-field-description>
-  </hlm-field>
-
-  @if (isOrderFileRejected()) {
-    <div hlmAlert variant="destructive" class="max-w-md">
-      <ng-icon name="lucideCircleAlert" aria-hidden="true" />
-      <p hlmAlertTitle>Kies een CSV-bestand.</p>
-    </div>
-  }
+  <input
+    #fileInput
+    data-testid="order-file-input"
+    type="file"
+    accept=".csv"
+    hidden
+    (change)="emitSelectedFile(fileInput.files)"
+  />
 
   @if (orderFileName(); as selectedFileName) {
     <div hlmAttachment role="group" aria-label="Gekozen CSV-bestand" class="w-full max-w-md">
@@ -39,6 +28,51 @@
           <ng-icon name="lucideX" aria-hidden="true" />
         </button>
       </div>
+    </div>
+  } @else {
+    <div
+      hlmEmpty
+      role="group"
+      aria-labelledby="order-file-empty-title"
+      class="max-w-2xl border transition-colors"
+      [class.border-primary]="isFileOverDropArea()"
+      [class.bg-muted]="isFileOverDropArea()"
+      (dragenter)="trackDragEnter()"
+      (dragleave)="trackDragLeave()"
+      (dragover)="allowDrop($event)"
+      (drop)="emitDroppedFile($event)"
+    >
+      <div hlmEmptyHeader>
+        <div hlmEmptyMedia variant="icon">
+          <ng-icon name="lucideFileUp" aria-hidden="true" />
+        </div>
+        <div id="order-file-empty-title" hlmEmptyTitle>Nog geen CSV-bestand</div>
+        <div hlmEmptyDescription class="min-h-[2lh]">
+          @if (isFileOverDropArea()) {
+            Laat het CSV-bestand hier los.
+          } @else {
+            Sleep het CSV-bestand met de orders hierheen, of kies het bestand.
+          }
+        </div>
+      </div>
+      <div hlmEmptyContent>
+        <button
+          #chooseFileButton
+          hlmBtn
+          variant="outline"
+          type="button"
+          (click)="fileInput.click()"
+        >
+          CSV-bestand kiezen
+        </button>
+      </div>
+    </div>
+  }
+
+  @if (isOrderFileRejected()) {
+    <div hlmAlert variant="destructive" class="max-w-md">
+      <ng-icon name="lucideCircleAlert" aria-hidden="true" />
+      <p hlmAlertTitle>Kies een CSV-bestand.</p>
     </div>
   }
 </section>

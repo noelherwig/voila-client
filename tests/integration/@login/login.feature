@@ -11,14 +11,14 @@ Feature: Log in with the access code
   Scenario: Open the dashboard after I log in
     Given I open the dashboard
     When I log in with the access code "obvious-fake-access-code"
-    Then I see the field "CSV-bestand kiezen"
+    Then I see the button "CSV-bestand kiezen"
     And the page has no accessibility violations
 
   Scenario: Stay logged in after a reload
     Given I open the dashboard
     And I logged in with the access code "obvious-fake-access-code"
     When I reload the page
-    Then I see the field "CSV-bestand kiezen"
+    Then I see the button "CSV-bestand kiezen"
     And the page has no accessibility violations
 
   Scenario: Do not log in with an empty access code
@@ -31,7 +31,7 @@ Feature: Log in with the access code
     Given I open the dashboard
     And I logged in with the access code "obvious-fake-access-code"
     When I open the page "/login"
-    Then I see the field "CSV-bestand kiezen"
+    Then I see the button "CSV-bestand kiezen"
     And the page has no accessibility violations
 
   Scenario: Log out

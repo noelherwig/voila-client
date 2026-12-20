@@ -39,9 +39,9 @@ export function toAppUrl(appRoute: string): string {
 }
 
 /**
- * Selects an order file in the file chooser of the field "CSV-bestand kiezen".
+ * Selects an order file in the file chooser of the button "CSV-bestand kiezen".
  *
- * @param page The page with the order file field.
+ * @param page The page with the button.
  * @param fileName The name of the file, for example "orders.csv".
  * @param orderFileContent The text of the file.
  */
@@ -51,7 +51,7 @@ export async function selectOrderFile(
   orderFileContent: string,
 ): Promise<void> {
   const fileChooserPromise = page.waitForEvent('filechooser');
-  await page.getByLabel('CSV-bestand kiezen').click();
+  await page.getByRole('button', { name: 'CSV-bestand kiezen' }).click();
   const fileChooser = await fileChooserPromise;
   await fileChooser.setFiles({
     name: fileName,
