@@ -61,6 +61,8 @@ UI. Use one word for each meaning.
 | unsupported question | niet te beantwoorden | A question that the order file cannot answer, for example about revenue.            |
 | missing data         | ontbrekende gegevens | The data that the order file needs for an unsupported question.                     |
 | agent                | AI-assistent         | The Claude agent on the server. It chooses the metric and the grouping.             |
+| question error       | foutmelding          | The message when the server gives no answer: its own error, no connection or other. |
+| slow answer          | De server start op   | An answer that takes more than 5 seconds. The server can then be starting.          |
 
 ## Access
 

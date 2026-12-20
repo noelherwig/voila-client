@@ -1,7 +1,8 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { computed, DestroyRef, inject, Service, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { from, type Subscription, switchMap } from 'rxjs';
-import { type Answer } from '@open-api/voila-server';
+import { from, type Subscription, switchMap, timer } from 'rxjs';
+import { type Answer, type ErrorBody } from '@open-api/voila-server';
 import { OrderAnalysisApi } from './order-analysis-api';
 
 /**
@@ -17,14 +18,27 @@ type OrderFileState =
 const NO_EARLIER_QUESTIONS: readonly string[] = [];
 
 /**
+ * The reason that the server gave no answer: an error with a Dutch message of the server, a server
+ * that cannot be reached, or an unknown error.
+ */
+export type QuestionError =
+  | { status: 'serverError'; serverMessage: string }
+  | { status: 'unreachable' }
+  | { status: 'unknownError' };
+
+/**
  * State of the current question: no question, a question without an order file, a question that
- * waits for the server, or the answer of the server.
+ * waits for the server, the answer of the server, or a question error.
  */
 type QuestionState =
   | { status: 'none' }
   | { status: 'orderFileMissing' }
-  | { status: 'asking' }
-  | { status: 'answered'; answer: Answer };
+  | { status: 'asking'; isAnswerSlow: boolean }
+  | { status: 'answered'; answer: Answer }
+  | { status: 'failed'; questionError: QuestionError };
+
+/** The time after which the service marks an answer as slow. The server can then be starting. */
+const SLOW_ANSWER_DELAY_MS = 5000;
 
 /**
  * Keeps the state of one conversation about an order file: the file, the earlier questions and the
@@ -56,6 +70,17 @@ export class Conversation {
   readonly hasEarlierQuestions = computed(() => this.earlierQuestions().length > 0);
   readonly isOrderFileRejected = computed(() => this.orderFileState().status === 'rejected');
   readonly isOrderFileMissing = computed(() => this.questionState().status === 'orderFileMissing');
+  readonly isAsking = computed(() => this.questionState().status === 'asking');
+
+  readonly isAnswerSlow = computed(() => {
+    const questionState = this.questionState();
+    return questionState.status === 'asking' && questionState.isAnswerSlow;
+  });
+
+  readonly questionError = computed(() => {
+    const questionState = this.questionState();
+    return questionState.status === 'failed' ? questionState.questionError : null;
+  });
 
   readonly answeredQuestion = computed(() => {
     const questionState = this.questionState();
@@ -107,7 +132,8 @@ export class Conversation {
   /**
    * Sends the question, the earlier questions and the text of the order file to the server.
    * Without an order file, the service asks for one. A new question replaces the earlier answer.
-   * After an answer, the question becomes an earlier question.
+   * After an answer, the question becomes an earlier question. After 5 seconds without an answer,
+   * the service marks the answer as slow. A failed request gives a question error.
    *
    * @param question The question that the user asks.
    */
@@ -121,7 +147,7 @@ export class Conversation {
     }
 
     const { earlierQuestions } = orderFileState;
-    this.questionState.set({ status: 'asking' });
+    this.questionState.set({ status: 'asking', isAnswerSlow: false });
     this.questionRequest = from(orderFileState.file.text())
       .pipe(
         switchMap((csv) =>
@@ -138,9 +164,17 @@ export class Conversation {
           });
           this.questionState.set({ status: 'answered', answer });
         },
-        // The error interceptor logs the error. #17 shows a message for each error.
-        error: () => this.questionState.set({ status: 'none' }),
+        // The error interceptor logs the error.
+        error: (error: unknown) => this.questionState.set(toFailedQuestionState(error)),
       });
+    // The request also cancels the timer, when a new file or a new question cancels the request.
+    this.questionRequest.add(timer(SLOW_ANSWER_DELAY_MS).subscribe(() => this.markAnswerAsSlow()));
+  }
+
+  private markAnswerAsSlow(): void {
+    this.questionState.update((questionState) =>
+      questionState.status === 'asking' ? { ...questionState, isAnswerSlow: true } : questionState,
+    );
   }
 
   private clearQuestion(): void {
@@ -151,4 +185,37 @@ export class Conversation {
 
 function isCsvFile(file: File): boolean {
   return file.name.toLowerCase().endsWith('.csv');
+}
+
+// After a 401, the access code form asks for a new code. The question then shows no error.
+function toFailedQuestionState(error: unknown): QuestionState {
+  if (!(error instanceof HttpErrorResponse)) {
+    return { status: 'failed', questionError: { status: 'unknownError' } };
+  }
+
+  if (error.status === 401) {
+    return { status: 'none' };
+  }
+
+  if (error.status === 0) {
+    return { status: 'failed', questionError: { status: 'unreachable' } };
+  }
+
+  if (isErrorBody(error.error)) {
+    return {
+      status: 'failed',
+      questionError: { status: 'serverError', serverMessage: error.error.error },
+    };
+  }
+
+  return { status: 'failed', questionError: { status: 'unknownError' } };
+}
+
+function isErrorBody(errorBody: unknown): errorBody is ErrorBody {
+  return (
+    typeof errorBody === 'object' &&
+    errorBody !== null &&
+    'error' in errorBody &&
+    typeof errorBody.error === 'string'
+  );
 }

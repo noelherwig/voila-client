@@ -230,3 +230,62 @@ Feature: Order analysis
       Then I see that the question cannot be answered
       And I do not see a list of missing data
       And the page has no accessibility violations
+
+  Rule: Show errors and slow answers
+    The server can fail or answer slowly. The app shows the Dutch message of the server, or a general
+    message. After 5 seconds, the app tells the user that the server can need a minute to start.
+
+    Scenario: Show the error of an invalid file
+      Given I open the dashboard
+      And I saved the access code "obvious-fake-access-code"
+      And the server answers with the error "Het bestand mist de kolommen: vestiging." and status 400
+      When I select the order file "orders.csv"
+      And I ask "Welke vestiging heeft de meeste orders te laat geleverd?"
+      Then I see the message "Het bestand mist de kolommen: vestiging."
+      And the page has no accessibility violations
+
+    Scenario: Show the error of the rate limit
+      Given I open the dashboard
+      And I saved the access code "obvious-fake-access-code"
+      And the server answers with the error "Te veel vragen. Probeer het over een uur opnieuw." and status 429
+      When I select the order file "orders.csv"
+      And I ask "Welke vestiging heeft de meeste orders te laat geleverd?"
+      Then I see the message "Te veel vragen. Probeer het over een uur opnieuw."
+      And the page has no accessibility violations
+
+    Scenario: Show the error of the AI service
+      Given I open the dashboard
+      And I saved the access code "obvious-fake-access-code"
+      And the server answers with the error "De AI-dienst is nu niet bereikbaar. Probeer het later opnieuw." and status 502
+      When I select the order file "orders.csv"
+      And I ask "Welke vestiging heeft de meeste orders te laat geleverd?"
+      Then I see the message "De AI-dienst is nu niet bereikbaar. Probeer het later opnieuw."
+      And the page has no accessibility violations
+
+    Scenario: Show a message when the server cannot be reached
+      Given I open the dashboard
+      And I saved the access code "obvious-fake-access-code"
+      And the server cannot be reached
+      When I select the order file "orders.csv"
+      And I ask "Welke vestiging heeft de meeste orders te laat geleverd?"
+      Then I see the message "De server is niet bereikbaar. Probeer het later opnieuw."
+      And the page has no accessibility violations
+
+    Scenario: Show a general message for an unknown error
+      Given I open the dashboard
+      And I saved the access code "obvious-fake-access-code"
+      And the server fails without an error message
+      When I select the order file "orders.csv"
+      And I ask "Welke vestiging heeft de meeste orders te laat geleverd?"
+      Then I see the message "Er ging iets mis. Probeer het later opnieuw."
+      And the page has no accessibility violations
+
+    Scenario: Show that the server starts during a slow answer
+      Given I open the dashboard
+      And I saved the access code "obvious-fake-access-code"
+      And the server answers slowly
+      When I select the order file "orders.csv"
+      And I ask "Welke vestiging heeft de meeste orders te laat geleverd?"
+      And 5 seconds pass
+      Then I see the message "De server start op. Dit kan een minuut duren."
+      And the page has no accessibility violations

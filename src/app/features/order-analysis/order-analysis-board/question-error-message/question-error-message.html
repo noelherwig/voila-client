@@ -1,0 +1,15 @@
+<div hlmAlert variant="destructive" class="max-w-2xl">
+  <ng-icon name="lucideCircleAlert" aria-hidden="true" />
+  @let shownQuestionError = questionError();
+  @switch (shownQuestionError.status) {
+    @case ('serverError') {
+      <p hlmAlertTitle>{{ shownQuestionError.serverMessage }}</p>
+    }
+    @case ('unreachable') {
+      <p hlmAlertTitle>De server is niet bereikbaar. Probeer het later opnieuw.</p>
+    }
+    @default {
+      <p hlmAlertTitle>Er ging iets mis. Probeer het later opnieuw.</p>
+    }
+  }
+</div>

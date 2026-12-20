@@ -2,8 +2,8 @@ import { type HttpInterceptorFn } from '@angular/common/http';
 import { catchError, throwError } from 'rxjs';
 
 /**
- * Logs failed HTTP requests and throws the error again. The caller can then also handle it.
- * Add notifications for the user here when the app uses an API.
+ * Logs failed HTTP requests and throws the error again. The caller then shows a message for the
+ * user, for example the question error of the order analysis.
  *
  * @param request The outgoing HTTP request.
  * @param next The next handler in the interceptor chain.

@@ -1,13 +1,18 @@
 import { Component, input, output, signal } from '@angular/core';
 import { form, FormField, FormRoot, required, validate } from '@angular/forms/signals';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideCircleAlert } from '@ng-icons/lucide';
+import { lucideCircleAlert, lucideClock } from '@ng-icons/lucide';
 import { HlmAlertImports } from '@spartan-ng/helm/alert';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
+import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
 import { HlmTextareaImports } from '@spartan-ng/helm/textarea';
 
-/** Lets the user ask a question in Dutch about the order file. It rejects an empty question. */
+/**
+ * Lets the user ask a question in Dutch about the order file. It rejects an empty question. While
+ * a question waits for its answer, it disables the button and shows a spinner. For a slow answer,
+ * it tells the user that the server can need a minute to start.
+ */
 @Component({
   selector: 'app-question-form',
   imports: [
@@ -17,13 +22,16 @@ import { HlmTextareaImports } from '@spartan-ng/helm/textarea';
     HlmAlertImports,
     HlmButtonImports,
     HlmFieldImports,
+    HlmSpinnerImports,
     HlmTextareaImports,
   ],
-  providers: [provideIcons({ lucideCircleAlert })],
+  providers: [provideIcons({ lucideCircleAlert, lucideClock })],
   templateUrl: './question-form.html',
 })
 export class QuestionForm {
   readonly isOrderFileMissing = input.required<boolean>();
+  readonly isAsking = input.required<boolean>();
+  readonly isAnswerSlow = input.required<boolean>();
 
   readonly questionAsked = output<string>();
 

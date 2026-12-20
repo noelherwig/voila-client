@@ -5,6 +5,7 @@ import { QuestionForm } from './question-form';
 const QUESTION = 'Welke vestiging heeft de meeste orders te laat geleverd?';
 const EMPTY_QUESTION_MESSAGE = 'Vul een vraag in.';
 const MISSING_ORDER_FILE_MESSAGE = 'Kies eerst een CSV-bestand.';
+const SLOW_ANSWER_MESSAGE = 'De server start op. Dit kan een minuut duren.';
 
 describe('QuestionForm', () => {
   describe('Question field', () => {
@@ -92,13 +93,54 @@ describe('QuestionForm', () => {
       expect(screen.getByRole('alert')).toHaveTextContent(MISSING_ORDER_FILE_MESSAGE);
     });
   });
+
+  describe('Waiting for an answer', () => {
+    it('should enable the button "Vraag stellen" while no question waits', async () => {
+      await renderForm();
+
+      expect(screen.getByRole('button', { name: 'Vraag stellen' })).toBeEnabled();
+      expect(screen.queryByRole('status')).not.toBeInTheDocument();
+    });
+
+    it('should disable the button "Vraag stellen" while a question waits', async () => {
+      await renderForm({ isAsking: true });
+
+      expect(screen.getByRole('button', { name: 'Vraag stellen' })).toBeDisabled();
+    });
+
+    it('should show that the answer loads while a question waits', async () => {
+      await renderForm({ isAsking: true });
+
+      expect(screen.getByRole('status', { name: 'Antwoord laden' })).toBeInTheDocument();
+    });
+  });
+
+  describe('Slow answer', () => {
+    it('should show no message about the server while the answer is not slow', async () => {
+      await renderForm({ isAsking: true });
+
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    });
+
+    it('should show that the server starts when the answer is slow', async () => {
+      await renderForm({ isAsking: true, isAnswerSlow: true });
+
+      expect(screen.getByRole('alert')).toHaveTextContent(SLOW_ANSWER_MESSAGE);
+    });
+  });
 });
 
-async function renderForm(inputs: { isOrderFileMissing?: boolean } = {}) {
+async function renderForm(
+  inputs: { isOrderFileMissing?: boolean; isAsking?: boolean; isAnswerSlow?: boolean } = {},
+) {
   const questionAskedSpy = vi.fn();
 
   await render(QuestionForm, {
-    inputs: { isOrderFileMissing: inputs.isOrderFileMissing ?? false },
+    inputs: {
+      isOrderFileMissing: inputs.isOrderFileMissing ?? false,
+      isAsking: inputs.isAsking ?? false,
+      isAnswerSlow: inputs.isAnswerSlow ?? false,
+    },
     on: { questionAsked: questionAskedSpy },
   });
 
