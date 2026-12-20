@@ -1,0 +1,44 @@
+# Deploys each pull request to <pages-url>/pr-preview/pr-<number>/.
+# Removes the preview when the pull request closes.
+# Previews work only for branches in this repository, not for forks.
+name: PR preview
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, closed]
+
+concurrency:
+  group: pr-preview-${{ github.event.number }}
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  preview:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: ./.github/actions/setup
+        if: github.event.action != 'closed'
+
+      - name: Build preview
+        if: github.event.action != 'closed'
+        run: pnpm build --base-href "$(node scripts/pages-base-href.mjs)pr-preview/pr-${{ github.event.number }}/"
+        env:
+          REPOSITORY_NAME: ${{ github.event.repository.name }}
+
+      - name: SPA fallback for deep links
+        if: github.event.action != 'closed'
+        run: cp dist/app/browser/index.html dist/app/browser/404.html
+
+      - uses: rossjrw/pr-preview-action@873417d2df72380da1f3978378fb58560bcde976 # v1.8.2
+        with:
+          # The "auto" mode does nothing for "reopened". Remove the preview on "closed". Deploy it
+          # for all other events.
+          action: ${{ github.event.action == 'closed' && 'remove' || 'deploy' }}
+          source-dir: dist/app/browser
+          preview-branch: gh-pages
+          umbrella-dir: pr-preview

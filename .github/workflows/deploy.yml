@@ -1,0 +1,41 @@
+# Deploys main to GitHub Pages (gh-pages branch) after CI passes on main.
+name: Deploy
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+
+concurrency:
+  group: pages-deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  deploy:
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+
+      - uses: ./.github/actions/setup
+
+      - name: Build for GitHub Pages
+        run: pnpm build --base-href "$(node scripts/pages-base-href.mjs)"
+        env:
+          REPOSITORY_NAME: ${{ github.event.repository.name }}
+
+      - name: SPA fallback for deep links
+        run: cp dist/app/browser/index.html dist/app/browser/404.html
+
+      - uses: JamesIves/github-pages-deploy-action@fa24774553152dd7873cd16ebd8d959b010c5445 # v4.9.0
+        with:
+          folder: dist/app/browser
+          branch: gh-pages
+          clean-exclude: pr-preview/
+          force: false

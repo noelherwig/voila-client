@@ -1,0 +1,23 @@
+import { Component, type ElementRef, viewChild } from '@angular/core';
+import { RouterLink, RouterOutlet } from '@angular/router';
+import { APP_NAME } from '../app-info';
+import { ThemeToggle } from '../theme/theme-toggle/theme-toggle';
+
+/** Application frame: skip link, header with navigation and the routed content. */
+@Component({
+  selector: 'app-shell',
+  imports: [RouterOutlet, RouterLink, ThemeToggle],
+  templateUrl: './shell.html',
+})
+export class Shell {
+  protected readonly appName = APP_NAME;
+
+  private readonly mainContent = viewChild.required<ElementRef<HTMLElement>>('mainContent');
+
+  // The base href makes "#main-content" point to the root URL. The browser then opens the home
+  // page. This method stops that navigation and moves the focus to the main content.
+  protected focusMainContent(skipLinkClick: Event): void {
+    skipLinkClick.preventDefault();
+    this.mainContent().nativeElement.focus();
+  }
+}

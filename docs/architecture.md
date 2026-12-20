@@ -1,0 +1,246 @@
+# Architecture
+
+This page describes the structure of the app and the tools around it. It shows the current state.
+The workflow is in [CONTRIBUTING.md](../CONTRIBUTING.md). The code rules are in
+[code-style.md](./code-style.md). The test rules are in [testing.md](./testing.md). The decisions
+of the project are in the [ADRs](./adr/README.md).
+
+## Technology
+
+| Area              | Tool                                                                                       |
+| ----------------- | ------------------------------------------------------------------------------------------ |
+| Framework         | Angular: standalone components, signals, zoneless, `OnPush` as the default                 |
+| Build / workspace | Angular CLI (not Nx)                                                                       |
+| UI components     | Spartan NG (brain and helm), Tailwind CSS, neutral theme                                   |
+| Language          | Dutch UI text directly in the templates, no i18n library. Code and docs in English         |
+| Package manager   | pnpm, with the version in the `packageManager` field of `package.json`                     |
+| Tests             | Vitest with jsdom (unit), Playwright BDD with axe (integration and e2e)                    |
+| Code quality      | ESLint (also for Playwright and Testing Library), Prettier, Husky, lint-staged, commitlint |
+| Repository and CI | GitHub, GitHub Actions, CodeQL, Dependabot, release-please                                 |
+| Hosting           | Single-page application on GitHub Pages                                                    |
+| Backend           | `voila-server`: Django and the Claude API on Render, in a separate repository              |
+
+## Repositories
+
+The client and the server have separate repositories.
+
+| Repository     | Contents                            | Tools      | Deployment   |
+| -------------- | ----------------------------------- | ---------- | ------------ |
+| `voila-client` | This Angular app                    | pnpm, Node | GitHub Pages |
+| `voila-server` | The Django API and the Claude agent | uv, Python | Render       |
+
+We chose separate repositories for these reasons:
+
+- Each repository has one language, one package manager and one set of rules.
+- The client has strict rules: 100% coverage, lint rules for the layers and Gherkin scenarios. The
+  server has lighter rules.
+- The tooling of the client expects Angular at the root of the repository. ESLint, the coverage
+  check, the Pages scripts, the Git hooks and the Claude Code hook then need no extra paths.
+- Each repository has its own CI, its own deployment and its own versions.
+
+The choice has these costs:
+
+- The API contract is in two places: the types in the API service of the client and the README of
+  the server. A change of the contract needs a pull request in each repository.
+- A change in both parts cannot be one commit.
+- A client test cannot start the server from this repository. The integration scenarios replace
+  the API with fixed answers. Only the e2e scenarios call the real server, so they find a contract
+  that no longer matches.
+
+A monorepo is a better choice when a team often changes both parts in one change, or when the
+client generates its types from the server.
+
+## Source layout
+
+```
+src/
+├── main.ts                    bootstrap only
+├── styles.css                 Tailwind and the Spartan theme variables (semantic tokens)
+├── app/
+│   ├── app.ts, app.html       root component
+│   ├── app.config.ts          app-wide providers
+│   ├── app.routes.ts          top-level routes, all lazy
+│   ├── core/                  app-wide code that the app loads one time
+│   │   ├── app-info.ts        app name and similar constants
+│   │   ├── error-handling/    GlobalErrorHandler
+│   │   ├── http/              HTTP interceptors (errorInterceptor)
+│   │   ├── shell/             Shell component (header, skip link, <router-outlet>)
+│   │   └── theme/             ThemeSettings, browser API tokens, theme types
+│   │       └── theme-toggle/  ThemeToggle component
+│   ├── shared/                reusable code without business logic
+│   ├── pages/                 one folder for each route target
+│   │   ├── home/              temporary home page (Home)
+│   │   └── not-found/         page for the wildcard route (NotFound)
+│   └── features/              domain code: one folder for each area
+└── testing/                   test setup and test helpers
+libs/ui/                       generated Spartan helm components (@spartan-ng/helm/<name>)
+tests/                         Playwright BDD features and steps (integration and e2e)
+eslint-rules/                  local ESLint rules
+scripts/                       repository scripts (coverage, Pages base href, Pages server, feature checks, PR checks, ADR and RFC files, ADR check)
+docs/                          architecture, ADRs and RFCs
+```
+
+## Layers and dependency rules
+
+ESLint (`eslint-plugin-boundaries`) checks these rules. `pnpm lint` shows each violation as an
+error.
+
+| Code                                                    | Can import                                              |
+| ------------------------------------------------------- | ------------------------------------------------------- |
+| Root files (`app.ts`, `app.config.ts`, `app.routes.ts`) | all code                                                |
+| `pages/<page>`                                          | its own folder, `features`, `core`, `shared`, `libs/ui` |
+| `core`                                                  | `core`, `shared`, `libs/ui`                             |
+| `features/<name>`                                       | its own folder, `core`, `shared`, `libs/ui`             |
+| `shared`                                                | `shared`, `libs/ui`                                     |
+| `*.spec.ts`                                             | the code above, and `src/testing`                       |
+
+```
+          root (app.ts, app.config.ts, app.routes.ts) ──► each layer below
+             │
+             ▼
+           pages
+             │
+     ┌───────┼──────────────┐
+     ▼       ▼              ▼
+ features ──► core ──► shared ──► libs/ui
+     │                   ▲           ▲
+     └───────────────────┴───────────┘
+```
+
+Each layer imports only from the layers below it. The root files can import each layer.
+
+- A page is thin: layout, heading and feature components. The domain state and logic stay in
+  the feature.
+- A page does not import from a different page.
+- A page does not inject, store or load data. ESLint (`no-restricted-imports`) checks this.
+- `app.routes.ts` loads only pages. ESLint (`no-restricted-syntax`) checks this.
+- A feature does not import from a different feature. When two features use the same code, move
+  that code to `shared` or `core`.
+- When two pages use the same domain component, keep it in its feature. Do not put shared code
+  directly in `pages/` or `features/`. ESLint reads each folder there as a page or a feature.
+- Code without business logic goes to `shared`. App-wide code and singletons go to `core`.
+- Use the path aliases `@pages/*`, `@features/*`, `@core/*`, `@shared/*` and `@testing/*`.
+
+### Where code goes
+
+| Code                                                     | Location                                               |
+| -------------------------------------------------------- | ------------------------------------------------------ |
+| A thin page: a component that a route loads              | `pages/<page>/`                                        |
+| A tab or a sub-page of a page                            | A subfolder in the folder of that page                 |
+| A component with domain state or domain logic            | `features/<name>/<component>/`                         |
+| A child component that only one component uses           | The folder of that component                           |
+| A domain service, a domain type, a domain function       | `features/<name>/`                                     |
+| The state of a feature                                   | A service in `features/<name>/`, provided by a parent  |
+| A singleton service, an interceptor, an error handler    | `core/`                                                |
+| The layout of the app                                    | `core/`                                                |
+| A pipe, a directive, a utility, a wrapper around Spartan | `shared/`                                              |
+| A Spartan helm component                                 | `libs/ui/`, with `pnpm ng g @spartan-ng/cli:ui <name>` |
+| A test helper, a fake, a setup file                      | `src/testing/`                                         |
+
+## Runtime wiring
+
+`app.config.ts` registers these app-wide providers:
+
+- `provideBrowserGlobalErrorListeners()`, and `GlobalErrorHandler` as the `ErrorHandler`
+- `provideRouter(routes, withComponentInputBinding())`, which binds route parameters to component
+  inputs
+- `provideHttpClient(withInterceptors([errorInterceptor]))`
+- `provideSpartanHlm()`
+
+`app.routes.ts` loads each page in `pages/` lazily with `loadComponent`. The wildcard route `**`
+loads `pages/not-found`. Each route sets its own `title` from `APP_NAME` in `core/app-info.ts`.
+
+### Add a page
+
+1. Make the folder `src/app/pages/<page>/` with the component, its template and its spec file.
+2. Put the domain code in `src/app/features/<name>/`.
+3. Add a lazy route in `app.routes.ts`.
+4. When the page has child routes, for example tabs, add `<page>-routes.ts` in the page folder.
+5. Add tests in the correct layer. Add a Gherkin feature in `tests/integration/@<name>/` for the user
+   flow.
+
+## Browser APIs
+
+The app gets the browser APIs through `DOCUMENT` and `InjectionToken`s. The rule is in
+[code-style.md](./code-style.md#angular). The theme tokens are in `core/theme/theme-tokens.ts`.
+Unit tests replace the tokens with fakes, for example `src/testing/fake-media-query.ts`.
+
+## Theme and styling
+
+- The theme variables for light and dark are in `src/styles.css`.
+- `ThemeSettings` adds or removes the `dark` class on `<html>`.
+- The user chooses light, dark or system in the theme toggle in the shell.
+- The app stores the choice in `localStorage`.
+- An inline script in `src/index.html` applies the stored theme before Angular starts.
+
+## Tests
+
+The project has three test layers.
+
+| Layer       | File pattern               | Location                     | Runs in                           | Command                 |
+| ----------- | -------------------------- | ---------------------------- | --------------------------------- | ----------------------- |
+| Unit        | `*.spec.ts`                | next to the file under test  | Vitest and jsdom                  | `pnpm test:unit`        |
+| Integration | `*.feature` + `*.steps.ts` | `tests/integration/@<area>/` | Playwright BDD, API with fixtures | `pnpm test:integration` |
+| E2E         | `*.feature` + `*.steps.ts` | `tests/e2e/@<area>/`         | Playwright BDD, real server       | `pnpm test:e2e`         |
+
+### Unit tests and coverage
+
+- The setup file is `src/testing/setup-unit.ts`. The Vitest configuration is
+  `vitest.unit.config.mts`.
+- `pnpm test:coverage` runs the unit tests with coverage. Then `scripts/coverage-check.mjs` checks
+  the report.
+- The script fails when the coverage is below 100%.
+- The script also fails when a file in `src/app` is not loaded by a test.
+- The report is in `coverage/index.html`.
+- The coverage rule is in [testing.md](./testing.md#coverage).
+
+### Integration and e2e tests
+
+- `playwright.config.ts` has a project for each layer. Both layers share the fixtures and the steps.
+- `pnpm test:integration` and `pnpm test:e2e` run `bddgen` and then `playwright test` for one
+  layer.
+- `bddgen` writes the generated specs to `.features-gen/`. Git ignores this folder.
+- `pnpm features:check` checks the feature files and the unused steps. It does not run the
+  scenarios. CI runs it in the quality job.
+- The scenarios run against the production build. The build uses the base href `/pages/`.
+- `scripts/serve-pages.mjs` serves the build like GitHub Pages. An unknown URL gives `index.html`
+  with status 404.
+- The integration scenarios run in Chromium on your computer. CI runs them in Chromium, Firefox and
+  WebKit on each pull request.
+- The e2e scenarios run in Chromium, on your computer and after each push to `main`. They do not
+  run on pull requests, because each run calls the Claude API.
+- The rules for both layers are in [`tests/CLAUDE.md`](../tests/CLAUDE.md).
+
+## Git hooks
+
+`pnpm install` installs the Git hooks with Husky.
+
+| Hook       | Action                                                                             |
+| ---------- | ---------------------------------------------------------------------------------- |
+| pre-commit | Stops a commit on `main`. lint-staged runs ESLint and Prettier on the staged files |
+| commit-msg | commitlint checks the Conventional Commits format                                  |
+| pre-push   | `pnpm typecheck` and `pnpm test:unit`                                              |
+
+## Delivery
+
+| Topic         | Behaviour                                                                                           |
+| ------------- | --------------------------------------------------------------------------------------------------- |
+| Workflows     | The workflows are in `.github/workflows`.                                                           |
+| PR checks     | The workflow "PR checks" checks the PR title, `Closes #<issue>` and an ADR for each new dependency. |
+| Deployment    | After CI passes on `main`, the deploy workflow publishes the build to the `gh-pages` branch.        |
+| E2E           | The workflow "E2E" runs the e2e scenarios after each push to `main`. The deployment does not wait.  |
+| PR previews   | Each pull request gets a preview at `<pages-url>/pr-preview/pr-<number>/`.                          |
+| Base href     | CI calculates the base href from the repository name with `scripts/pages-base-href.mjs`.            |
+| Deep links    | The build copies `index.html` to `404.html`.                                                        |
+| Releases      | release-please keeps a Release PR open. A merge of that PR makes a version tag and a release.       |
+| Dependencies  | Dependabot opens weekly grouped updates for npm and GitHub Actions. Nothing merges automatically.   |
+| Repo settings | `scripts/setup-repo.sh` applies the GitHub settings one time for each new repository.               |
+
+A deployment of `main` does not depend on a release.
+
+## Change the architecture
+
+1. Write an RFC first when the change needs discussion (`pnpm rfc:new "Title"`).
+2. Record the decision in an ADR (`pnpm adr:new "Title"`).
+3. Set the final status of the ADR before the merge. `pnpm adr:check` fails in CI on `proposed`.
+4. Update this page in the same pull request.

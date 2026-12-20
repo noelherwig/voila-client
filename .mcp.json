@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "angular-cli": {
+      "command": "node",
+      "args": ["node_modules/@angular/cli/bin/ng.js", "mcp"]
+    },
+    "spartan-ng": {
+      "command": "node",
+      "args": ["node_modules/@spartan-ng/mcp/src/server.js"]
+    },
+    "playwright": {
+      "command": "node",
+      "args": ["node_modules/@playwright/mcp/cli.js"]
+    }
+  }
+}

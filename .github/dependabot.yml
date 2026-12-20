@@ -1,0 +1,58 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: '06:00'
+      timezone: Europe/Amsterdam
+    open-pull-requests-limit: 10
+    commit-message:
+      prefix: chore
+      include: scope
+    groups:
+      angular:
+        patterns:
+          ['@angular/*', '@angular-devkit/*', '@schematics/angular', 'angular-eslint', 'typescript']
+      spartan:
+        patterns: ['@spartan-ng/*', '@ng-icons/*']
+      testing:
+        patterns:
+          [
+            'vitest',
+            '@vitest/*',
+            'playwright',
+            'playwright-core',
+            '@playwright/test',
+            '@playwright/mcp',
+            '@axe-core/*',
+            '@testing-library/*',
+            'jsdom',
+          ]
+      lint-and-format:
+        patterns:
+          [
+            'eslint*',
+            '@eslint/*',
+            'typescript-eslint',
+            'prettier*',
+            '@commitlint/*',
+            'husky',
+            'lint-staged',
+          ]
+      tailwind:
+        patterns: ['tailwindcss', '@tailwindcss/*', 'tw-animate-css', 'postcss']
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: '06:00'
+      timezone: Europe/Amsterdam
+    commit-message:
+      prefix: ci
+    groups:
+      actions:
+        patterns: ['*']
