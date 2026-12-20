@@ -11,13 +11,6 @@
       <hlm-field-error>Vul een vraag in.</hlm-field-error>
     </hlm-field>
 
-    @if (isOrderFileMissing()) {
-      <div hlmAlert variant="destructive">
-        <ng-icon name="lucideCircleAlert" aria-hidden="true" />
-        <p hlmAlertTitle>Kies eerst een CSV-bestand.</p>
-      </div>
-    }
-
     @if (isAnswerSlow()) {
       <div hlmAlert>
         <ng-icon name="lucideClock" aria-hidden="true" />
