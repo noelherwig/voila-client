@@ -316,6 +316,21 @@ describe('OrderAnalysisBoard', () => {
       ).toBeInTheDocument();
     });
 
+    it('should show the answer card and the question field as steps of the conversation', async () => {
+      const user = userEvent.setup();
+      await renderBoard({ answers: [LATE_ORDERS_PER_BRANCH] });
+      await user.upload(getOrderFileInput(), createFile('orders.csv'));
+
+      await askQuestion(user, QUESTION);
+      await screen.findByRole('region', { name: QUESTION });
+      const conversationList = screen.getByRole('list', { name: 'Gesprek' });
+
+      expect(within(conversationList).getByRole('region', { name: QUESTION })).toBeInTheDocument();
+      expect(
+        within(conversationList).getByRole('textbox', { name: 'Stel een vervolgvraag' }),
+      ).toBeInTheDocument();
+    });
+
     it('should show the newest answer card under the earlier answer card', async () => {
       const user = userEvent.setup();
       await renderBoard({ answers: [LATE_ORDERS_PER_BRANCH, LATE_PERCENTAGE_PER_BRANCH] });

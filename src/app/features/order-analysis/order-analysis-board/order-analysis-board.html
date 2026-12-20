@@ -10,25 +10,65 @@
     <app-order-table [columnNames]="orderFileTable.columnNames" [orders]="orderFileTable.orders" />
   }
 
-  @for (questionWithAnswer of conversation.questionsWithAnswers(); track $index) {
-    <div #conversationCard>
-      @switch (questionWithAnswer.status) {
-        @case ('answered') {
-          <app-answer-card
-            [question]="questionWithAnswer.question"
-            [answeredQuestion]="questionWithAnswer.answeredQuestion"
-            [deliveredOrderCount]="questionWithAnswer.deliveredOrderCount"
-          />
-        }
-        @default {
-          <app-missing-data-explanation
-            [question]="questionWithAnswer.question"
-            [missingData]="questionWithAnswer.unsupportedQuestion.missingData"
-            [explanation]="questionWithAnswer.unsupportedQuestion.explanation"
-          />
-        }
+  @if (conversation.orderFileName()) {
+    @let questionCount = conversation.questionsWithAnswers().length;
+
+    <ol class="flex flex-col" aria-label="Gesprek">
+      @for (questionWithAnswer of conversation.questionsWithAnswers(); track $index) {
+        <li class="flex gap-4">
+          <div class="flex w-7 shrink-0 flex-col items-center" aria-hidden="true">
+            <span
+              class="mt-5 flex size-7 items-center justify-center rounded-full border bg-background text-sm font-semibold"
+            >
+              {{ $index + 1 }}
+            </span>
+            <span class="mt-1 w-0.5 flex-1 bg-border"></span>
+          </div>
+
+          <div #conversationCard class="min-w-0 flex-1 pb-8">
+            @switch (questionWithAnswer.status) {
+              @case ('answered') {
+                <app-answer-card
+                  [question]="questionWithAnswer.question"
+                  [answeredQuestion]="questionWithAnswer.answeredQuestion"
+                  [deliveredOrderCount]="questionWithAnswer.deliveredOrderCount"
+                />
+              }
+              @default {
+                <app-missing-data-explanation
+                  [question]="questionWithAnswer.question"
+                  [missingData]="questionWithAnswer.unsupportedQuestion.missingData"
+                  [explanation]="questionWithAnswer.unsupportedQuestion.explanation"
+                />
+              }
+            }
+          </div>
+        </li>
       }
-    </div>
+
+      <li class="flex gap-4">
+        <div class="flex w-7 shrink-0 flex-col items-center" aria-hidden="true">
+          <span
+            class="flex size-7 items-center justify-center rounded-full border border-dashed bg-background text-sm font-semibold text-muted-foreground"
+          >
+            {{ questionCount + 1 }}
+          </span>
+        </div>
+
+        <div class="flex min-w-0 flex-1 flex-col gap-4">
+          @if (conversation.questionError(); as questionError) {
+            <app-question-error-message [questionError]="questionError" />
+          }
+
+          <app-question-form
+            [hasEarlierQuestions]="conversation.hasEarlierQuestions()"
+            [isAsking]="conversation.isAsking()"
+            [isAnswerSlow]="conversation.isAnswerSlow()"
+            (questionAsked)="conversation.askQuestion($event)"
+          />
+        </div>
+      </li>
+    </ol>
   }
 
   <p role="status" class="sr-only">
@@ -36,17 +76,4 @@
       Nieuw antwoord op: {{ newestQuestion }}
     }
   </p>
-
-  @if (conversation.questionError(); as questionError) {
-    <app-question-error-message [questionError]="questionError" />
-  }
-
-  @if (conversation.orderFileName()) {
-    <app-question-form
-      [hasEarlierQuestions]="conversation.hasEarlierQuestions()"
-      [isAsking]="conversation.isAsking()"
-      [isAnswerSlow]="conversation.isAnswerSlow()"
-      (questionAsked)="conversation.askQuestion($event)"
-    />
-  }
 </div>
