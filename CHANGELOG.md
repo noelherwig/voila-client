@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.12.0](https://github.com/noelherwig/voila-client/compare/v0.11.0...v0.12.0) (2026-12-20)
+
+
+### Features
+
+* show a spotlight behind each page of the shell ([#63](https://github.com/noelherwig/voila-client/issues/63)) ([11508ff](https://github.com/noelherwig/voila-client/commit/11508ffaf5d9b3fb3e436a844cba4a1d8393bd7c))
+
 ## [0.11.0](https://github.com/noelherwig/voila-client/compare/v0.10.0...v0.11.0) (2026-12-20)
 
 
