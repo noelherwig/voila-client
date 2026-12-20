@@ -31,9 +31,8 @@ export class OrderFilePicker {
     fileInput.focus();
   }
 
-  protected emitSelectedFile(fileInputChange: Event): void {
-    const fileInput = fileInputChange.target as HTMLInputElement;
-    const selectedFile = fileInput.files?.item(0);
+  protected emitSelectedFile(selectedFiles: FileList | null): void {
+    const selectedFile = selectedFiles?.item(0);
     if (selectedFile) {
       this.orderFileSelected.emit(selectedFile);
     }

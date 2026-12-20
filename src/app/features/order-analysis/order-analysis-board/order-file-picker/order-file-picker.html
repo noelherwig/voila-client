@@ -9,7 +9,7 @@
       id="order-file-input"
       type="file"
       accept=".csv"
-      (change)="emitSelectedFile($event)"
+      (change)="emitSelectedFile(fileInput.files)"
     />
     <hlm-field-description>Kies het CSV-bestand met de orders.</hlm-field-description>
   </hlm-field>
