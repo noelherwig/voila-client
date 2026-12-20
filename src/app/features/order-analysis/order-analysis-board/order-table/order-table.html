@@ -4,16 +4,23 @@
       <table hlmTable aria-label="Orders">
         <thead hlmTHead class="bg-muted">
           <tr hlmTr>
-            @for (columnName of columnNames(); track $index) {
-              <th hlmTh scope="col">{{ columnName }}</th>
+            @for (columnLabel of columnLabels(); track $index) {
+              <th hlmTh scope="col">{{ columnLabel }}</th>
             }
           </tr>
         </thead>
         <tbody hlmTBody>
-          @for (pageRow of pageRows(); track pageRow.id) {
+          @for (pageOrder of pageOrders(); track pageOrder.id) {
             <tr hlmTr>
-              @for (cellText of pageRow.original; track $index) {
-                <td hlmTd>{{ cellText }}</td>
+              @for (orderCell of pageOrder.cells; track $index) {
+                <td hlmTd>
+                  @if (orderCell.isEmpty) {
+                    <span class="text-muted-foreground" aria-hidden="true">—</span>
+                    <span class="sr-only">Leeg</span>
+                  } @else {
+                    {{ orderCell.text }}
+                  }
+                </td>
               }
             </tr>
           } @empty {

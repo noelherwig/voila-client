@@ -287,6 +287,18 @@ Then('the first order in the table is {string}', async ({ page }, orderId: strin
   );
 });
 
+// A screen reader reads the name of each cell. An empty cell has the name "Leeg", not its dash.
+Then('the first order in the table shows {string}', async ({ page }, cellNames: string) => {
+  const expectedCellNames = cellNames.split(', ');
+  const orderCells = getOrderRows(getOrderTable(page)).first().getByRole('cell');
+
+  await expect(orderCells).toHaveCount(expectedCellNames.length);
+
+  for (const [cellIndex, cellName] of expectedCellNames.entries()) {
+    await expect(orderCells.nth(cellIndex)).toHaveAccessibleName(cellName);
+  }
+});
+
 Then('I do not see a chart', async ({ page }) => {
   await expect(getChart(page)).toBeHidden();
 });

@@ -37,8 +37,16 @@ owner approved the dependency.
   library.
 - `Conversation` reads the selected file with an Angular `resource`. It keeps the columns and the
   orders as a `computed`.
-- The table shows the columns of the header line as they are, for example `beloofde_leverdatum`.
-  The client does not check the columns. The server checks them when the user asks a question.
+- The table shows a Dutch name for each column of the brief, for example "Beloofde leverdatum".
+  A different column gets a tidy name: `some_column` becomes "Some column".
+- The table shows the dates of `beloofde_leverdatum` and `werkelijke_leverdatum` in Dutch, for
+  example "1 sep 2026". A cell that is not a valid date keeps its text.
+- The table uses `Intl.DateTimeFormat`, not the `date` pipe. The pipe needs the Dutch locale data
+  in the bundle.
+- An empty cell shows a muted dash. A screen reader reads "Leeg". The dash does not tell that an
+  order is open, because the server owns that calculation.
+- `OrderTable` changes only the display. `Conversation` keeps the values of the file.
+- The client does not check the columns. The server checks them when the user asks a question.
 - The child component `OrderTable` keeps the page state of TanStack Table. `injectTable` must run
   in the component that shows the table.
 - `docs/code-style.md` says that a child component has no state. The page state is an exception,
