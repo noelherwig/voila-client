@@ -16,7 +16,7 @@ in the budget while the shell grows?
 ## Decision Drivers
 
 - The first page must load fast, also on a slow mobile connection.
-- The shell grows. The sidebar of #60 adds more Spartan components to it.
+- The shell can grow. For example, a sidebar adds more Spartan components to it.
 - The budget warning must keep its value. A warning on each build hides a new problem.
 - The ESLint rule for `app.routes.ts` allows a lazy import only from `pages/`.
 
