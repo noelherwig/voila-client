@@ -6,11 +6,11 @@ import { scaleBand } from '@tanstack/charts/scales/band';
 import { scaleLinear } from '@tanstack/charts/scales/linear';
 import { type Group, type GroupBy } from '@open-api/voila-server';
 
-/** The height of one bar with its gap, in pixels. */
-const BAR_ROW_HEIGHT = 48;
+/** The height of one bar with its gap. */
+const BAR_ROW_HEIGHT_PX = 48;
 
-/** The space for the axis and its label below the bars, in pixels. */
-const AXIS_HEIGHT = 64;
+/** The space for the axis and its label below the bars. */
+const AXIS_HEIGHT_PX = 64;
 
 /**
  * The Dutch UI text of each grouping. The accessible name of the drawn chart needs the caption as
@@ -47,7 +47,7 @@ export class LateOrderChart {
 
     return {
       ariaLabel: this.caption(),
-      height: groups.length * BAR_ROW_HEIGHT + AXIS_HEIGHT,
+      height: groups.length * BAR_ROW_HEIGHT_PX + AXIS_HEIGHT_PX,
       definition: defineChart({
         marks: [
           barX(groups, { x: 'lateCount', y: 'name', radius: 4, inset: 8 }),
