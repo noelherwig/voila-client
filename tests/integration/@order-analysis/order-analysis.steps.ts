@@ -226,6 +226,10 @@ Then('I do not see the field {string}', async ({ page }, name: string) => {
   await expect(page.getByRole('textbox', { name, exact: true })).toBeHidden();
 });
 
+Then('I do not see a chart', async ({ page }) => {
+  await expect(getChart(page)).toBeHidden();
+});
+
 Then(
   'the chart shows {string} with {int} late orders',
   async ({ page }, groupName: string, lateCount: number) => {
@@ -305,10 +309,6 @@ Then(
     ).toBeVisible();
   },
 );
-
-Then('I see the field {string}', async ({ page }, name: string) => {
-  await expect(page.getByRole('textbox', { name, exact: true })).toBeVisible();
-});
 
 Then(
   'the server receives {string} as an earlier question',
