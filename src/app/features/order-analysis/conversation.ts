@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { computed, DestroyRef, inject, Service, signal } from '@angular/core';
+import { computed, DestroyRef, inject, resource, Service, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { from, type Subscription, switchMap, timer } from 'rxjs';
 import { type Answer, type ErrorBody } from '@open-api/voila-server';
@@ -13,6 +13,15 @@ type OrderFileState =
   | { status: 'none' }
   | { status: 'selected'; file: File; earlierQuestions: readonly string[] }
   | { status: 'rejected' };
+
+/** One order of the order file: the text of each cell, in the order of the columns. */
+export type Order = readonly string[];
+
+/** The order file as a table: the column names of the header line and one order for each line. */
+interface OrderFileTable {
+  columnNames: readonly string[];
+  orders: readonly Order[];
+}
 
 /** The earlier questions without a selected order file. */
 const NO_EARLIER_QUESTIONS: readonly string[] = [];
@@ -41,8 +50,8 @@ type QuestionState =
 const SLOW_ANSWER_DELAY_MS = 5000;
 
 /**
- * Keeps the state of one conversation about an order file: the file, the earlier questions and the
- * current question. The parent `OrderAnalysisBoard` provides it, so each board has its own
+ * Keeps the state of one conversation about an order file: the file, its orders, the earlier
+ * questions and the current question. The parent `OrderAnalysisBoard` provides it, so each board has its own
  * conversation.
  */
 @Service({ autoProvided: false })
@@ -55,10 +64,21 @@ export class Conversation {
 
   private questionRequest: Subscription | undefined;
 
-  readonly orderFileName = computed(() => {
+  private readonly selectedOrderFile = computed(() => {
     const orderFileState = this.orderFileState();
-    return orderFileState.status === 'selected' ? orderFileState.file.name : null;
+    return orderFileState.status === 'selected' ? orderFileState.file : undefined;
   });
+
+  private readonly orderFileText = resource({
+    params: () => this.selectedOrderFile(),
+    loader: ({ params: orderFile }) => orderFile.text(),
+  });
+
+  readonly orderFileName = computed(() => this.selectedOrderFile()?.name ?? null);
+
+  readonly orderFileTable = computed(() =>
+    this.orderFileText.hasValue() ? toOrderFileTable(this.orderFileText.value()) : null,
+  );
 
   readonly earlierQuestions = computed(() => {
     const orderFileState = this.orderFileState();
@@ -185,6 +205,30 @@ export class Conversation {
 
 function isCsvFile(file: File): boolean {
   return file.name.toLowerCase().endsWith('.csv');
+}
+
+/**
+ * Converts the text of the order file to a table. The function splits the lines and the commas. It
+ * does not support quoted fields, because the brief fixes one CSV format. Each order gets one cell
+ * for each column. See ADR-0014.
+ *
+ * @param orderFileText The full text of the order file.
+ * @returns The column names of the first line and the orders of the other lines.
+ */
+function toOrderFileTable(orderFileText: string): OrderFileTable {
+  const [headerLine, ...orderLines] = orderFileText.split(/\r?\n/).filter((line) => line !== '');
+
+  if (headerLine === undefined) {
+    return { columnNames: [], orders: [] };
+  }
+
+  const columnNames = headerLine.split(',');
+  const orders = orderLines.map((orderLine) => {
+    const cells = orderLine.split(',');
+    return columnNames.map((_columnName, columnIndex) => cells[columnIndex] ?? '');
+  });
+
+  return { columnNames, orders };
 }
 
 function toFailedQuestionState(error: unknown): QuestionState {

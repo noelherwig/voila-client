@@ -1,5 +1,7 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
-import { expect, type Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 import { createBdd, test as base } from 'playwright-bdd';
 
 interface Fixtures {
@@ -60,7 +62,18 @@ export async function selectOrderFile(
   });
 }
 
+/**
+ * Reads the demo order file with the fictive orders of the brief. It has 112 orders: 100 delivered
+ * and 12 open. Utrecht has 9 late orders, Eindhoven 6 and Zwolle 4. Zwolle has the highest late
+ * percentage: 4 of 10 delivered orders. Playwright runs from the root of the repository.
+ *
+ * @returns The text of `tests/e2e/demo-orders.csv`.
+ */
+export function readDemoOrderFile(): string {
+  return readFileSync(resolve('tests/e2e/demo-orders.csv'), 'utf8');
+}
+
 /** Step functions that use the fixtures above. Import them in each `*.steps.ts` file. */
 export const { Given, When, Then } = createBdd(test);
 
-export { expect, type Page };
+export { expect, type Locator, type Page };

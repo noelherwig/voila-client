@@ -1,4 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
+import { ApplicationRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Subject } from 'rxjs';
 import { Conversation } from './conversation';
@@ -119,6 +120,168 @@ describe('Conversation', () => {
       conversation.removeOrderFile();
 
       expect(conversation.isOrderFileRejected()).toBe(false);
+    });
+  });
+
+  describe('Orders of the order file', () => {
+    it('should have no orders at the start', () => {
+      const { conversation } = createConversation();
+
+      expect(conversation.orderFileTable()).toBeNull();
+    });
+
+    it('should read the orders of a selected order file', async () => {
+      const { conversation } = createConversation();
+
+      conversation.selectOrderFile(createFile('orders.csv'));
+      await waitForOrderFileTable();
+
+      expect(conversation.orderFileTable()).toEqual({
+        columnNames: ['vestiging', 'vervoerder'],
+        orders: [['Utrecht', 'BoxKoerier']],
+      });
+    });
+
+    it('should read the orders of a second order file', async () => {
+      const { conversation } = createConversation();
+      conversation.selectOrderFile(createFile('orders.csv'));
+      await waitForOrderFileTable();
+
+      conversation.selectOrderFile(
+        new File(['vestiging\nZwolle\n'], 'other-orders.csv', { type: 'text/csv' }),
+      );
+      await waitForOrderFileTable();
+
+      expect(conversation.orderFileTable()).toEqual({
+        columnNames: ['vestiging'],
+        orders: [['Zwolle']],
+      });
+    });
+
+    it('should remove the orders with the order file', async () => {
+      const { conversation } = createConversation();
+      conversation.selectOrderFile(createFile('orders.csv'));
+      await waitForOrderFileTable();
+
+      conversation.removeOrderFile();
+      await waitForOrderFileTable();
+
+      expect(conversation.orderFileTable()).toBeNull();
+    });
+
+    it('should have no orders for a rejected file', async () => {
+      const { conversation } = createConversation();
+
+      conversation.selectOrderFile(createFile('orders.xlsx'));
+      await waitForOrderFileTable();
+
+      expect(conversation.orderFileTable()).toBeNull();
+    });
+
+    it('should give one order for each line after the header line', async () => {
+      const { conversation } = createConversation();
+
+      conversation.selectOrderFile(
+        createOrderFile(
+          'order_id,vestiging\nORD-1001,Eindhoven\nORD-1002,Utrecht\nORD-1003,Zwolle\n',
+        ),
+      );
+      await waitForOrderFileTable();
+
+      expect(conversation.orderFileTable()?.orders).toEqual([
+        ['ORD-1001', 'Eindhoven'],
+        ['ORD-1002', 'Utrecht'],
+        ['ORD-1003', 'Zwolle'],
+      ]);
+    });
+
+    it('should give no orders for a file with only a header line', async () => {
+      const { conversation } = createConversation();
+
+      conversation.selectOrderFile(createOrderFile('order_id,vestiging\n'));
+      await waitForOrderFileTable();
+
+      expect(conversation.orderFileTable()?.orders).toEqual([]);
+    });
+
+    it('should keep an empty cell, for example the actual date of an open order', async () => {
+      const { conversation } = createConversation();
+
+      conversation.selectOrderFile(
+        createOrderFile(
+          'order_id,beloofde_leverdatum,werkelijke_leverdatum\nORD-1112,2026-10-05,\n',
+        ),
+      );
+      await waitForOrderFileTable();
+
+      expect(conversation.orderFileTable()?.orders).toEqual([['ORD-1112', '2026-10-05', '']]);
+    });
+
+    it('should read lines that end in a carriage return and a line feed', async () => {
+      const { conversation } = createConversation();
+
+      conversation.selectOrderFile(createOrderFile('order_id,vestiging\r\nORD-1001,Eindhoven\r\n'));
+      await waitForOrderFileTable();
+
+      expect(conversation.orderFileTable()).toEqual({
+        columnNames: ['order_id', 'vestiging'],
+        orders: [['ORD-1001', 'Eindhoven']],
+      });
+    });
+
+    it('should skip empty lines', async () => {
+      const { conversation } = createConversation();
+
+      conversation.selectOrderFile(createOrderFile('order_id,vestiging\n\nORD-1001,Eindhoven\n\n'));
+      await waitForOrderFileTable();
+
+      expect(conversation.orderFileTable()?.orders).toEqual([['ORD-1001', 'Eindhoven']]);
+    });
+
+    it('should add empty cells to a line with fewer cells than columns', async () => {
+      const { conversation } = createConversation();
+
+      conversation.selectOrderFile(createOrderFile('order_id,vestiging,vervoerder\nORD-1001\n'));
+      await waitForOrderFileTable();
+
+      expect(conversation.orderFileTable()?.orders).toEqual([['ORD-1001', '', '']]);
+    });
+
+    it('should leave out the cells after the last column', async () => {
+      const { conversation } = createConversation();
+
+      conversation.selectOrderFile(
+        createOrderFile('order_id,vestiging\nORD-1001,Eindhoven,BoxKoerier\n'),
+      );
+      await waitForOrderFileTable();
+
+      expect(conversation.orderFileTable()?.orders).toEqual([['ORD-1001', 'Eindhoven']]);
+    });
+  });
+
+  describe('Columns of the order file', () => {
+    it('should take the column names from the header line', async () => {
+      const { conversation } = createConversation();
+
+      conversation.selectOrderFile(
+        createOrderFile('order_id,vestiging,vervoerder\nORD-1001,Eindhoven,BoxKoerier\n'),
+      );
+      await waitForOrderFileTable();
+
+      expect(conversation.orderFileTable()?.columnNames).toEqual([
+        'order_id',
+        'vestiging',
+        'vervoerder',
+      ]);
+    });
+
+    it('should give no columns and no orders for an empty file', async () => {
+      const { conversation } = createConversation();
+
+      conversation.selectOrderFile(createOrderFile(''));
+      await waitForOrderFileTable();
+
+      expect(conversation.orderFileTable()).toEqual({ columnNames: [], orders: [] });
     });
   });
 
@@ -663,10 +826,19 @@ async function waitForFileRead(): Promise<void> {
   await new Promise((resolve) => setTimeout(resolve));
 }
 
+/** The conversation reads the orders with a resource. Wait until the app is stable again. */
+async function waitForOrderFileTable(): Promise<void> {
+  await TestBed.inject(ApplicationRef).whenStable();
+}
+
 function createHttpError(status: number, errorBody: unknown): HttpErrorResponse {
   return new HttpErrorResponse({ status, error: errorBody, url: 'https://server.test/api/ask' });
 }
 
 function createFile(fileName: string): File {
   return new File([ORDER_FILE_CONTENT], fileName, { type: 'text/csv' });
+}
+
+function createOrderFile(orderFileText: string): File {
+  return new File([orderFileText], 'orders.csv', { type: 'text/csv' });
 }
