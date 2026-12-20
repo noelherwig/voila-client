@@ -1,5 +1,5 @@
 import { provideRouter } from '@angular/router';
-import { render, screen } from '@testing-library/angular';
+import { render, screen, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { LOCAL_STORAGE } from '@shared/browser-tokens';
 import { FakeMediaQuery } from '@testing/fake-media-query';
@@ -51,6 +51,17 @@ describe('Shell', () => {
     await renderShell({ storedAccessCode: 'obvious-fake-access-code' });
 
     expect(screen.getByRole('button', { name: 'Uitloggen' })).toBeInTheDocument();
+  });
+
+  it('should show the log out button after the theme toggle in the header', async () => {
+    await renderShell({ storedAccessCode: 'obvious-fake-access-code' });
+
+    const headerButtons = within(screen.getByRole('banner')).getAllByRole('button');
+
+    expect(headerButtons).toEqual([
+      screen.getByRole('button', { name: 'Thema wijzigen' }),
+      screen.getByRole('button', { name: 'Uitloggen' }),
+    ]);
   });
 });
 
