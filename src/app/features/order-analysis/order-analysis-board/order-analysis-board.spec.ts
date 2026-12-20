@@ -239,7 +239,7 @@ describe('OrderAnalysisBoard', () => {
       );
       const orderTable = await screen.findByRole('table', { name: 'Orders' });
 
-      expect(within(orderTable).getByRole('columnheader', { name: 'vestiging' })).toBeVisible();
+      expect(within(orderTable).getByRole('columnheader', { name: 'Vestiging' })).toBeVisible();
       expect(within(orderTable).getByRole('cell', { name: 'BoxKoerier' })).toBeVisible();
     });
 

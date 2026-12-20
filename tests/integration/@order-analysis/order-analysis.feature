@@ -56,16 +56,31 @@ Feature: Order analysis
 
   Rule: Show the orders of the order file
     The app shows the orders of the selected order file in a table, with 10 orders on each page.
-    The table shows the columns of the file as they are.
+    The table shows readable column names and Dutch dates. An empty cell shows a dash.
 
     Scenario: Show the first page of orders after a selection
       Given I open the dashboard
       And I logged in with the access code "obvious-fake-access-code"
       When I select the demo order file
       Then I see the table "Orders" with 10 orders
-      And the table has the columns "order_id, vestiging, vervoerder, beloofde_leverdatum, werkelijke_leverdatum"
+      And the table has the columns "Order ID, Vestiging, Vervoerder, Beloofde leverdatum, Werkelijke leverdatum"
       And the first order in the table is "ORD-1001"
       And I see the text "Pagina 1 van 12"
+      And the page has no accessibility violations
+
+    Scenario: Show the dates of an order in Dutch
+      Given I open the dashboard
+      And I logged in with the access code "obvious-fake-access-code"
+      When I select the demo order file
+      Then the first order in the table shows "ORD-1001, Eindhoven, BoxKoerier, 1 sep 2026, 1 sep 2026"
+      And the page has no accessibility violations
+
+    Scenario: Show an empty cell for an open order
+      Given I open the dashboard
+      And I logged in with the access code "obvious-fake-access-code"
+      And I selected the demo order file
+      When I choose "Laatste"
+      Then the first order in the table shows "ORD-1111, Eindhoven, Vlot Transport, 5 okt 2026, Leeg"
       And the page has no accessibility violations
 
     Scenario: Show the next page of orders
