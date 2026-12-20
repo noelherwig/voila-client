@@ -1,8 +1,11 @@
-<a routerLink="/" class="flex items-center gap-2 font-semibold">
+<a routerLink="/" class="flex items-center gap-2">
   <span
-    class="flex size-7 items-center justify-center rounded-md bg-primary text-primary-foreground"
+    class="flex aspect-square size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground"
   >
     <ng-icon name="lucideChessKnight" size="20" aria-hidden="true" />
   </span>
-  {{ appName }}
+  <span class="grid flex-1 text-left text-sm leading-tight">
+    <span class="truncate font-medium">{{ appName }}</span>
+    <span class="truncate text-xs" aria-hidden="true">Voor de juiste zet.</span>
+  </span>
 </a>

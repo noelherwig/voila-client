@@ -18,6 +18,14 @@ describe('AppLogo', () => {
 
     expect(getHomeLinkLogoPaths()).toEqual(getSvgPaths(lucideChessKnight));
   });
+
+  it('should show the tagline below the app name in the link to the dashboard', async () => {
+    await renderLogo();
+
+    const homeLink = screen.getByRole('link', { name: 'Voilà AI Dashboard' });
+
+    expect(within(homeLink).getByText('Voor de juiste zet.')).toBeInTheDocument();
+  });
 });
 
 async function renderLogo() {
