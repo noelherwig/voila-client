@@ -20,5 +20,6 @@ This folder holds the architecture decisions of the project. Each decision is on
 <!-- adr-index:start -->
 
 - [ADR-0001](./0001-use-eslint-plugins-for-playwright-and-testing-library.md): Use ESLint plugins for Playwright and Testing Library
+- [ADR-0002](./0002-keep-the-frontend-and-the-backend-in-separate-repositories.md): Keep the frontend and the backend in separate repositories
 
 <!-- adr-index:end -->
