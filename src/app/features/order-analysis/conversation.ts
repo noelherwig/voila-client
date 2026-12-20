@@ -7,11 +7,17 @@ import { OrderAnalysisApi } from './order-analysis-api';
 
 /**
  * State of the order file: no file, a selected CSV file with the earlier questions about it, or a
- * rejected file. The earlier questions belong to the file, so a new file starts without them.
+ * rejected file. The earlier questions belong to the file, so a new file starts without them. The
+ * service reads the text of a selected file one time, for the orders and for each question.
  */
 type OrderFileState =
   | { status: 'none' }
-  | { status: 'selected'; file: File; earlierQuestions: readonly string[] }
+  | {
+      status: 'selected';
+      fileName: string;
+      orderFileText: Promise<string>;
+      earlierQuestions: readonly string[];
+    }
   | { status: 'rejected' };
 
 /** One order of the order file: the text of each cell, in the order of the columns. */
@@ -51,8 +57,8 @@ const SLOW_ANSWER_DELAY_MS = 5000;
 
 /**
  * Keeps the state of one conversation about an order file: the file, its orders, the earlier
- * questions and the current question. The parent `OrderAnalysisBoard` provides it, so each board has its own
- * conversation.
+ * questions and the current question. The parent `OrderAnalysisBoard` provides it, so each board
+ * has its own conversation.
  */
 @Service({ autoProvided: false })
 export class Conversation {
@@ -64,20 +70,23 @@ export class Conversation {
 
   private questionRequest: Subscription | undefined;
 
-  private readonly selectedOrderFile = computed(() => {
+  private readonly selectedOrderFileText = computed(() => {
     const orderFileState = this.orderFileState();
-    return orderFileState.status === 'selected' ? orderFileState.file : undefined;
+    return orderFileState.status === 'selected' ? orderFileState.orderFileText : undefined;
   });
 
-  private readonly orderFileText = resource({
-    params: () => this.selectedOrderFile(),
-    loader: ({ params: orderFile }) => orderFile.text(),
+  private readonly loadedOrderFileText = resource({
+    params: () => this.selectedOrderFileText(),
+    loader: ({ params: orderFileText }) => orderFileText,
   });
 
-  readonly orderFileName = computed(() => this.selectedOrderFile()?.name ?? null);
+  readonly orderFileName = computed(() => {
+    const orderFileState = this.orderFileState();
+    return orderFileState.status === 'selected' ? orderFileState.fileName : null;
+  });
 
   readonly orderFileTable = computed(() =>
-    this.orderFileText.hasValue() ? toOrderFileTable(this.orderFileText.value()) : null,
+    this.loadedOrderFileText.hasValue() ? toOrderFileTable(this.loadedOrderFileText.value()) : null,
   );
 
   readonly earlierQuestions = computed(() => {
@@ -134,7 +143,12 @@ export class Conversation {
   selectOrderFile(file: File): void {
     this.orderFileState.set(
       isCsvFile(file)
-        ? { status: 'selected', file, earlierQuestions: NO_EARLIER_QUESTIONS }
+        ? {
+            status: 'selected',
+            fileName: file.name,
+            orderFileText: file.text(),
+            earlierQuestions: NO_EARLIER_QUESTIONS,
+          }
         : { status: 'rejected' },
     );
     this.clearQuestion();
@@ -168,7 +182,7 @@ export class Conversation {
 
     const { earlierQuestions } = orderFileState;
     this.questionState.set({ status: 'asking', isAnswerSlow: false });
-    this.questionRequest = from(orderFileState.file.text())
+    this.questionRequest = from(orderFileState.orderFileText)
       .pipe(
         switchMap((csv) =>
           this.orderAnalysisApi.ask({ csv, question, earlierQuestions: [...earlierQuestions] }),
@@ -207,14 +221,6 @@ function isCsvFile(file: File): boolean {
   return file.name.toLowerCase().endsWith('.csv');
 }
 
-/**
- * Converts the text of the order file to a table. The function splits the lines and the commas. It
- * does not support quoted fields, because the brief fixes one CSV format. Each order gets one cell
- * for each column. See ADR-0014.
- *
- * @param orderFileText The full text of the order file.
- * @returns The column names of the first line and the orders of the other lines.
- */
 function toOrderFileTable(orderFileText: string): OrderFileTable {
   const [headerLine, ...orderLines] = orderFileText.split(/\r?\n/).filter((line) => line !== '');
 
