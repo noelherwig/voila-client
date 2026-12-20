@@ -1,6 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
-import { ACCESS_CODE_STORAGE_KEY, AccessCodeStore } from '@core/access-code/access-code-store';
+import { ACCESS_CODE_STORAGE_KEY, AccessCodeStore } from '@core/auth/access-code-store';
 import { LOCAL_STORAGE } from '@shared/browser-tokens';
 import { render, screen, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
