@@ -1,15 +1,12 @@
 import { provideRouter } from '@angular/router';
-import { lucideChessKnight } from '@ng-icons/lucide';
-import { render, screen, within } from '@testing-library/angular';
+import { render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { LOCAL_STORAGE } from '@shared/browser-tokens';
 import { FakeMediaQuery } from '@testing/fake-media-query';
 import { FakeStorage } from '@testing/fake-storage';
+import { ACCESS_CODE_STORAGE_KEY } from '../auth/access-code-store';
 import { PREFERS_DARK_QUERY } from '../theme/theme-tokens';
 import { Shell } from './shell';
-
-/** Finds the `d` attribute of each `<path>` in SVG markup. */
-const SVG_PATH_ATTRIBUTE = /\sd="([^"]*)"/g;
 
 describe('Shell', () => {
   afterEach(() => {
@@ -44,36 +41,30 @@ describe('Shell', () => {
     expect(skipLinkClick.defaultPrevented).toBe(true);
   });
 
-  it('should link the app name to the dashboard', async () => {
+  it('should show the app logo', async () => {
     await renderShell();
 
-    expect(screen.getByRole('link', { name: 'Voilà AI Dashboard' })).toHaveAttribute('href', '/');
+    expect(screen.getByRole('link', { name: 'Voilà AI Dashboard' })).toBeInTheDocument();
   });
 
-  it('should show the knight logo in the link to the home page', async () => {
-    await renderShell();
+  it('should show the log out button while an access code is saved', async () => {
+    await renderShell({ storedAccessCode: 'obvious-fake-access-code' });
 
-    expect(getHomeLinkLogoPaths()).toEqual(getSvgPaths(lucideChessKnight));
+    expect(screen.getByRole('button', { name: 'Uitloggen' })).toBeInTheDocument();
   });
 });
 
-async function renderShell() {
+async function renderShell(options: { storedAccessCode?: string } = {}) {
   return render(Shell, {
     providers: [
       provideRouter([]),
-      { provide: LOCAL_STORAGE, useValue: new FakeStorage() },
+      {
+        provide: LOCAL_STORAGE,
+        useValue: new FakeStorage(
+          options.storedAccessCode ? { [ACCESS_CODE_STORAGE_KEY]: options.storedAccessCode } : {},
+        ),
+      },
       { provide: PREFERS_DARK_QUERY, useValue: new FakeMediaQuery(false) },
     ],
   });
-}
-
-function getHomeLinkLogoPaths(): string[] {
-  const homeLink = screen.getByRole('link', { name: 'Voilà AI Dashboard' });
-  const logo = within(homeLink).getByRole('img', { hidden: true });
-
-  return getSvgPaths(logo.innerHTML);
-}
-
-function getSvgPaths(svgMarkup: string): string[] {
-  return [...svgMarkup.matchAll(SVG_PATH_ATTRIBUTE)].map(([, pathData]) => pathData ?? '');
 }

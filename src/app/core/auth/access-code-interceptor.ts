@@ -1,12 +1,13 @@
 import { HttpErrorResponse, type HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
+import { Router } from '@angular/router';
 import { SERVER_URL } from '@core/http/server-url';
 import { catchError, throwError } from 'rxjs';
 import { AccessCodeStore } from './access-code-store';
 
 /**
  * Adds the access code in the header `X-Access-Code` to each request to the server. After a 401
- * of the server, it forgets the code, so the app asks for it again. Other hosts never get the code.
+ * of the server, it forgets the code and opens the login page. Other hosts never get the code.
  *
  * @param request The outgoing HTTP request.
  * @param next The next handler in the interceptor chain.
@@ -18,6 +19,7 @@ export const accessCodeInterceptor: HttpInterceptorFn = (request, next) => {
   }
 
   const accessCodeStore = inject(AccessCodeStore);
+  const router = inject(Router);
   const accessCode = accessCodeStore.accessCode();
   const serverRequest = accessCode
     ? request.clone({ setHeaders: { 'X-Access-Code': accessCode } })
@@ -27,6 +29,7 @@ export const accessCodeInterceptor: HttpInterceptorFn = (request, next) => {
     catchError((error: unknown) => {
       if (error instanceof HttpErrorResponse && error.status === 401) {
         accessCodeStore.rejectAccessCode();
+        void router.navigateByUrl('/login');
       }
 
       return throwError(() => error);

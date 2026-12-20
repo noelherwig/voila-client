@@ -192,7 +192,7 @@ function toFailedQuestionState(error: unknown): QuestionState {
     return { status: 'failed', questionError: { status: 'unknownError' } };
   }
 
-  // The access code form shows its own message after a 401 and asks for a new code.
+  // The login page shows its own message after a 401.
   if (error.status === 401) {
     return { status: 'none' };
   }

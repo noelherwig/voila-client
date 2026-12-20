@@ -1,6 +1,4 @@
-import { LOCAL_STORAGE } from '@shared/browser-tokens';
 import { render, screen } from '@testing-library/angular';
-import { FakeStorage } from '@testing/fake-storage';
 import { Dashboard } from './dashboard';
 
 describe('Dashboard', () => {
@@ -13,12 +11,10 @@ describe('Dashboard', () => {
   it('should show the order analysis', async () => {
     await renderDashboard();
 
-    expect(screen.getByLabelText('Typ de toegangscode')).toBeInTheDocument();
+    expect(screen.getByLabelText('CSV-bestand kiezen')).toBeInTheDocument();
   });
 });
 
 async function renderDashboard() {
-  await render(Dashboard, {
-    providers: [{ provide: LOCAL_STORAGE, useValue: new FakeStorage() }],
-  });
+  await render(Dashboard);
 }

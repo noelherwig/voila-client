@@ -8,9 +8,9 @@ Given('I open the page {string}', async ({ page }, path: string) => {
   await page.goto(toAppUrl(path));
 });
 
-Given('I saved the access code {string}', async ({ page }, accessCode: string) => {
-  await page.getByLabel('Typ de toegangscode', { exact: true }).fill(accessCode);
-  await page.getByRole('button', { name: 'Opslaan' }).click();
+Given('I logged in with the access code {string}', async ({ page }, accessCode: string) => {
+  await page.getByLabel('Toegangscode', { exact: true }).fill(accessCode);
+  await page.getByRole('button', { name: 'Inloggen' }).click();
   await expect(page.getByLabel('CSV-bestand kiezen')).toBeVisible();
 });
 

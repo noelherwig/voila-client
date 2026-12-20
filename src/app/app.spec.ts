@@ -4,6 +4,7 @@ import { LOCAL_STORAGE } from '@shared/browser-tokens';
 import { FakeMediaQuery } from '@testing/fake-media-query';
 import { FakeStorage } from '@testing/fake-storage';
 import { App } from './app';
+import { routes } from './app.routes';
 import { PREFERS_DARK_QUERY } from './core/theme/theme-tokens';
 
 describe('App', () => {
@@ -12,15 +13,17 @@ describe('App', () => {
     document.documentElement.style.colorScheme = '';
   });
 
-  it('should render the application shell', async () => {
-    await render(App, {
+  it('should render the page of the route', async () => {
+    const view = await render(App, {
       providers: [
-        provideRouter([]),
+        provideRouter(routes),
         { provide: LOCAL_STORAGE, useValue: new FakeStorage() },
         { provide: PREFERS_DARK_QUERY, useValue: new FakeMediaQuery(false) },
       ],
     });
 
-    expect(screen.getByRole('banner')).toBeInTheDocument();
+    await view.navigate('/login');
+
+    expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent('Inloggen');
   });
 });

@@ -1,10 +1,10 @@
 import { Component } from '@angular/core';
-import { Shell } from './core/shell/shell';
+import { RouterOutlet } from '@angular/router';
 
-/** Root component of the application. It shows the application shell. */
+/** Root component of the application. It shows the page of the route: the login or the shell. */
 @Component({
   selector: 'app-root',
-  imports: [Shell],
+  imports: [RouterOutlet],
   templateUrl: './app.html',
 })
 export class App {}

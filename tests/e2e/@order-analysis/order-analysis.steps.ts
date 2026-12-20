@@ -9,15 +9,15 @@ import { expect, Given, selectOrderFile, When } from '../../fixtures';
  */
 const DEMO_ORDER_FILE_PATH = resolve('tests/e2e/demo-orders.csv');
 
-Given('I saved the access code of the server', async ({ page }) => {
+Given('I logged in with the access code of the server', async ({ page }) => {
   const accessCode = process.env['VOILA_ACCESS_CODE'];
 
   if (!accessCode) {
     throw new Error('Set VOILA_ACCESS_CODE to the access code of the server.');
   }
 
-  await page.getByLabel('Typ de toegangscode', { exact: true }).fill(accessCode);
-  await page.getByRole('button', { name: 'Opslaan' }).click();
+  await page.getByLabel('Toegangscode', { exact: true }).fill(accessCode);
+  await page.getByRole('button', { name: 'Inloggen' }).click();
   await expect(page.getByLabel('CSV-bestand kiezen')).toBeVisible();
 });
 

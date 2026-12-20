@@ -17,18 +17,19 @@ This file contains the rules for the code in `src/`. The process rules are in
 
 ## Files in `src/app`
 
-| Code                                | Location                                       |
-| ----------------------------------- | ---------------------------------------------- |
-| A function that other files use     | Its own file: `is-late.ts` exports `isLate`    |
-| A function that one file uses       | Private in that file                           |
-| A type that one file owns           | The file that owns it                          |
-| A type of the API contract          | `src/open-api/voila-server.ts`                 |
-| A type that crosses a layer         | A type file: `date-range.ts`                   |
-| A shared constant                   | `<noun>.ts`                                    |
-| A constant that only one file uses  | Private in that file                           |
-| A general constant without a domain | `shared/<noun>.ts`: `shared/week.ts`           |
-| A component                         | Its own folder: `shell/shell.ts`               |
-| A service or a directive            | Its own file. It is not a plain function file. |
+| Code                                  | Location                                       |
+| ------------------------------------- | ---------------------------------------------- |
+| A function that other files use       | Its own file: `is-late.ts` exports `isLate`    |
+| A function that one file uses         | Private in that file                           |
+| A type that one file owns             | The file that owns it                          |
+| A type of the API contract            | `src/open-api/voila-server.ts`                 |
+| A type that crosses a layer           | A type file: `date-range.ts`                   |
+| A shared constant                     | `<noun>.ts`                                    |
+| A constant that only one file uses    | Private in that file                           |
+| A general constant without a domain   | `shared/<noun>.ts`: `shared/week.ts`           |
+| A component                           | Its own folder: `shell/shell.ts`               |
+| A service or a directive              | Its own file. It is not a plain function file. |
+| A guard, an interceptor or a resolver | Its own file, also when only one file uses it  |
 
 - A type starts in the file that owns it. The owner is the file that makes the values of the type.
 - An example is `theme-settings.ts`. `ThemeSettings` keeps the theme preference, so the file
@@ -43,6 +44,8 @@ This file contains the rules for the code in `src/`. The process rules are in
 - Import the short name from `@open-api/voila-server`. Do not make an alias in a feature.
 - `tests/` imports a type of the API contract from `@open-api/voila-server` with `import type`.
 - Give a type its own type file only when it crosses a layer and no file owns it.
+- A guard, an interceptor or a resolver goes in the folder of the logic that it uses. An example
+  is `loginPageGuard` in `core/auth/`.
 - A plain function file exports one function. The function name is the file name in camelCase.
 - Each function file has its own spec file.
 - Put a private helper function at the bottom of its file, after the exported code. An example
@@ -58,6 +61,7 @@ The local ESLint rule `local/one-function-per-file` checks the function files, t
 the barrel files. ESLint also blocks a type suffix such as `.types.ts` in a file name. The coverage
 check finds a type file from its content, not from its name. Review checks the names of the type
 files, if a function is shared, if a type crosses a layer and the place of the private helpers.
+Review also checks the place of the guards, the interceptors and the resolvers.
 
 ### Placement of components
 

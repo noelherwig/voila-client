@@ -89,6 +89,39 @@ describe('AccessCodeStore', () => {
     });
   });
 
+  describe('Log out', () => {
+    it('should forget and remove the access code when the user logs out', () => {
+      const fakeStorage = provideStorage(
+        new FakeStorage({ [ACCESS_CODE_STORAGE_KEY]: 'obvious-fake-access-code' }),
+      );
+      const accessCodeStore = TestBed.inject(AccessCodeStore);
+
+      accessCodeStore.removeAccessCode();
+
+      expect(accessCodeStore.hasAccessCode()).toBe(false);
+      expect(fakeStorage.getItem(ACCESS_CODE_STORAGE_KEY)).toBeNull();
+    });
+
+    it('should not reject the access code when the user logs out', () => {
+      provideStorage(new FakeStorage({ [ACCESS_CODE_STORAGE_KEY]: 'obvious-fake-access-code' }));
+      const accessCodeStore = TestBed.inject(AccessCodeStore);
+
+      accessCodeStore.removeAccessCode();
+
+      expect(accessCodeStore.isAccessCodeRejected()).toBe(false);
+    });
+
+    it('should clear an earlier rejection when the user logs out', () => {
+      provideStorage(new FakeStorage());
+      const accessCodeStore = TestBed.inject(AccessCodeStore);
+      accessCodeStore.rejectAccessCode();
+
+      accessCodeStore.removeAccessCode();
+
+      expect(accessCodeStore.isAccessCodeRejected()).toBe(false);
+    });
+  });
+
   describe('Unavailable storage', () => {
     it('should have no access code when the storage cannot be read', () => {
       provideStorage(new FakeStorage({}, true));
@@ -116,6 +149,16 @@ describe('AccessCodeStore', () => {
 
       expect(accessCodeStore.hasAccessCode()).toBe(false);
       expect(accessCodeStore.isAccessCodeRejected()).toBe(true);
+    });
+
+    it('should forget the access code after a log out when the storage cannot be written', () => {
+      provideStorage(new FakeStorage({}, true));
+      const accessCodeStore = TestBed.inject(AccessCodeStore);
+      accessCodeStore.saveAccessCode('obvious-fake-access-code');
+
+      accessCodeStore.removeAccessCode();
+
+      expect(accessCodeStore.hasAccessCode()).toBe(false);
     });
   });
 });
