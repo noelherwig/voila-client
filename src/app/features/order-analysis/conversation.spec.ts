@@ -327,6 +327,23 @@ describe('Conversation', () => {
       expect(conversation.answeredQuestion()).toBeNull();
     });
 
+    it('should read the order file one time for the orders and each question', async () => {
+      const { conversation, pendingAnswers } = createConversation();
+      const orderFile = createFile('orders.csv');
+      const fileReadSpy = vi.spyOn(orderFile, 'text');
+      conversation.selectOrderFile(orderFile);
+      await waitForOrderFileTable();
+
+      conversation.askQuestion(QUESTION);
+      await waitForFileRead();
+      pendingAnswers[0]?.next(LATE_ORDERS_PER_BRANCH);
+      conversation.askQuestion(FOLLOW_UP_QUESTION);
+      await waitForFileRead();
+
+      expect(fileReadSpy).toHaveBeenCalledTimes(1);
+      expect(pendingAnswers).toHaveLength(2);
+    });
+
     it('should ignore the answer to an earlier question', async () => {
       const { conversation, pendingAnswers } = createConversation();
       conversation.selectOrderFile(createFile('orders.csv'));
