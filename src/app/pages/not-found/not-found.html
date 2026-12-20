@@ -1,5 +1,14 @@
-<section class="flex flex-col items-start gap-4">
-  <h1 class="text-3xl font-bold tracking-tight">Pagina niet gevonden</h1>
-  <p class="text-muted-foreground">Deze pagina bestaat niet.</p>
-  <a hlmBtn routerLink="/">Naar de startpagina</a>
+<section hlmEmpty>
+  <div hlmEmptyHeader>
+    <div hlmEmptyMedia variant="icon">
+      <ng-icon name="lucideFileQuestionMark" aria-hidden="true" />
+    </div>
+    <h1 hlmEmptyTitle>Pagina niet gevonden</h1>
+    <p hlmEmptyDescription>
+      Deze pagina bestaat niet. Controleer het adres of ga terug naar de startpagina.
+    </p>
+  </div>
+  <div hlmEmptyContent>
+    <a hlmBtn routerLink="/">Naar de startpagina</a>
+  </div>
 </section>
