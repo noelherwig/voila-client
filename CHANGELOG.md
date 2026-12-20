@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.11.0](https://github.com/noelherwig/voila-client/compare/v0.10.0...v0.11.0) (2026-12-20)
+
+
+### Features
+
+* show the order file picker as an empty state with a drop area ([#61](https://github.com/noelherwig/voila-client/issues/61)) ([b2f592e](https://github.com/noelherwig/voila-client/commit/b2f592e83e03b804d3997e41d19c332da792b2e8))
+
 ## [0.10.0](https://github.com/noelherwig/voila-client/compare/v0.9.0...v0.10.0) (2026-12-20)
 
 
