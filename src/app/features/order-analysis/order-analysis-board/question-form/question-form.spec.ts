@@ -4,7 +4,6 @@ import { QuestionForm } from './question-form';
 
 const QUESTION = 'Welke vestiging heeft de meeste orders te laat geleverd?';
 const EMPTY_QUESTION_MESSAGE = 'Vul een vraag in.';
-const MISSING_ORDER_FILE_MESSAGE = 'Kies eerst een CSV-bestand.';
 const SLOW_ANSWER_MESSAGE = 'De server start op. Dit kan een minuut duren.';
 
 describe('QuestionForm', () => {
@@ -86,14 +85,6 @@ describe('QuestionForm', () => {
     });
   });
 
-  describe('Missing order file', () => {
-    it('should ask for an order file when the order file is missing', async () => {
-      await renderForm({ isOrderFileMissing: true });
-
-      expect(screen.getByRole('alert')).toHaveTextContent(MISSING_ORDER_FILE_MESSAGE);
-    });
-  });
-
   describe('Waiting for an answer', () => {
     it('should enable the button "Vraag stellen" while no question waits', async () => {
       await renderForm();
@@ -130,14 +121,11 @@ describe('QuestionForm', () => {
   });
 });
 
-async function renderForm(
-  inputs: { isOrderFileMissing?: boolean; isAsking?: boolean; isAnswerSlow?: boolean } = {},
-) {
+async function renderForm(inputs: { isAsking?: boolean; isAnswerSlow?: boolean } = {}) {
   const questionAskedSpy = vi.fn();
 
   await render(QuestionForm, {
     inputs: {
-      isOrderFileMissing: inputs.isOrderFileMissing ?? false,
       isAsking: inputs.isAsking ?? false,
       isAnswerSlow: inputs.isAnswerSlow ?? false,
     },

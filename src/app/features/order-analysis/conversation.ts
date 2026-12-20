@@ -42,12 +42,11 @@ export type QuestionError =
   | { status: 'unknownError' };
 
 /**
- * State of the current question: no question, a question without an order file, a question that
- * waits for the server, the answer of the server, or a question error.
+ * State of the current question: no question, a question that waits for the server, the answer of
+ * the server, or a question error.
  */
 type QuestionState =
   | { status: 'none' }
-  | { status: 'orderFileMissing' }
   | { status: 'asking'; isAnswerSlow: boolean }
   | { status: 'answered'; answer: Answer }
   | { status: 'failed'; questionError: QuestionError };
@@ -98,7 +97,6 @@ export class Conversation {
 
   readonly hasEarlierQuestions = computed(() => this.earlierQuestions().length > 0);
   readonly isOrderFileRejected = computed(() => this.orderFileState().status === 'rejected');
-  readonly isOrderFileMissing = computed(() => this.questionState().status === 'orderFileMissing');
   readonly isAsking = computed(() => this.questionState().status === 'asking');
 
   readonly isAnswerSlow = computed(() => {
@@ -165,7 +163,7 @@ export class Conversation {
 
   /**
    * Sends the question, the earlier questions and the text of the order file to the server.
-   * Without an order file, the service asks for one. A new question replaces the earlier answer.
+   * Without an order file, the service sends nothing. A new question replaces the earlier answer.
    * After an answer, the question becomes an earlier question. After 5 seconds without an answer,
    * the service marks the answer as slow. A failed request gives a question error.
    *
@@ -176,7 +174,6 @@ export class Conversation {
     const orderFileState = this.orderFileState();
 
     if (orderFileState.status !== 'selected') {
-      this.questionState.set({ status: 'orderFileMissing' });
       return;
     }
 

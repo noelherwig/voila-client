@@ -47,6 +47,23 @@ const MISSING_REVENUE: UnsupportedQuestion = {
 };
 
 describe('OrderAnalysisBoard', () => {
+  describe('Question field', () => {
+    it('should not show the question field before the user selects an order file', async () => {
+      await renderBoard();
+
+      expect(screen.queryByLabelText('Typ je vraag')).not.toBeInTheDocument();
+    });
+
+    it('should show the question field after the user selects an order file', async () => {
+      const user = userEvent.setup();
+      await renderBoard();
+
+      await user.upload(getOrderFileInput(), createFile('orders.csv'));
+
+      expect(screen.getByLabelText('Typ je vraag')).toBeInTheDocument();
+    });
+  });
+
   describe('Question', () => {
     it('should show the late orders of the answer in the chart', async () => {
       const user = userEvent.setup();
@@ -110,17 +127,6 @@ describe('OrderAnalysisBoard', () => {
       ).toBeInTheDocument();
       expect(screen.queryByRole('figure')).not.toBeInTheDocument();
       expect(screen.queryByRole('region', { name: 'Uitleg' })).not.toBeInTheDocument();
-    });
-
-    it('should ask for an order file when the user asks a question without one', async () => {
-      const user = userEvent.setup();
-      const { askSpy } = await renderBoard();
-      await user.type(screen.getByLabelText('Typ je vraag'), QUESTION);
-
-      await user.click(screen.getByRole('button', { name: 'Vraag stellen' }));
-
-      expect(screen.getByRole('alert')).toHaveTextContent('Kies eerst een CSV-bestand.');
-      expect(askSpy).not.toHaveBeenCalled();
     });
 
     it('should show the message of the server after an error', async () => {
