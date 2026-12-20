@@ -79,12 +79,9 @@ export interface components {
       groupBy: components['schemas']['GroupBy'];
       groups: components['schemas']['Group'][];
       openOrderCount: number;
-      /**
-       * One Dutch sentence with the answer. The server writes it from the groups, so its numbers
-       * always agree with the groups.
-       */
+      /** One Dutch sentence with the answer. */
       summary: string;
-      /** The method of the calculation, in neutral Dutch words. It does not give the answer. */
+      /** The method of the calculation, in Dutch. It does not give the answer. */
       explanation: string;
     };
     /** An answer to a question that the order file cannot answer. */
