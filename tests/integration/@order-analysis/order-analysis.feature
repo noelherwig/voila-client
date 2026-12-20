@@ -245,6 +245,19 @@ Feature: Order analysis
       Then I see the choice "AI-assistent koos: percentage te laat per vestiging"
       And the page has no accessibility violations
 
+  Rule: Show the answer at a glance
+    Under the choice of the agent, the card shows the summary of the server: the answer in one
+    sentence. The chart highlights the bar of each group that answers the question.
+
+    Scenario: Show the summary of the server under the question
+      Given I open the dashboard
+      And I logged in with the access code "obvious-fake-access-code"
+      And the server answers with the late percentage per branch
+      When I select the order file "orders.csv"
+      And I ask "Bij welke vestiging is het percentage te late leveringen het hoogst?"
+      Then the answer card shows "Zwolle heeft het hoogste percentage te laat: 40% (4 van 10 orders)."
+      And the page has no accessibility violations
+
   Rule: Ask a follow-up question
     The app keeps the order file after an answer. It sends the earlier questions with each new
     question and shows them. A new order file starts a new conversation.

@@ -19,6 +19,7 @@ Feature: Order analysis with the real server
     Then the chart shows "Zwolle" with 40%
     And the chart shows "4 van 10 orders" for "Zwolle"
     And the first bar of the chart is "Zwolle"
+    And the answer card shows "Zwolle heeft het hoogste percentage te laat: 40% (4 van 10 orders)."
     And I see the choice "AI-assistent koos: percentage te laat per vestiging"
     And I see the earlier question "Welke vestiging heeft de meeste orders te laat geleverd?"
     When I ask "Wat is de omzet per vestiging?"
