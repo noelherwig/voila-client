@@ -42,10 +42,23 @@ type OrderFileState =
 export type Order = readonly string[];
 
 /** The order file as a table: the column names of the header line and one order for each line. */
-interface OrderFileTable {
+export interface OrderFileTable {
   columnNames: readonly string[];
   orders: readonly Order[];
 }
+
+/**
+ * The number of orders in the order file, and how many of them are delivered or open. An order
+ * without an actual date is open.
+ */
+export interface OrderCounts {
+  orderCount: number;
+  deliveredOrderCount: number;
+  openOrderCount: number;
+}
+
+/** The column of the actual date. An open order has no actual date. */
+const ACTUAL_DATE_COLUMN_NAME = 'werkelijke_leverdatum';
 
 /** The questions and answers without a selected order file. */
 const NO_QUESTIONS_WITH_ANSWERS: readonly QuestionWithAnswer[] = [];
@@ -104,6 +117,11 @@ export class Conversation {
   readonly orderFileTable = computed(() =>
     this.loadedOrderFileText.hasValue() ? toOrderFileTable(this.loadedOrderFileText.value()) : null,
   );
+
+  readonly orderCounts = computed(() => {
+    const orderFileTable = this.orderFileTable();
+    return orderFileTable ? toOrderCounts(orderFileTable) : null;
+  });
 
   readonly questionsWithAnswers = computed(() => {
     const orderFileState = this.orderFileState();
@@ -242,6 +260,19 @@ function toOrderFileTable(orderFileText: string): OrderFileTable {
   });
 
   return { columnNames, orders };
+}
+
+function toOrderCounts({ columnNames, orders }: OrderFileTable): OrderCounts {
+  const actualDateIndex = columnNames.indexOf(ACTUAL_DATE_COLUMN_NAME);
+  const deliveredOrderCount = orders.filter(
+    (order) => (order[actualDateIndex] ?? '').trim() !== '',
+  ).length;
+
+  return {
+    orderCount: orders.length,
+    deliveredOrderCount,
+    openOrderCount: orders.length - deliveredOrderCount,
+  };
 }
 
 function toFailedQuestionState(error: unknown): QuestionState {
