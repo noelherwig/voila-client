@@ -68,24 +68,6 @@ describe('AnswerCard', () => {
     });
   });
 
-  describe('Order counts', () => {
-    it('should show the delivered orders of the answer', async () => {
-      await renderCard({ deliveredOrderCount: 100 });
-
-      expect(
-        within(screen.getByRole('group', { name: 'Geleverd' })).getByText('100'),
-      ).toBeInTheDocument();
-    });
-
-    it('should show the late orders of the answer', async () => {
-      await renderCard({ lateOrderCount: 19 });
-
-      expect(
-        within(screen.getByRole('group', { name: 'Te laat' })).getByText('19'),
-      ).toBeInTheDocument();
-    });
-  });
-
   describe('Chart', () => {
     it('should show the groups of the answer in a chart with the name of the card', async () => {
       await renderCard();
@@ -113,14 +95,12 @@ async function renderCard(
   inputs: {
     answeredQuestion?: AnsweredQuestion;
     deliveredOrderCount?: number;
-    lateOrderCount?: number;
   } = {},
 ) {
   await render(AnswerCard, {
     inputs: {
       answeredQuestion: inputs.answeredQuestion ?? LATE_ORDERS_PER_BRANCH,
       deliveredOrderCount: inputs.deliveredOrderCount ?? 100,
-      lateOrderCount: inputs.lateOrderCount ?? 19,
     },
   });
 }

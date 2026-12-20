@@ -93,7 +93,7 @@ describe('OrderAnalysisBoard', () => {
       expect(within(explanation).getByText('12 open orders tellen niet mee')).toBeInTheDocument();
     });
 
-    it('should show the choice of the agent and the order counts in the answer card', async () => {
+    it('should show the choice of the agent in the answer card', async () => {
       const user = userEvent.setup();
       await renderBoard();
       await user.upload(getOrderFileInput(), createFile('orders.csv'));
@@ -106,12 +106,6 @@ describe('OrderAnalysisBoard', () => {
 
       expect(
         within(answerCard).getByText('AI-assistent koos: aantal te laat per vestiging'),
-      ).toBeInTheDocument();
-      expect(
-        within(within(answerCard).getByRole('group', { name: 'Geleverd' })).getByText('90'),
-      ).toBeInTheDocument();
-      expect(
-        within(within(answerCard).getByRole('group', { name: 'Te laat' })).getByText('15'),
       ).toBeInTheDocument();
     });
 

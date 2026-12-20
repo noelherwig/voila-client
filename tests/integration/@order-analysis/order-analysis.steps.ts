@@ -231,14 +231,6 @@ Then('I see the choice {string}', async ({ page }, choice: string) => {
   await expect(getAnswerCard(page).getByText(choice, { exact: true })).toBeVisible();
 });
 
-Then(
-  'the answer card shows {string} with {int}',
-  async ({ page }, tileName: string, orderCount: number) => {
-    const tile = getAnswerCard(page).getByRole('group', { name: tileName });
-    await expect(tile.getByText(orderCount.toString(), { exact: true })).toBeVisible();
-  },
-);
-
 Then('the first bar of the chart is {string}', async ({ page }, groupName: string) => {
   await expect(getChartTable(page).getByRole('rowheader').first()).toHaveText(groupName);
 });

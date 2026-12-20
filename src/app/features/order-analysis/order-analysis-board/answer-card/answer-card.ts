@@ -10,8 +10,7 @@ import { LateOrderChart } from './late-order-chart/late-order-chart';
 
 /**
  * Shows an answered question in one card: the metric and the grouping as the heading, the choice of
- * the agent, the delivered orders and the late orders of the answer, the chart and the explanation
- * of the calculation.
+ * the agent, the chart and the explanation of the calculation.
  */
 @Component({
   selector: 'app-answer-card',
@@ -22,7 +21,6 @@ import { LateOrderChart } from './late-order-chart/late-order-chart';
 export class AnswerCard {
   readonly answeredQuestion = input.required<AnsweredQuestion>();
   readonly deliveredOrderCount = input.required<number>();
-  readonly lateOrderCount = input.required<number>();
 
   private readonly metricTexts = computed(() => METRIC_TEXTS[this.answeredQuestion().metric]);
   private readonly groupingTexts = computed(() => GROUPING_TEXTS[this.answeredQuestion().groupBy]);

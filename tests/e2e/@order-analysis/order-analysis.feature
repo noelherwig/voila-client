@@ -14,7 +14,6 @@ Feature: Order analysis with the real server
     And the chart shows "Zwolle" with 4 late orders
     And the first bar of the chart is "Utrecht"
     And I see the choice "AI-assistent koos: aantal te laat per vestiging"
-    And the answer card shows "Te laat" with 19
     And the explanation shows "100 geleverde orders tellen mee"
     And the explanation shows "12 open orders tellen niet mee"
     When I ask "En bij welke vestiging is het percentage te late leveringen het hoogst?"
