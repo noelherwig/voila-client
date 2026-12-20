@@ -48,5 +48,12 @@
         [openOrderCount]="answeredQuestion.openOrderCount"
       />
     }
+
+    @if (conversation.unsupportedQuestion(); as unsupportedQuestion) {
+      <app-missing-data-explanation
+        [missingData]="unsupportedQuestion.missingData"
+        [explanation]="unsupportedQuestion.explanation"
+      />
+    }
   }
 </div>

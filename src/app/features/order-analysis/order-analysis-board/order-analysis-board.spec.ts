@@ -4,7 +4,12 @@ import { LOCAL_STORAGE } from '@shared/browser-tokens';
 import { render, screen, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { FakeStorage } from '@testing/fake-storage';
-import { type Answer, type AnsweredQuestion, type AskRequest } from '@open-api/voila-server';
+import {
+  type Answer,
+  type AnsweredQuestion,
+  type AskRequest,
+  type UnsupportedQuestion,
+} from '@open-api/voila-server';
 import { type Observable, of } from 'rxjs';
 import { OrderAnalysisApi } from '../order-analysis-api';
 import { OrderAnalysisBoard } from './order-analysis-board';
@@ -33,6 +38,15 @@ const LATE_PERCENTAGE_PER_BRANCH: AnsweredQuestion = {
   ],
   openOrderCount: 12,
   explanation: 'Zwolle heeft het hoogste percentage te late orders.',
+};
+
+const REVENUE_QUESTION = 'Wat is de omzet per vestiging?';
+
+const MISSING_REVENUE: UnsupportedQuestion = {
+  status: 'unsupported',
+  missingData: ['omzet per order'],
+  explanation:
+    'Deze vraag kan ik niet beantwoorden met dit bestand. Er ontbreekt: omzet per order.',
 };
 
 describe('OrderAnalysisBoard', () => {
@@ -189,6 +203,25 @@ describe('OrderAnalysisBoard', () => {
       expect(within(explanation).getByText(LATE_ORDERS_PER_BRANCH.explanation)).toBeInTheDocument();
       expect(within(explanation).getByText('90 geleverde orders tellen mee')).toBeInTheDocument();
       expect(within(explanation).getByText('12 open orders tellen niet mee')).toBeInTheDocument();
+    });
+
+    it('should show the missing data and the explanation in place of a chart', async () => {
+      const user = userEvent.setup();
+      await renderBoard({ storedAccessCode: 'obvious-fake-access-code', answer: MISSING_REVENUE });
+      await user.upload(screen.getByLabelText('CSV-bestand kiezen'), createFile('orders.csv'));
+      await user.type(screen.getByLabelText('Typ je vraag'), REVENUE_QUESTION);
+
+      await user.click(screen.getByRole('button', { name: 'Vraag stellen' }));
+      const unsupportedQuestion = await screen.findByRole('region', {
+        name: 'Niet te beantwoorden',
+      });
+
+      expect(within(unsupportedQuestion).getByText('omzet per order')).toBeInTheDocument();
+      expect(
+        within(unsupportedQuestion).getByText(MISSING_REVENUE.explanation),
+      ).toBeInTheDocument();
+      expect(screen.queryByRole('figure')).not.toBeInTheDocument();
+      expect(screen.queryByRole('region', { name: 'Uitleg' })).not.toBeInTheDocument();
     });
 
     it('should ask for an order file when the user asks a question without one', async () => {

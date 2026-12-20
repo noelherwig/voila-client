@@ -258,10 +258,19 @@ describe('Conversation', () => {
       pendingAnswers[0]?.error(new Error('The server failed.'));
 
       expect(conversation.answeredQuestion()).toBeNull();
+      expect(conversation.unsupportedQuestion()).toBeNull();
       expect(conversation.isOrderFileMissing()).toBe(false);
     });
+  });
 
-    it('should show no answered question for an unsupported question', async () => {
+  describe('Unsupported question', () => {
+    it('should have no unsupported answer at the start', () => {
+      const { conversation } = createConversation();
+
+      expect(conversation.unsupportedQuestion()).toBeNull();
+    });
+
+    it('should keep the unsupported answer of the server without an answered question', async () => {
       const { conversation, pendingAnswers } = createConversation();
       conversation.selectOrderFile(createFile('orders.csv'));
       conversation.askQuestion('Welke vestiging heeft de meeste omzet?');
@@ -269,7 +278,31 @@ describe('Conversation', () => {
 
       pendingAnswers[0]?.next(REVENUE_QUESTION);
 
+      expect(conversation.unsupportedQuestion()).toEqual(REVENUE_QUESTION);
       expect(conversation.answeredQuestion()).toBeNull();
+    });
+
+    it('should show no unsupported answer for an answered question', async () => {
+      const { conversation } = await createAnsweredConversation();
+
+      expect(conversation.unsupportedQuestion()).toBeNull();
+    });
+
+    it('should hide the unsupported answer while it asks a new question', async () => {
+      const { conversation } = await createUnsupportedConversation();
+
+      conversation.askQuestion(QUESTION);
+      await waitForFileRead();
+
+      expect(conversation.unsupportedQuestion()).toBeNull();
+    });
+
+    it('should remove the unsupported answer when the user selects a new order file', async () => {
+      const { conversation } = await createUnsupportedConversation();
+
+      conversation.selectOrderFile(createFile('other-orders.csv'));
+
+      expect(conversation.unsupportedQuestion()).toBeNull();
     });
   });
 
@@ -398,6 +431,16 @@ async function createAnsweredConversation() {
   conversationParts.conversation.askQuestion(QUESTION);
   await waitForFileRead();
   conversationParts.pendingAnswers[0]?.next(LATE_ORDERS_PER_BRANCH);
+
+  return conversationParts;
+}
+
+async function createUnsupportedConversation() {
+  const conversationParts = createConversation();
+  conversationParts.conversation.selectOrderFile(createFile('orders.csv'));
+  conversationParts.conversation.askQuestion('Welke vestiging heeft de meeste omzet?');
+  await waitForFileRead();
+  conversationParts.pendingAnswers[0]?.next(REVENUE_QUESTION);
 
   return conversationParts;
 }

@@ -187,3 +187,46 @@ Feature: Order analysis
       When I select the order file "other-orders.csv"
       Then I do not see the earlier questions
       And the page has no accessibility violations
+
+  Rule: Show the missing data
+    The order file cannot answer some questions, for example about the revenue. The app then shows
+    the missing data and the explanation of the server, without a chart.
+
+    Scenario: Show the missing data for an unsupported question
+      Given I open the dashboard
+      And I saved the access code "obvious-fake-access-code"
+      And the server answers that the revenue is missing
+      When I select the order file "orders.csv"
+      And I ask "Wat is de omzet per vestiging?"
+      Then I see the missing data "omzet per order"
+      And the page has no accessibility violations
+
+    Scenario: Show the explanation of an unsupported question
+      Given I open the dashboard
+      And I saved the access code "obvious-fake-access-code"
+      And the server answers that the revenue is missing
+      When I select the order file "orders.csv"
+      And I ask "Wat is de omzet per vestiging?"
+      Then I see the explanation of the unsupported question
+      And the page has no accessibility violations
+
+    Scenario: Show no chart for an unsupported question
+      Given I open the dashboard
+      And I saved the access code "obvious-fake-access-code"
+      And the server answers with the late orders per branch
+      And I asked "Welke vestiging heeft de meeste orders te laat geleverd?" about the order file "orders.csv"
+      And the server answers that the revenue is missing
+      When I ask "Wat is de omzet per vestiging?"
+      Then I see that the question cannot be answered
+      And I do not see a chart
+      And the page has no accessibility violations
+
+    Scenario: Show only the explanation when the server names no missing data
+      Given I open the dashboard
+      And I saved the access code "obvious-fake-access-code"
+      And the server answers that unknown data is missing
+      When I select the order file "orders.csv"
+      And I ask "Wat is de omzet per vestiging?"
+      Then I see that the question cannot be answered
+      And I do not see a list of missing data
+      And the page has no accessibility violations
