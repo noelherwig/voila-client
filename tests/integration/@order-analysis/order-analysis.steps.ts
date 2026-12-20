@@ -1,4 +1,4 @@
-import type { AnsweredQuestion, ErrorBody } from '@open-api/voila-server';
+import type { AnsweredQuestion, AskRequest, ErrorBody } from '@open-api/voila-server';
 import { expect, Given, type Page, selectOrderFile, Then, When } from '../../fixtures';
 
 /** A small order file. The fixed answers of the server do not depend on its content. */
@@ -25,13 +25,13 @@ const LATE_PERCENTAGE_PER_BRANCH: AnsweredQuestion = {
   metric: 'late_percentage',
   groupBy: 'vestiging',
   groups: [
-    { name: 'Zwolle', lateCount: 3, deliveredCount: 12, latePercentage: 25 },
-    { name: 'Eindhoven', lateCount: 4, deliveredCount: 20, latePercentage: 20 },
-    { name: 'Utrecht', lateCount: 6, deliveredCount: 40, latePercentage: 15 },
+    { name: 'Zwolle', lateCount: 4, deliveredCount: 10, latePercentage: 40 },
+    { name: 'Eindhoven', lateCount: 6, deliveredCount: 30, latePercentage: 20 },
+    { name: 'Utrecht', lateCount: 9, deliveredCount: 60, latePercentage: 15 },
   ],
   openOrderCount: 12,
   explanation:
-    'Ik heb per vestiging het percentage te late leveringen berekend. De vestiging Zwolle heeft het hoogste percentage: 25,0% (3 van 12 leveringen).',
+    'Ik heb per vestiging het percentage te late leveringen berekend. De vestiging Zwolle heeft het hoogste percentage: 40,0% (4 van 10 leveringen).',
 };
 
 /** The answer of the server to a wrong access code. */
@@ -71,9 +71,17 @@ Given('the server rejects the access code', async ({ page }) => {
   );
 });
 
+Given(
+  'I asked {string} about the order file {string}',
+  async ({ page }, question: string, fileName: string) => {
+    await selectOrderFile(page, fileName, ORDER_FILE_CONTENT);
+    await askQuestion(page, question);
+    await expect(getEarlierQuestionList(page).getByText(question, { exact: true })).toBeVisible();
+  },
+);
+
 When('I ask {string}', async ({ page }, question: string) => {
-  await page.getByLabel('Typ je vraag', { exact: true }).fill(question);
-  await page.getByRole('button', { name: 'Vraag stellen' }).click();
+  await askQuestion(page, question);
 });
 
 Then('I see the order file {string}', async ({ page }, fileName: string) => {
@@ -122,6 +130,28 @@ Then('the first bar of the chart is {string}', async ({ page }, groupName: strin
   await expect(getChartTable(page).getByRole('rowheader').first()).toHaveText(groupName);
 });
 
+Then('I see the earlier question {string}', async ({ page }, question: string) => {
+  await expect(getEarlierQuestionList(page).getByText(question, { exact: true })).toBeVisible();
+});
+
+Then('I do not see the earlier questions', async ({ page }) => {
+  await expect(getEarlierQuestionList(page)).toBeHidden();
+});
+
+Then(
+  'the server receives {string} as an earlier question',
+  async ({ page }, earlierQuestion: string) => {
+    await expect
+      .poll(async () => (await getLastAskRequest(page))?.earlierQuestions)
+      .toEqual([earlierQuestion]);
+  },
+);
+
+async function askQuestion(page: Page, question: string): Promise<void> {
+  await page.getByLabel('Typ je vraag', { exact: true }).fill(question);
+  await page.getByRole('button', { name: 'Vraag stellen' }).click();
+}
+
 async function removeOrderFile(page: Page): Promise<void> {
   await page.getByRole('button', { name: 'CSV-bestand verwijderen' }).click();
 }
@@ -138,4 +168,16 @@ function getChartTable(page: Page) {
 
 function getCalculationExplanation(page: Page) {
   return page.getByRole('region', { name: 'Uitleg' });
+}
+
+function getEarlierQuestionList(page: Page) {
+  return page.getByRole('region', { name: 'Eerdere vragen' });
+}
+
+// The fixed answers come from `page.route`, so the steps read the request body from the page.
+async function getLastAskRequest(page: Page): Promise<AskRequest | undefined> {
+  const askRequests = (await page.requests()).filter((request) =>
+    request.url().endsWith('/api/ask'),
+  );
+  return askRequests.at(-1)?.postDataJSON() as AskRequest | undefined;
 }

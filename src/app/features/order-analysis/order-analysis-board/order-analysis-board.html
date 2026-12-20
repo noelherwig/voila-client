@@ -26,6 +26,10 @@
       (orderFileRemoved)="conversation.removeOrderFile()"
     />
 
+    @if (conversation.hasEarlierQuestions()) {
+      <app-earlier-question-list [earlierQuestions]="conversation.earlierQuestions()" />
+    }
+
     <app-question-form
       [isOrderFileMissing]="conversation.isOrderFileMissing()"
       (questionAsked)="conversation.askQuestion($event)"

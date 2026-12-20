@@ -94,7 +94,7 @@ Feature: Order analysis
       And the server answers with the late percentage per branch
       When I select the order file "orders.csv"
       And I ask "En bij welke vestiging is het percentage te late leveringen het hoogst?"
-      Then the chart shows "Zwolle" with 25%
+      Then the chart shows "Zwolle" with 40%
       And the page has no accessibility violations
 
     Scenario: Show the order count with each percentage
@@ -103,7 +103,7 @@ Feature: Order analysis
       And the server answers with the late percentage per branch
       When I select the order file "orders.csv"
       And I ask "En bij welke vestiging is het percentage te late leveringen het hoogst?"
-      Then the chart shows "3 van 12 orders" for "Zwolle"
+      Then the chart shows "4 van 10 orders" for "Zwolle"
       And the page has no accessibility violations
 
     Scenario: Show the branch with the highest percentage at the top
@@ -144,4 +144,46 @@ Feature: Order analysis
       When I select the order file "orders.csv"
       And I ask "Welke vestiging heeft de meeste orders te laat geleverd?"
       Then the explanation shows "100 geleverde orders tellen mee"
+      And the page has no accessibility violations
+
+  Rule: Ask a follow-up question
+    The app keeps the order file after an answer. It sends the earlier questions with each new
+    question and shows them. A new order file starts a new conversation.
+
+    Scenario: Ask a follow-up question without a second upload
+      Given I open the dashboard
+      And I saved the access code "obvious-fake-access-code"
+      And the server answers with the late orders per branch
+      And I asked "Welke vestiging heeft de meeste orders te laat geleverd?" about the order file "orders.csv"
+      And the server answers with the late percentage per branch
+      When I ask "En bij welke vestiging is het percentage te late leveringen het hoogst?"
+      Then the chart shows "Zwolle" with 40%
+      And the page has no accessibility violations
+
+    Scenario: Send the earlier questions with a follow-up question
+      Given I open the dashboard
+      And I saved the access code "obvious-fake-access-code"
+      And the server answers with the late orders per branch
+      And I asked "Welke vestiging heeft de meeste orders te laat geleverd?" about the order file "orders.csv"
+      And the server answers with the late percentage per branch
+      When I ask "En bij welke vestiging is het percentage te late leveringen het hoogst?"
+      Then the server receives "Welke vestiging heeft de meeste orders te laat geleverd?" as an earlier question
+      And the page has no accessibility violations
+
+    Scenario: Show the earlier questions
+      Given I open the dashboard
+      And I saved the access code "obvious-fake-access-code"
+      And the server answers with the late orders per branch
+      When I select the order file "orders.csv"
+      And I ask "Welke vestiging heeft de meeste orders te laat geleverd?"
+      Then I see the earlier question "Welke vestiging heeft de meeste orders te laat geleverd?"
+      And the page has no accessibility violations
+
+    Scenario: Start a new conversation with a new order file
+      Given I open the dashboard
+      And I saved the access code "obvious-fake-access-code"
+      And the server answers with the late orders per branch
+      And I asked "Welke vestiging heeft de meeste orders te laat geleverd?" about the order file "orders.csv"
+      When I select the order file "other-orders.csv"
+      Then I do not see the earlier questions
       And the page has no accessibility violations

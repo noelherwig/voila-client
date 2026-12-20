@@ -241,6 +241,42 @@ describe('OrderAnalysisBoard', () => {
       expect(screen.getByRole('alert')).toHaveTextContent('Kies een CSV-bestand.');
     });
   });
+
+  describe('Earlier questions', () => {
+    it('should show no earlier questions before the user asks a question', async () => {
+      await renderBoard({ storedAccessCode: 'obvious-fake-access-code' });
+
+      expect(screen.queryByRole('region', { name: 'Eerdere vragen' })).not.toBeInTheDocument();
+    });
+
+    it('should show the question in the earlier questions after its answer', async () => {
+      const user = userEvent.setup();
+      await renderBoard({ storedAccessCode: 'obvious-fake-access-code' });
+      await user.upload(screen.getByLabelText('CSV-bestand kiezen'), createFile('orders.csv'));
+      await user.type(screen.getByLabelText('Typ je vraag'), QUESTION);
+
+      await user.click(screen.getByRole('button', { name: 'Vraag stellen' }));
+      const earlierQuestions = await screen.findByRole('region', { name: 'Eerdere vragen' });
+
+      expect(within(earlierQuestions).getByRole('listitem')).toHaveTextContent(QUESTION);
+    });
+
+    it('should hide the earlier questions after the user selects a new order file', async () => {
+      const user = userEvent.setup();
+      await renderBoard({ storedAccessCode: 'obvious-fake-access-code' });
+      await user.upload(screen.getByLabelText('CSV-bestand kiezen'), createFile('orders.csv'));
+      await user.type(screen.getByLabelText('Typ je vraag'), QUESTION);
+      await user.click(screen.getByRole('button', { name: 'Vraag stellen' }));
+      await screen.findByRole('region', { name: 'Eerdere vragen' });
+
+      await user.upload(
+        screen.getByLabelText('CSV-bestand kiezen'),
+        createFile('other-orders.csv'),
+      );
+
+      expect(screen.queryByRole('region', { name: 'Eerdere vragen' })).not.toBeInTheDocument();
+    });
+  });
 });
 
 async function renderBoard(options: { storedAccessCode?: string; answer?: Answer } = {}) {
