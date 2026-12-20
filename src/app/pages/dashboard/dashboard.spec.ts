@@ -11,7 +11,7 @@ describe('Dashboard', () => {
   it('should show the order analysis', async () => {
     await renderDashboard();
 
-    expect(screen.getByLabelText('CSV-bestand kiezen')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'CSV-bestand kiezen' })).toBeInTheDocument();
   });
 });
 

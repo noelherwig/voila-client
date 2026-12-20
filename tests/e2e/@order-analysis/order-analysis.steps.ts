@@ -18,7 +18,7 @@ Given('I logged in with the access code of the server', async ({ page }) => {
 
   await page.getByLabel('Toegangscode', { exact: true }).fill(accessCode);
   await page.getByRole('button', { name: 'Inloggen' }).click();
-  await expect(page.getByLabel('CSV-bestand kiezen')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'CSV-bestand kiezen' })).toBeVisible();
 });
 
 When('I select the demo order file', async ({ page }) => {

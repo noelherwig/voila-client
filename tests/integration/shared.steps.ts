@@ -11,7 +11,7 @@ Given('I open the page {string}', async ({ page }, path: string) => {
 Given('I logged in with the access code {string}', async ({ page }, accessCode: string) => {
   await page.getByLabel('Toegangscode', { exact: true }).fill(accessCode);
   await page.getByRole('button', { name: 'Inloggen' }).click();
-  await expect(page.getByLabel('CSV-bestand kiezen')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'CSV-bestand kiezen' })).toBeVisible();
 });
 
 When('I follow the link {string}', async ({ page }, name: string) => {
@@ -34,8 +34,8 @@ Then('I see the message {string}', async ({ page }, message: string) => {
   await expect(page.getByRole('alert')).toHaveText(message);
 });
 
-Then('I see the field {string}', async ({ page }, label: string) => {
-  await expect(page.getByLabel(label, { exact: true })).toBeVisible();
+Then('I see the button {string}', async ({ page }, name: string) => {
+  await expect(page.getByRole('button', { name, exact: true })).toBeVisible();
 });
 
 Then('the main heading is {string}', async ({ page }, text: string) => {

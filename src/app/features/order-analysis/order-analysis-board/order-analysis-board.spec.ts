@@ -51,7 +51,7 @@ describe('OrderAnalysisBoard', () => {
     it('should show the late orders of the answer in the chart', async () => {
       const user = userEvent.setup();
       const { askSpy } = await renderBoard();
-      await user.upload(screen.getByLabelText('CSV-bestand kiezen'), createFile('orders.csv'));
+      await user.upload(getOrderFileInput(), createFile('orders.csv'));
       await user.type(screen.getByLabelText('Typ je vraag'), QUESTION);
 
       await user.click(screen.getByRole('button', { name: 'Vraag stellen' }));
@@ -68,7 +68,7 @@ describe('OrderAnalysisBoard', () => {
       await renderBoard({
         answer: LATE_PERCENTAGE_PER_BRANCH,
       });
-      await user.upload(screen.getByLabelText('CSV-bestand kiezen'), createFile('orders.csv'));
+      await user.upload(getOrderFileInput(), createFile('orders.csv'));
       await user.type(screen.getByLabelText('Typ je vraag'), QUESTION);
 
       await user.click(screen.getByRole('button', { name: 'Vraag stellen' }));
@@ -82,7 +82,7 @@ describe('OrderAnalysisBoard', () => {
     it('should explain the calculation of the answer under the chart', async () => {
       const user = userEvent.setup();
       await renderBoard();
-      await user.upload(screen.getByLabelText('CSV-bestand kiezen'), createFile('orders.csv'));
+      await user.upload(getOrderFileInput(), createFile('orders.csv'));
       await user.type(screen.getByLabelText('Typ je vraag'), QUESTION);
 
       await user.click(screen.getByRole('button', { name: 'Vraag stellen' }));
@@ -96,7 +96,7 @@ describe('OrderAnalysisBoard', () => {
     it('should show the missing data and the explanation in place of a chart', async () => {
       const user = userEvent.setup();
       await renderBoard({ answer: MISSING_REVENUE });
-      await user.upload(screen.getByLabelText('CSV-bestand kiezen'), createFile('orders.csv'));
+      await user.upload(getOrderFileInput(), createFile('orders.csv'));
       await user.type(screen.getByLabelText('Typ je vraag'), REVENUE_QUESTION);
 
       await user.click(screen.getByRole('button', { name: 'Vraag stellen' }));
@@ -134,7 +134,7 @@ describe('OrderAnalysisBoard', () => {
             }),
         ),
       });
-      await user.upload(screen.getByLabelText('CSV-bestand kiezen'), createFile('orders.csv'));
+      await user.upload(getOrderFileInput(), createFile('orders.csv'));
       await user.type(screen.getByLabelText('Typ je vraag'), QUESTION);
 
       await user.click(screen.getByRole('button', { name: 'Vraag stellen' }));
@@ -148,7 +148,7 @@ describe('OrderAnalysisBoard', () => {
     it('should disable the button "Vraag stellen" while the question waits', async () => {
       const user = userEvent.setup();
       await renderBoard({ serverAnswer: NEVER });
-      await user.upload(screen.getByLabelText('CSV-bestand kiezen'), createFile('orders.csv'));
+      await user.upload(getOrderFileInput(), createFile('orders.csv'));
       await user.type(screen.getByLabelText('Typ je vraag'), QUESTION);
 
       await user.click(screen.getByRole('button', { name: 'Vraag stellen' }));
@@ -176,7 +176,7 @@ describe('OrderAnalysisBoard', () => {
     it('should show that the server starts when the answer is slow', async () => {
       const user = userEvent.setup({ advanceTimers: (delay) => vi.advanceTimersByTime(delay) });
       await renderBoard({ serverAnswer: NEVER });
-      await user.upload(screen.getByLabelText('CSV-bestand kiezen'), createFile('orders.csv'));
+      await user.upload(getOrderFileInput(), createFile('orders.csv'));
       await user.type(screen.getByLabelText('Typ je vraag'), QUESTION);
       await user.click(screen.getByRole('button', { name: 'Vraag stellen' }));
 
@@ -192,7 +192,7 @@ describe('OrderAnalysisBoard', () => {
       const user = userEvent.setup();
       await renderBoard();
 
-      await user.upload(screen.getByLabelText('CSV-bestand kiezen'), createFile('orders.csv'));
+      await user.upload(getOrderFileInput(), createFile('orders.csv'));
 
       expect(screen.getByRole('group', { name: 'Gekozen CSV-bestand' })).toHaveTextContent(
         'orders.csv',
@@ -202,7 +202,7 @@ describe('OrderAnalysisBoard', () => {
     it('should hide the order file after the user removes it', async () => {
       const user = userEvent.setup();
       await renderBoard();
-      await user.upload(screen.getByLabelText('CSV-bestand kiezen'), createFile('orders.csv'));
+      await user.upload(getOrderFileInput(), createFile('orders.csv'));
 
       await user.click(screen.getByRole('button', { name: 'CSV-bestand verwijderen' }));
 
@@ -214,7 +214,7 @@ describe('OrderAnalysisBoard', () => {
       const user = userEvent.setup({ applyAccept: false });
       await renderBoard();
 
-      await user.upload(screen.getByLabelText('CSV-bestand kiezen'), createFile('orders.xlsx'));
+      await user.upload(getOrderFileInput(), createFile('orders.xlsx'));
 
       expect(screen.getByRole('alert')).toHaveTextContent('Kies een CSV-bestand.');
     });
@@ -230,7 +230,7 @@ describe('OrderAnalysisBoard', () => {
     it('should show the question in the earlier questions after its answer', async () => {
       const user = userEvent.setup();
       await renderBoard();
-      await user.upload(screen.getByLabelText('CSV-bestand kiezen'), createFile('orders.csv'));
+      await user.upload(getOrderFileInput(), createFile('orders.csv'));
       await user.type(screen.getByLabelText('Typ je vraag'), QUESTION);
 
       await user.click(screen.getByRole('button', { name: 'Vraag stellen' }));
@@ -239,18 +239,15 @@ describe('OrderAnalysisBoard', () => {
       expect(within(earlierQuestions).getByRole('listitem')).toHaveTextContent(QUESTION);
     });
 
-    it('should hide the earlier questions after the user selects a new order file', async () => {
+    it('should hide the earlier questions after the user removes the order file', async () => {
       const user = userEvent.setup();
       await renderBoard();
-      await user.upload(screen.getByLabelText('CSV-bestand kiezen'), createFile('orders.csv'));
+      await user.upload(getOrderFileInput(), createFile('orders.csv'));
       await user.type(screen.getByLabelText('Typ je vraag'), QUESTION);
       await user.click(screen.getByRole('button', { name: 'Vraag stellen' }));
       await screen.findByRole('region', { name: 'Eerdere vragen' });
 
-      await user.upload(
-        screen.getByLabelText('CSV-bestand kiezen'),
-        createFile('other-orders.csv'),
-      );
+      await user.click(screen.getByRole('button', { name: 'CSV-bestand verwijderen' }));
 
       expect(screen.queryByRole('region', { name: 'Eerdere vragen' })).not.toBeInTheDocument();
     });
@@ -267,6 +264,10 @@ async function renderBoard(options: { answer?: Answer; serverAnswer?: Observable
   });
 
   return { askSpy };
+}
+
+function getOrderFileInput(): HTMLInputElement {
+  return screen.getByTestId('order-file-input');
 }
 
 function createFile(fileName: string): File {
