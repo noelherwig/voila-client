@@ -1,16 +1,23 @@
 import { computed, Service, signal } from '@angular/core';
 
+/** State of the order file: no file, a selected CSV file or a rejected file. */
+type OrderFileState =
+  { status: 'none' } | { status: 'selected'; file: File } | { status: 'rejected' };
+
 /**
  * Keeps the state of one conversation about an order file. The parent `OrderAnalysisBoard`
  * provides it, so each board has its own conversation.
  */
 @Service({ autoProvided: false })
 export class Conversation {
-  private readonly selectedOrderFile = signal<File | null>(null);
-  private readonly isSelectedFileRejected = signal(false);
+  private readonly orderFileState = signal<OrderFileState>({ status: 'none' });
 
-  readonly orderFileName = computed(() => this.selectedOrderFile()?.name ?? null);
-  readonly isOrderFileRejected = this.isSelectedFileRejected.asReadonly();
+  readonly orderFileName = computed(() => {
+    const orderFileState = this.orderFileState();
+    return orderFileState.status === 'selected' ? orderFileState.file.name : null;
+  });
+
+  readonly isOrderFileRejected = computed(() => this.orderFileState().status === 'rejected');
 
   /**
    * Selects the order file. The service rejects a file that does not end in ".csv". A rejected
@@ -19,15 +26,14 @@ export class Conversation {
    * @param file The file that the user selects.
    */
   selectOrderFile(file: File): void {
-    const isFileAccepted = isCsvFile(file);
-    this.selectedOrderFile.set(isFileAccepted ? file : null);
-    this.isSelectedFileRejected.set(!isFileAccepted);
+    this.orderFileState.set(
+      isCsvFile(file) ? { status: 'selected', file } : { status: 'rejected' },
+    );
   }
 
   /** Removes the order file and the message about a rejected file. */
   removeOrderFile(): void {
-    this.selectedOrderFile.set(null);
-    this.isSelectedFileRejected.set(false);
+    this.orderFileState.set({ status: 'none' });
   }
 }
 

@@ -154,6 +154,12 @@ state, so no state stays after the parent closes.
 - The service loads all data of the feature. This includes the data that the user does not
   change, for example the drivers.
 - The service combines the data for the children, for example `deliveries` with their late status.
+- Keep each writable signal private in the service. Show the state with `computed` or
+  `asReadonly()`.
+- Model states that exclude each other as one union type with a `status` field. Do not use
+  separate booleans for them.
+- An example is `OrderFileState` in `Conversation`: no file, a selected file or a rejected file.
+  The type makes a selected and rejected file impossible.
 - The parent reads the signals and passes their values to the inputs of the children.
 - The parent calls the service from the outputs of the children.
 - Test the logic in the spec of the service. The spec of the parent tests the wiring.
