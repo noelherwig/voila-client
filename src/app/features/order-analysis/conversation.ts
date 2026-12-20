@@ -49,7 +49,7 @@ type QuestionState =
   | { status: 'none' }
   | { status: 'orderFileMissing' }
   | { status: 'asking'; isAnswerSlow: boolean }
-  | { status: 'answered'; answer: Answer }
+  | { status: 'answered'; question: string; answer: Answer }
   | { status: 'failed'; questionError: QuestionError };
 
 /** The time after which the service marks an answer as slow. The server can then be starting. */
@@ -111,12 +111,14 @@ export class Conversation {
     return questionState.status === 'failed' ? questionState.questionError : null;
   });
 
-  readonly answeredQuestion = computed(() => {
+  readonly questionWithAnswer = computed(() => {
     const questionState = this.questionState();
     return questionState.status === 'answered' && questionState.answer.status === 'answered'
-      ? questionState.answer
+      ? { question: questionState.question, answeredQuestion: questionState.answer }
       : null;
   });
+
+  readonly answeredQuestion = computed(() => this.questionWithAnswer()?.answeredQuestion ?? null);
 
   readonly unsupportedQuestion = computed(() => {
     const questionState = this.questionState();
@@ -196,7 +198,7 @@ export class Conversation {
             ...orderFileState,
             earlierQuestions: [...earlierQuestions, question],
           });
-          this.questionState.set({ status: 'answered', answer });
+          this.questionState.set({ status: 'answered', question, answer });
         },
         // The error interceptor logs the error.
         error: (error: unknown) => this.questionState.set(toFailedQuestionState(error)),

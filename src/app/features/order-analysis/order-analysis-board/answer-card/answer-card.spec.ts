@@ -2,6 +2,8 @@ import { render, screen, within } from '@testing-library/angular';
 import { type AnsweredQuestion } from '@open-api/voila-server';
 import { AnswerCard } from './answer-card';
 
+const QUESTION = 'Welke vestiging heeft de meeste orders te laat geleverd?';
+
 const LATE_ORDERS_PER_BRANCH: AnsweredQuestion = {
   status: 'answered',
   metric: 'late_count',
@@ -30,23 +32,11 @@ const LATE_PERCENTAGE_PER_CARRIER: AnsweredQuestion = {
 
 describe('AnswerCard', () => {
   describe('Heading', () => {
-    it('should name the card after the late count per branch', async () => {
+    it('should show the question as the heading of the card', async () => {
       await renderCard();
 
-      expect(
-        screen.getByRole('heading', { level: 2, name: 'Aantal te late orders per vestiging' }),
-      ).toBeInTheDocument();
-      expect(
-        screen.getByRole('region', { name: 'Aantal te late orders per vestiging' }),
-      ).toBeInTheDocument();
-    });
-
-    it('should name the card after the late percentage per carrier', async () => {
-      await renderCard({ answeredQuestion: LATE_PERCENTAGE_PER_CARRIER });
-
-      expect(
-        screen.getByRole('heading', { level: 2, name: 'Percentage te late orders per vervoerder' }),
-      ).toBeInTheDocument();
+      expect(screen.getByRole('heading', { level: 2, name: QUESTION })).toBeInTheDocument();
+      expect(screen.getByRole('region', { name: QUESTION })).toBeInTheDocument();
     });
   });
 
@@ -69,24 +59,66 @@ describe('AnswerCard', () => {
   });
 
   describe('Chart', () => {
-    it('should show the groups of the answer in a chart with the name of the card', async () => {
+    it('should name the chart after the late count per branch', async () => {
       await renderCard();
 
       const chart = screen.getByRole('figure', { name: 'Aantal te late orders per vestiging' });
 
       expect(within(chart).getByRole('rowheader', { name: 'Utrecht' })).toBeInTheDocument();
     });
+
+    it('should name the chart after the late percentage per carrier', async () => {
+      await renderCard({ answeredQuestion: LATE_PERCENTAGE_PER_CARRIER });
+
+      expect(
+        screen.getByRole('figure', { name: 'Percentage te late orders per vervoerder' }),
+      ).toBeInTheDocument();
+    });
+  });
+
+  describe('Order counts', () => {
+    it('should show the delivered orders that count and the open orders that do not count', async () => {
+      await renderCard({ deliveredOrderCount: 100 });
+
+      expect(
+        screen.getByText('Op basis van 100 geleverde orders. 12 open orders tellen niet mee.'),
+      ).toBeInTheDocument();
+    });
+
+    it('should use the singular form for one delivered order and one open order', async () => {
+      await renderCard({
+        answeredQuestion: { ...LATE_ORDERS_PER_BRANCH, openOrderCount: 1 },
+        deliveredOrderCount: 1,
+      });
+
+      expect(
+        screen.getByText('Op basis van 1 geleverde order. 1 open order telt niet mee.'),
+      ).toBeInTheDocument();
+    });
+
+    it('should use the plural form for no delivered orders', async () => {
+      await renderCard({ deliveredOrderCount: 0 });
+
+      expect(screen.getByText(/^Op basis van 0 geleverde orders\./)).toBeInTheDocument();
+    });
+
+    it('should hide the open orders when the order file has none', async () => {
+      await renderCard({
+        answeredQuestion: { ...LATE_ORDERS_PER_BRANCH, openOrderCount: 0 },
+        deliveredOrderCount: 100,
+      });
+
+      expect(screen.getByText('Op basis van 100 geleverde orders.')).toBeInTheDocument();
+    });
   });
 
   describe('Explanation', () => {
-    it('should show the explanation and the order counts of the calculation', async () => {
-      await renderCard({ deliveredOrderCount: 100 });
+    it('should show the explanation of the server under the heading "Uitleg"', async () => {
+      await renderCard();
 
       const explanation = screen.getByRole('region', { name: 'Uitleg' });
 
       expect(within(explanation).getByText(LATE_ORDERS_PER_BRANCH.explanation)).toBeInTheDocument();
-      expect(within(explanation).getByText('100 geleverde orders tellen mee')).toBeInTheDocument();
-      expect(within(explanation).getByText('12 open orders tellen niet mee')).toBeInTheDocument();
     });
   });
 });
@@ -99,6 +131,7 @@ async function renderCard(
 ) {
   await render(AnswerCard, {
     inputs: {
+      question: QUESTION,
       answeredQuestion: inputs.answeredQuestion ?? LATE_ORDERS_PER_BRANCH,
       deliveredOrderCount: inputs.deliveredOrderCount ?? 100,
     },

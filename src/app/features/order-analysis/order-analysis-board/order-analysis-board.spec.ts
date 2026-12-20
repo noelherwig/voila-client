@@ -89,20 +89,19 @@ describe('OrderAnalysisBoard', () => {
       const explanation = await screen.findByRole('region', { name: 'Uitleg' });
 
       expect(within(explanation).getByText(LATE_ORDERS_PER_BRANCH.explanation)).toBeInTheDocument();
-      expect(within(explanation).getByText('90 geleverde orders tellen mee')).toBeInTheDocument();
-      expect(within(explanation).getByText('12 open orders tellen niet mee')).toBeInTheDocument();
+      expect(
+        screen.getByText('Op basis van 90 geleverde orders. 12 open orders tellen niet mee.'),
+      ).toBeInTheDocument();
     });
 
-    it('should show the choice of the agent in the answer card', async () => {
+    it('should show the question and the choice of the agent in the answer card', async () => {
       const user = userEvent.setup();
       await renderBoard();
       await user.upload(getOrderFileInput(), createFile('orders.csv'));
       await user.type(screen.getByLabelText('Typ je vraag'), QUESTION);
 
       await user.click(screen.getByRole('button', { name: 'Vraag stellen' }));
-      const answerCard = await screen.findByRole('region', {
-        name: 'Aantal te late orders per vestiging',
-      });
+      const answerCard = await screen.findByRole('region', { name: QUESTION });
 
       expect(
         within(answerCard).getByText('AI-assistent koos: aantal te laat per vestiging'),

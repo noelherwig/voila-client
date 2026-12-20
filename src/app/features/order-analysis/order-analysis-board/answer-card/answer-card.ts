@@ -9,8 +9,9 @@ import { CalculationExplanation } from './calculation-explanation/calculation-ex
 import { LateOrderChart } from './late-order-chart/late-order-chart';
 
 /**
- * Shows an answered question in one card: the metric and the grouping as the heading, the choice of
- * the agent, the chart and the explanation of the calculation.
+ * Shows an answered question in one card: the question as the heading, the choice of the agent, the
+ * chart, the orders that count and the explanation of the calculation. The heading and the choice
+ * together show how the agent read the question.
  */
 @Component({
   selector: 'app-answer-card',
@@ -19,6 +20,7 @@ import { LateOrderChart } from './late-order-chart/late-order-chart';
   templateUrl: './answer-card.html',
 })
 export class AnswerCard {
+  readonly question = input.required<string>();
   readonly answeredQuestion = input.required<AnsweredQuestion>();
   readonly deliveredOrderCount = input.required<number>();
 
@@ -32,4 +34,17 @@ export class AnswerCard {
   protected readonly choiceName = computed(
     () => `${this.metricTexts().choiceName} per ${this.groupingTexts().groupName}`,
   );
+
+  protected readonly orderCountNote = computed(() => {
+    const deliveredOrderText = `Op basis van ${toCountText(this.deliveredOrderCount(), 'geleverde order', 'geleverde orders')}.`;
+    const openOrderCount = this.answeredQuestion().openOrderCount;
+
+    return openOrderCount === 0
+      ? deliveredOrderText
+      : `${deliveredOrderText} ${toCountText(openOrderCount, 'open order telt', 'open orders tellen')} niet mee.`;
+  });
+}
+
+function toCountText(orderCount: number, singularText: string, pluralText: string): string {
+  return `${orderCount.toString()} ${orderCount === 1 ? singularText : pluralText}`;
 }

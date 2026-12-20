@@ -25,9 +25,10 @@
     <app-question-error-message [questionError]="questionError" />
   }
 
-  @if (conversation.answeredQuestion(); as answeredQuestion) {
+  @if (conversation.questionWithAnswer(); as questionWithAnswer) {
     <app-answer-card
-      [answeredQuestion]="answeredQuestion"
+      [question]="questionWithAnswer.question"
+      [answeredQuestion]="questionWithAnswer.answeredQuestion"
       [deliveredOrderCount]="conversation.deliveredOrderCount()"
     />
   }

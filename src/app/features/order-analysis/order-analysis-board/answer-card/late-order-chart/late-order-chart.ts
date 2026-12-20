@@ -16,7 +16,7 @@ const AXIS_HEIGHT_PX = 64;
 /** The room to the right of the bars for the longest bar label of each metric. */
 const BAR_LABEL_WIDTHS_PX: Record<Metric, number> = {
   late_count: 32,
-  late_percentage: 176,
+  late_percentage: 120,
 };
 
 /** The Dutch format of a percentage: "33,3" or "25". The server rounds to one decimal. */
@@ -34,8 +34,9 @@ interface ChartRow {
 /**
  * Shows the metric of each group in a horizontal bar chart: the late count or the late percentage.
  * The late percentage also shows the late orders and the delivered orders. The first group is at
- * the top. A table with the same groups is the text alternative for screen readers. The parent
- * shows the caption as its heading, so the chart only uses it as the accessible name.
+ * the top. A table with the same groups is the text alternative for screen readers. The chart
+ * uses the caption only as its accessible name. The chart is static: each bar shows its value, so
+ * the chart has no hover, no keyboard focus and no focus ring.
  */
 @Component({
   selector: 'app-late-order-chart',
@@ -81,6 +82,7 @@ export class LateOrderChart {
           y: { scale: scaleBand },
         },
         margin: { right: BAR_LABEL_WIDTHS_PX[this.metric()] },
+        focus: false,
         theme: HLM_CHART_THEME,
       }),
     };
@@ -101,13 +103,13 @@ function toChartRow(group: Group, metric: Metric): ChartRow {
   }
 
   const valueText = `${PERCENTAGE_FORMAT.format(group.latePercentage)}%`;
-  const orderCountText = `${group.lateCount.toString()} van ${group.deliveredCount.toString()} orders`;
+  const lateOfDeliveredText = `${group.lateCount.toString()} van ${group.deliveredCount.toString()}`;
 
   return {
     name: group.name,
     value: group.latePercentage,
     valueText,
-    orderCountText,
-    barLabel: `${valueText} · ${orderCountText}`,
+    orderCountText: `${lateOfDeliveredText} orders`,
+    barLabel: `${valueText} (${lateOfDeliveredText})`,
   };
 }

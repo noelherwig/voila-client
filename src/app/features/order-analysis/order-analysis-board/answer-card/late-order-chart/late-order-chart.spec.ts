@@ -41,6 +41,14 @@ describe('LateOrderChart', () => {
     });
   });
 
+  describe('Static chart', () => {
+    it('should keep the drawn chart out of the tab order, because each bar shows its value', async () => {
+      await renderChart();
+
+      expect(screen.getByRole('img')).toHaveAttribute('tabindex', '-1');
+    });
+  });
+
   describe('Groups', () => {
     it('should show the late count of each group', async () => {
       await renderChart();
@@ -117,9 +125,7 @@ describe('LateOrderChart', () => {
     it('should show the late percentage and the order count next to each bar', async () => {
       await renderChart({ metric: 'late_percentage', groups: BRANCH_GROUPS_BY_PERCENTAGE });
 
-      expect(
-        within(screen.getByRole('img')).getByText('25% · 3 van 12 orders'),
-      ).toBeInTheDocument();
+      expect(within(screen.getByRole('img')).getByText('25% (3 van 12)')).toBeInTheDocument();
     });
 
     it('should show no order count column for the late count', async () => {

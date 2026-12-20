@@ -1,7 +1,7 @@
 <section hlmCard class="gap-0 py-0" aria-labelledby="answer-card-heading">
   <hlm-card-header class="justify-items-start gap-3 border-b py-5 [.border-b]:pb-5">
     <h2 hlmCardTitle id="answer-card-heading" class="text-lg font-semibold">
-      {{ caption() }}
+      {{ question() }}
     </h2>
     <p hlmBadge variant="secondary">
       <ng-icon name="lucideSparkles" aria-hidden="true" />
@@ -9,20 +9,17 @@
     </p>
   </hlm-card-header>
 
-  <div hlmCardContent class="py-6">
+  <div hlmCardContent class="flex flex-col gap-4 py-6">
     <app-late-order-chart
       [caption]="caption()"
       [groups]="answeredQuestion().groups"
       [groupBy]="answeredQuestion().groupBy"
       [metric]="answeredQuestion().metric"
     />
+    <p class="text-sm text-muted-foreground">{{ orderCountNote() }}</p>
   </div>
 
   <hlm-card-footer class="border-t bg-muted/50 py-5 [.border-t]:pt-5">
-    <app-calculation-explanation
-      [explanation]="answeredQuestion().explanation"
-      [deliveredOrderCount]="deliveredOrderCount()"
-      [openOrderCount]="answeredQuestion().openOrderCount"
-    />
+    <app-calculation-explanation [explanation]="answeredQuestion().explanation" />
   </hlm-card-footer>
 </section>

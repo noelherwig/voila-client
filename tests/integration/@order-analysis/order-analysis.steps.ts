@@ -223,8 +223,12 @@ Then('I see the explanation of the answer', async ({ page }) => {
   await expect(getCalculationExplanation(page)).toContainText(LATE_ORDERS_PER_BRANCH.explanation);
 });
 
-Then('the explanation shows {string}', async ({ page }, text: string) => {
-  await expect(getCalculationExplanation(page).getByText(text, { exact: true })).toBeVisible();
+Then('the answer card shows {string}', async ({ page }, text: string) => {
+  await expect(getAnswerCard(page).getByText(text, { exact: true })).toBeVisible();
+});
+
+Then('the answer card has the heading {string}', async ({ page }, heading: string) => {
+  await expect(getAnswerCard(page).getByRole('heading', { level: 2 })).toHaveText(heading);
 });
 
 Then('I see the choice {string}', async ({ page }, choice: string) => {
@@ -321,7 +325,7 @@ function getSelectedOrderFile(page: Page) {
 }
 
 function getAnswerCard(page: Page) {
-  return page.getByRole('region', { name: / te late orders per / });
+  return page.getByRole('region').filter({ has: getChart(page) });
 }
 
 function getOrderTable(page: Page) {
