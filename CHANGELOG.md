@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.9.0](https://github.com/noelherwig/voila-client/compare/v0.8.0...v0.9.0) (2026-12-20)
+
+
+### Features
+
+* replace the access code form with a login page ([#53](https://github.com/noelherwig/voila-client/issues/53)) ([3069be2](https://github.com/noelherwig/voila-client/commit/3069be2b0f063185170adea1c7cc62d7f19d70af))
+
 ## [0.8.0](https://github.com/noelherwig/voila-client/compare/v0.7.0...v0.8.0) (2026-12-20)
 
 
