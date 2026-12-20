@@ -1,0 +1,66 @@
+<div
+  role="group"
+  aria-label="Gekozen CSV-bestand"
+  class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
+>
+  <div class="flex min-w-0 flex-col gap-0.5">
+    <span class="truncate font-medium">{{ orderFileName() }}</span>
+    @if (orderCountsText(); as orderCountsText) {
+      <span class="text-sm text-muted-foreground">{{ orderCountsText }}</span>
+    }
+  </div>
+
+  <div class="flex shrink-0 items-center gap-1">
+    <hlm-sheet [side]="sheetSide()">
+      <button hlmSheetTrigger hlmBtn variant="outline" size="sm" type="button">
+        <ng-icon name="lucideTable" aria-hidden="true" />
+        Orders bekijken
+      </button>
+      <hlm-sheet-content
+        *hlmSheetPortal="let ctx"
+        closeLabel="Sluiten"
+        class="data-[side=bottom]:max-h-[85vh] data-[side=right]:w-full data-[side=right]:sm:max-w-3xl"
+      >
+        <hlm-sheet-header>
+          <h2 hlmSheetTitle>Orders</h2>
+        </hlm-sheet-header>
+        <div class="min-h-0 flex-1 overflow-y-auto px-4 pb-4">
+          @if (orderFileTable(); as orderFileTable) {
+            <app-order-table
+              [columnNames]="orderFileTable.columnNames"
+              [orders]="orderFileTable.orders"
+            />
+          }
+        </div>
+      </hlm-sheet-content>
+    </hlm-sheet>
+
+    <button
+      hlmBtn
+      variant="ghost"
+      size="icon-sm"
+      type="button"
+      aria-label="CSV-bestand verwijderen"
+      (click)="removeOrderFile()"
+    >
+      <ng-icon name="lucideX" aria-hidden="true" />
+    </button>
+  </div>
+</div>
+
+<hlm-alert-dialog (closed)="emitConfirmedRemoval($event)">
+  <hlm-alert-dialog-content *hlmAlertDialogPortal="let ctx">
+    <hlm-alert-dialog-header>
+      <h2 hlmAlertDialogTitle>CSV-bestand verwijderen?</h2>
+      <p hlmAlertDialogDescription>
+        De vragen en antwoorden over {{ orderFileName() }} verdwijnen ook.
+      </p>
+    </hlm-alert-dialog-header>
+    <hlm-alert-dialog-footer>
+      <button hlmAlertDialogCancel>Annuleren</button>
+      <button hlmAlertDialogAction variant="destructive" (click)="confirmRemoval()">
+        Verwijderen
+      </button>
+    </hlm-alert-dialog-footer>
+  </hlm-alert-dialog-content>
+</hlm-alert-dialog>
