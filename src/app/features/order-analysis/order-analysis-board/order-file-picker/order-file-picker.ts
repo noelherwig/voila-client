@@ -36,7 +36,6 @@ export class OrderFilePicker {
   readonly orderFileSelected = output<File>();
   readonly orderFileRemoved = output();
 
-  // The input is hidden: the button opens its file chooser. The unit specs find it by a test ID.
   private readonly fileInput = viewChild.required<ElementRef<HTMLInputElement>>('fileInput');
   private readonly chooseFileButton = viewChild<ElementRef<HTMLButtonElement>>('chooseFileButton');
 
@@ -49,7 +48,8 @@ export class OrderFilePicker {
   protected removeOrderFile(): void {
     this.orderFileRemoved.emit();
     this.fileInput().nativeElement.value = '';
-    // The remove button disappears after a removal. Keep the keyboard focus on the picker.
+    // The remove button disappears after a removal. The button "CSV-bestand kiezen" replaces it
+    // only after the next render, so move the keyboard focus then.
     afterNextRender(() => this.chooseFileButton()?.nativeElement.focus(), {
       injector: this.injector,
     });
