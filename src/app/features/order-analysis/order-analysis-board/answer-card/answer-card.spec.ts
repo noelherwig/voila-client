@@ -9,13 +9,14 @@ const LATE_ORDERS_PER_BRANCH: AnsweredQuestion = {
   metric: 'late_count',
   groupBy: 'vestiging',
   groups: [
-    { name: 'Utrecht', lateCount: 9, deliveredCount: 60, latePercentage: 15 },
-    { name: 'Eindhoven', lateCount: 6, deliveredCount: 30, latePercentage: 20 },
-    { name: 'Zwolle', lateCount: 4, deliveredCount: 10, latePercentage: 40 },
+    { name: 'Utrecht', lateCount: 9, deliveredCount: 60, latePercentage: 15, isAnswer: true },
+    { name: 'Eindhoven', lateCount: 6, deliveredCount: 30, latePercentage: 20, isAnswer: false },
+    { name: 'Zwolle', lateCount: 4, deliveredCount: 10, latePercentage: 40, isAnswer: false },
   ],
   openOrderCount: 12,
+  summary: 'Utrecht heeft de meeste te late orders: 9 van 60.',
   explanation:
-    'Ik heb per vestiging het aantal te late leveringen berekend. De vestiging Utrecht heeft de meeste te late leveringen: 9 van 60.',
+    'Per vestiging is het aantal te late orders geteld. Een order is te laat als de werkelijke leverdatum na de beloofde leverdatum ligt.',
 };
 
 const LATE_PERCENTAGE_PER_CARRIER: AnsweredQuestion = {
@@ -23,11 +24,19 @@ const LATE_PERCENTAGE_PER_CARRIER: AnsweredQuestion = {
   metric: 'late_percentage',
   groupBy: 'vervoerder',
   groups: [
-    { name: 'PakketPlus', lateCount: 8, deliveredCount: 39, latePercentage: 20.5 },
-    { name: 'Vlot Transport', lateCount: 6, deliveredCount: 28, latePercentage: 21.4 },
+    { name: 'PakketPlus', lateCount: 8, deliveredCount: 39, latePercentage: 20.5, isAnswer: false },
+    {
+      name: 'Vlot Transport',
+      lateCount: 6,
+      deliveredCount: 28,
+      latePercentage: 21.4,
+      isAnswer: true,
+    },
   ],
   openOrderCount: 12,
-  explanation: 'Ik heb per vervoerder het percentage te late leveringen berekend.',
+  summary: 'Vlot Transport heeft het hoogste percentage te laat: 21,4% (6 van 28 orders).',
+  explanation:
+    'Per vervoerder is het percentage te late orders berekend: de te late orders gedeeld door de geleverde orders van die vervoerder.',
 };
 
 describe('AnswerCard', () => {
@@ -54,6 +63,22 @@ describe('AnswerCard', () => {
 
       expect(
         screen.getByText('AI-assistent koos: percentage te laat per vervoerder'),
+      ).toBeInTheDocument();
+    });
+  });
+
+  describe('Summary', () => {
+    it('should show the summary of the server', async () => {
+      await renderCard();
+
+      expect(screen.getByText(LATE_ORDERS_PER_BRANCH.summary)).toBeInTheDocument();
+    });
+
+    it('should describe the chart with the summary', async () => {
+      await renderCard();
+
+      expect(
+        screen.getByRole('figure', { description: LATE_ORDERS_PER_BRANCH.summary }),
       ).toBeInTheDocument();
     });
   });

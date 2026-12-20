@@ -66,6 +66,11 @@ export interface components {
       lateCount: number;
       deliveredCount: number;
       latePercentage: number;
+      /**
+       * True for each group that answers the question: the highest or the lowest group. A tie gives
+       * more than one answer group. Each group is false when the question asks for no single group.
+       */
+      isAnswer: boolean;
     };
     /** An answer with a group for each branch or carrier, sorted by the metric, highest first. */
     AnsweredQuestion: {
@@ -74,6 +79,9 @@ export interface components {
       groupBy: components['schemas']['GroupBy'];
       groups: components['schemas']['Group'][];
       openOrderCount: number;
+      /** One Dutch sentence with the answer. */
+      summary: string;
+      /** The method of the calculation, in Dutch. It does not give the answer. */
       explanation: string;
     };
     /** An answer to a question that the order file cannot answer. */

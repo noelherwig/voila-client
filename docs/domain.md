@@ -52,21 +52,23 @@ UI. Use one word for each meaning.
 
 ## The conversation
 
-| Code name            | Dutch UI text        | Meaning                                                                                                 |
-| -------------------- | -------------------- | ------------------------------------------------------------------------------------------------------- |
-| question             | vraag                | The text that the user types in Dutch.                                                                  |
-| follow-up question   | vervolgvraag         | A question about the same order file, after an earlier question.                                        |
-| earlier questions    | eerdere vragen       | The questions before the current question, about the same order file.                                   |
-| conversation         | gesprek              | The order file and all questions and answers about it. A new file starts a new one.                     |
-| answer               | antwoord             | The reply of the server to a question: answered or unsupported.                                         |
-| answer card          | —                    | The card of an answered question: the question, the choice of the agent, the chart and the explanation. |
-| choice of the agent  | AI-assistent koos    | The metric and the grouping that the agent chose for a question.                                        |
-| explanation          | uitleg               | The Dutch text of the server that explains the calculation.                                             |
-| unsupported question | niet te beantwoorden | A question that the order file cannot answer, for example about revenue.                                |
-| missing data         | ontbrekende gegevens | The data that the order file needs for an unsupported question.                                         |
-| agent                | AI-assistent         | The Claude agent on the server. It chooses the metric and the grouping.                                 |
-| question error       | foutmelding          | The message when the server gives no answer: its own error, no connection or other.                     |
-| slow answer          | De server start op   | An answer that takes more than 5 seconds. The server can then be starting.                              |
+| Code name            | Dutch UI text        | Meaning                                                                                                                             |
+| -------------------- | -------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| question             | vraag                | The text that the user types in Dutch.                                                                                              |
+| follow-up question   | vervolgvraag         | A question about the same order file, after an earlier question.                                                                    |
+| earlier questions    | eerdere vragen       | The questions before the current question, about the same order file.                                                               |
+| conversation         | gesprek              | The order file and all questions and answers about it. A new file starts a new one.                                                 |
+| answer               | antwoord             | The reply of the server to a question: answered or unsupported.                                                                     |
+| answer card          | —                    | The card of an answered question: the question, the choice of the agent, the summary, the chart and the explanation.                |
+| choice of the agent  | AI-assistent koos    | The metric and the grouping that the agent chose for a question.                                                                    |
+| summary              | —                    | One Dutch sentence of the server with the answer, for example "Zwolle heeft het hoogste percentage te laat: 40% (4 van 10 orders)." |
+| answer group         | —                    | A group that answers the question: the highest or the lowest group. A tie has more than one. The API field is `isAnswer`.           |
+| explanation          | uitleg               | The Dutch text of the server that explains the method of the calculation. It does not give the answer.                              |
+| unsupported question | niet te beantwoorden | A question that the order file cannot answer, for example about revenue.                                                            |
+| missing data         | ontbrekende gegevens | The data that the order file needs for an unsupported question.                                                                     |
+| agent                | AI-assistent         | The Claude agent on the server. It chooses the metric and the grouping.                                                             |
+| question error       | foutmelding          | The message when the server gives no answer: its own error, no connection or other.                                                 |
+| slow answer          | De server start op   | An answer that takes more than 5 seconds. The server can then be starting.                                                          |
 
 ## Access
 
