@@ -231,8 +231,8 @@ checks the other rules.
 - The review does not check any code in `libs/ui`, also not a change in it. The review and the
   tests check how the app uses the components. axe and the integration scenarios check the rendered
   components.
-- A design system that reviews, tests and documents the components can replace this exception
-  later.
+- [ADR-0001](adr/0001-do-not-review-or-unit-test-the-spartan-code-in-libs-ui.md) records the
+  reasons for this exception.
 
 ## Names
 

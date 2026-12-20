@@ -19,4 +19,6 @@ This folder holds the architecture decisions of the project. Each decision is on
 
 <!-- adr-index:start -->
 
+- [ADR-0001](./0001-do-not-review-or-unit-test-the-spartan-code-in-libs-ui.md): Do not review or unit test the Spartan code in libs/ui
+
 <!-- adr-index:end -->
