@@ -4,7 +4,13 @@ import { LogOutButton } from '../auth/log-out-button/log-out-button';
 import { AppLogo } from '../app-logo/app-logo';
 import { ThemeToggle } from '../theme/theme-toggle/theme-toggle';
 
-/** Application frame: skip link, header with the logo and the buttons, and the routed content. */
+/**
+ * Application frame: skip link, header with the logo and the buttons, and the routed content.
+ *
+ * A decorative spotlight shines from the top-left corner, as on the Spartan site. It sits behind
+ * the header and the main content. The gradient fades out inside its box, so no straight edge
+ * shows.
+ */
 @Component({
   selector: 'app-shell',
   imports: [RouterOutlet, AppLogo, LogOutButton, ThemeToggle],
