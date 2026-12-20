@@ -181,11 +181,12 @@ sets its own `title` from `APP_NAME` in `core/app-info.ts`.
 The app gets the browser APIs through `DOCUMENT` and `InjectionToken`s. The rule is in
 [code-style.md](./code-style.md#angular).
 
-| Token                | Location                     | Gives                                                  |
-| -------------------- | ---------------------------- | ------------------------------------------------------ |
-| `WINDOW`             | `shared/browser-tokens.ts`   | The window of the document. It fails without a window. |
-| `LOCAL_STORAGE`      | `shared/browser-tokens.ts`   | The local storage of `WINDOW`                          |
-| `PREFERS_DARK_QUERY` | `core/theme/theme-tokens.ts` | The media query for the dark color scheme of `WINDOW`  |
+| Token                | Location                     | Gives                                                            |
+| -------------------- | ---------------------------- | ---------------------------------------------------------------- |
+| `WINDOW`             | `shared/browser-tokens.ts`   | The window of the document. It fails without a window.           |
+| `LOCAL_STORAGE`      | `shared/browser-tokens.ts`   | The local storage of `WINDOW`                                    |
+| `PREFERS_DARK_QUERY` | `core/theme/theme-tokens.ts` | The media query for the dark color scheme of `WINDOW`            |
+| `TABLET_WIDTH_QUERY` | `shared/browser-tokens.ts`   | The media query for a window with at least the width of a tablet |
 
 - Make a new token from `WINDOW`. Do not read `defaultView` again.
 - Each service keeps its own key in `LOCAL_STORAGE`.

@@ -18,8 +18,13 @@ When('I follow the link {string}', async ({ page }, name: string) => {
   await page.getByRole('link', { name }).click();
 });
 
+// The exact name keeps "Verwijderen" apart from "CSV-bestand verwijderen".
+Given('I chose {string}', async ({ page }, name: string) => {
+  await page.getByRole('button', { name, exact: true }).click();
+});
+
 When('I choose {string}', async ({ page }, name: string) => {
-  await page.getByRole('button', { name }).click();
+  await page.getByRole('button', { name, exact: true }).click();
 });
 
 When('I reload the page', async ({ page }) => {

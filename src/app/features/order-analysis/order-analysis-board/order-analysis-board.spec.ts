@@ -1,5 +1,10 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { render, screen, within } from '@testing-library/angular';
+import { type ComponentFixture } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
+import { TABLET_WIDTH_QUERY } from '@shared/browser-tokens';
+import { HlmSheet } from '@spartan-ng/helm/sheet';
+import { FakeMediaQuery } from '@testing/fake-media-query';
+import { render, screen, waitFor, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import {
   type Answer,
@@ -226,25 +231,47 @@ describe('OrderAnalysisBoard', () => {
   });
 
   describe('Order file', () => {
-    it('should show the name of the selected order file', async () => {
+    it('should show the empty state before the user selects an order file', async () => {
+      await renderBoard();
+
+      expect(screen.getByRole('group', { name: 'Nog geen CSV-bestand' })).toBeInTheDocument();
+    });
+
+    it('should show the order file as the first step of the conversation', async () => {
       const user = userEvent.setup();
       await renderBoard();
 
       await user.upload(getOrderFileInput(), createFile('orders.csv'));
+      const conversationList = screen.getByRole('list', { name: 'Gesprek' });
 
-      expect(screen.getByRole('group', { name: 'Gekozen CSV-bestand' })).toHaveTextContent(
-        'orders.csv',
+      expect(within(conversationList).getAllByRole('listitem')[0]).toContainElement(
+        screen.getByRole('group', { name: 'Gekozen CSV-bestand' }),
       );
     });
 
-    it('should hide the order file after the user removes it', async () => {
+    it('should show the order counts of the selected order file', async () => {
       const user = userEvent.setup();
       await renderBoard();
+
+      await user.upload(
+        getOrderFileInput(),
+        new File(
+          ['order_id,werkelijke_leverdatum\nORD-1001,2026-09-01\nORD-1002,\n'],
+          'orders.csv',
+          { type: 'text/csv' },
+        ),
+      );
+
+      expect(await screen.findByText('2 orders · 1 geleverd · 1 open')).toBeInTheDocument();
+    });
+
+    it('should hide the empty state while an order file is selected', async () => {
+      const user = userEvent.setup();
+      await renderBoard();
+
       await user.upload(getOrderFileInput(), createFile('orders.csv'));
 
-      await user.click(screen.getByRole('button', { name: 'CSV-bestand verwijderen' }));
-
-      expect(screen.queryByRole('group', { name: 'Gekozen CSV-bestand' })).not.toBeInTheDocument();
+      expect(screen.queryByRole('group', { name: 'Nog geen CSV-bestand' })).not.toBeInTheDocument();
     });
 
     it('should show a message for a file that is not a CSV file', async () => {
@@ -258,38 +285,154 @@ describe('OrderAnalysisBoard', () => {
     });
   });
 
-  describe('Orders', () => {
-    it('should show no table of orders before the user selects an order file', async () => {
+  describe('Removal without questions', () => {
+    it('should show the empty state again after a removal', async () => {
+      const user = userEvent.setup();
       await renderBoard();
+      await user.upload(getOrderFileInput(), createFile('orders.csv'));
+
+      await user.click(screen.getByRole('button', { name: 'CSV-bestand verwijderen' }));
+
+      expect(screen.queryByRole('group', { name: 'Gekozen CSV-bestand' })).not.toBeInTheDocument();
+      expect(screen.getByRole('group', { name: 'Nog geen CSV-bestand' })).toBeInTheDocument();
+    });
+
+    it('should move the focus to the button "CSV-bestand kiezen" after a removal', async () => {
+      const user = userEvent.setup();
+      await renderBoard();
+      await user.upload(getOrderFileInput(), createFile('orders.csv'));
+
+      await user.click(screen.getByRole('button', { name: 'CSV-bestand verwijderen' }));
+
+      expect(screen.getByRole('button', { name: 'CSV-bestand kiezen' })).toHaveFocus();
+    });
+  });
+
+  describe('Removal with questions', () => {
+    it('should ask first after an answered question', async () => {
+      const user = userEvent.setup();
+      await renderBoard();
+      await user.upload(getOrderFileInput(), createFile('orders.csv'));
+      await askQuestion(user, QUESTION);
+      await screen.findByRole('region', { name: QUESTION });
+
+      await user.click(screen.getByRole('button', { name: 'CSV-bestand verwijderen' }));
+
+      expect(
+        await screen.findByRole('alertdialog', { name: 'CSV-bestand verwijderen?' }),
+      ).toBeInTheDocument();
+    });
+
+    it('should ask first after an unsupported question', async () => {
+      const user = userEvent.setup();
+      await renderBoard({ answer: MISSING_REVENUE });
+      await user.upload(getOrderFileInput(), createFile('orders.csv'));
+      await askQuestion(user, REVENUE_QUESTION);
+      await screen.findByRole('region', { name: REVENUE_QUESTION });
+
+      await user.click(screen.getByRole('button', { name: 'CSV-bestand verwijderen' }));
+
+      expect(
+        await screen.findByRole('alertdialog', { name: 'CSV-bestand verwijderen?' }),
+      ).toBeInTheDocument();
+    });
+
+    it('should remove the answer cards after the confirmation', async () => {
+      const user = userEvent.setup();
+      await renderBoard();
+      await user.upload(getOrderFileInput(), createFile('orders.csv'));
+      await askQuestion(user, QUESTION);
+      await screen.findByRole('region', { name: QUESTION });
+
+      await removeOrderFileWithQuestions(user);
+
+      expect(screen.queryByRole('region', { name: QUESTION })).not.toBeInTheDocument();
+      expect(screen.getByRole('group', { name: 'Nog geen CSV-bestand' })).toBeInTheDocument();
+    });
+
+    it('should move the focus to the button "CSV-bestand kiezen" after the confirmation', async () => {
+      const user = userEvent.setup();
+      await renderBoard();
+      await user.upload(getOrderFileInput(), createFile('orders.csv'));
+      await askQuestion(user, QUESTION);
+      await screen.findByRole('region', { name: QUESTION });
+
+      await removeOrderFileWithQuestions(user);
+
+      expect(screen.getByRole('button', { name: 'CSV-bestand kiezen' })).toHaveFocus();
+    });
+  });
+
+  describe('Orders', () => {
+    it('should not show the table of orders on the page', async () => {
+      const user = userEvent.setup();
+      await renderBoard();
+
+      await user.upload(getOrderFileInput(), createFile('orders.csv'));
+      await screen.findByText('Geen orders in dit bestand');
 
       expect(screen.queryByRole('table', { name: 'Orders' })).not.toBeInTheDocument();
     });
 
-    it('should show the orders of the selected order file in a table', async () => {
+    it('should show the orders of the selected order file in the panel', async () => {
       const user = userEvent.setup();
       await renderBoard();
-
       await user.upload(
         getOrderFileInput(),
         new File(['vestiging,vervoerder\nUtrecht,BoxKoerier\n'], 'orders.csv', {
           type: 'text/csv',
         }),
       );
-      const orderTable = await screen.findByRole('table', { name: 'Orders' });
+      await screen.findByText('1 order · 0 geleverd · 1 open');
 
-      expect(within(orderTable).getByRole('columnheader', { name: 'Vestiging' })).toBeVisible();
-      expect(within(orderTable).getByRole('cell', { name: 'BoxKoerier' })).toBeVisible();
+      await user.click(screen.getByRole('button', { name: 'Orders bekijken' }));
+      const ordersPanel = await screen.findByRole('dialog', { name: 'Orders' });
+
+      expect(within(ordersPanel).getByRole('cell', { name: 'BoxKoerier' })).toBeInTheDocument();
+    });
+  });
+
+  describe('Panel side', () => {
+    it('should open the panel from the right on a tablet or a desktop', async () => {
+      const user = userEvent.setup();
+      const { fixture } = await renderBoard({ isTabletWidth: true });
+      await user.upload(getOrderFileInput(), createFile('orders.csv'));
+
+      await user.click(screen.getByRole('button', { name: 'Orders bekijken' }));
+      await screen.findByRole('dialog', { name: 'Orders' });
+
+      expect(getOrdersSheet(fixture).sideState()).toBe('right');
     });
 
-    it('should hide the table of orders after the user removes the order file', async () => {
+    it('should open the panel from the bottom on a phone', async () => {
       const user = userEvent.setup();
-      await renderBoard();
+      const { fixture } = await renderBoard({ isTabletWidth: false });
       await user.upload(getOrderFileInput(), createFile('orders.csv'));
-      await screen.findByRole('table', { name: 'Orders' });
 
-      await user.click(screen.getByRole('button', { name: 'CSV-bestand verwijderen' }));
+      await user.click(screen.getByRole('button', { name: 'Orders bekijken' }));
+      await screen.findByRole('dialog', { name: 'Orders' });
 
-      expect(screen.queryByRole('table', { name: 'Orders' })).not.toBeInTheDocument();
+      expect(getOrdersSheet(fixture).sideState()).toBe('bottom');
+    });
+
+    it('should follow a change of the window width', async () => {
+      const user = userEvent.setup();
+      const { fixture, fakeTabletWidthQuery } = await renderBoard({ isTabletWidth: true });
+      await user.upload(getOrderFileInput(), createFile('orders.csv'));
+
+      fakeTabletWidthQuery.change(false);
+      await user.click(screen.getByRole('button', { name: 'Orders bekijken' }));
+      await screen.findByRole('dialog', { name: 'Orders' });
+
+      expect(getOrdersSheet(fixture).sideState()).toBe('bottom');
+    });
+
+    it('should stop listening to the window width after the board closes', async () => {
+      const { fixture, fakeTabletWidthQuery } = await renderBoard();
+
+      fixture.destroy();
+
+      expect(fakeTabletWidthQuery.listenerCount).toBe(0);
     });
   });
 
@@ -314,15 +457,6 @@ describe('OrderAnalysisBoard', () => {
           name: 'Percentage te late orders per vestiging',
         }),
       ).toBeInTheDocument();
-    });
-
-    it('should show no conversation before the first question', async () => {
-      const user = userEvent.setup();
-      await renderBoard();
-
-      await user.upload(getOrderFileInput(), createFile('orders.csv'));
-
-      expect(screen.queryByRole('list', { name: 'Gesprek' })).not.toBeInTheDocument();
     });
 
     it('should show the answer card as a step of the conversation', async () => {
@@ -410,18 +544,6 @@ describe('OrderAnalysisBoard', () => {
       expect(screen.getByRole('region', { name: QUESTION })).toBeInTheDocument();
       expect(screen.queryByRole('region', { name: FOLLOW_UP_QUESTION })).not.toBeInTheDocument();
     });
-
-    it('should remove the answer cards after the user removes the order file', async () => {
-      const user = userEvent.setup();
-      await renderBoard();
-      await user.upload(getOrderFileInput(), createFile('orders.csv'));
-      await askQuestion(user, QUESTION);
-      await screen.findByRole('region', { name: QUESTION });
-
-      await user.click(screen.getByRole('button', { name: 'CSV-bestand verwijderen' }));
-
-      expect(screen.queryByRole('region', { name: QUESTION })).not.toBeInTheDocument();
-    });
   });
 
   describe('New answer', () => {
@@ -446,7 +568,7 @@ describe('OrderAnalysisBoard', () => {
       await askQuestion(user, QUESTION);
       await screen.findByRole('region', { name: QUESTION });
 
-      await user.click(screen.getByRole('button', { name: 'CSV-bestand verwijderen' }));
+      await removeOrderFileWithQuestions(user);
 
       expect(scrollIntoViewSpy).toHaveBeenCalledOnce();
     });
@@ -476,19 +598,38 @@ async function renderBoard(
     answers?: Answer[];
     serverAnswer?: Observable<Answer>;
     serverAnswers?: Observable<Answer>[];
+    isTabletWidth?: boolean;
   } = {},
 ) {
+  const fakeTabletWidthQuery = new FakeMediaQuery(options.isTabletWidth ?? true);
   const serverAnswers = options.serverAnswers ?? options.answers?.map((answer) => of(answer)) ?? [];
   const askSpy = vi.fn<(askRequest: AskRequest) => Observable<Answer>>(
     () =>
       serverAnswers.shift() ?? options.serverAnswer ?? of(options.answer ?? LATE_ORDERS_PER_BRANCH),
   );
 
-  await render(OrderAnalysisBoard, {
-    providers: [{ provide: OrderAnalysisApi, useValue: { ask: askSpy } }],
+  const { fixture } = await render(OrderAnalysisBoard, {
+    providers: [
+      { provide: OrderAnalysisApi, useValue: { ask: askSpy } },
+      { provide: TABLET_WIDTH_QUERY, useValue: fakeTabletWidthQuery },
+    ],
   });
 
-  return { askSpy };
+  return { askSpy, fixture, fakeTabletWidthQuery };
+}
+
+async function removeOrderFileWithQuestions(user: ReturnType<typeof userEvent.setup>) {
+  await user.click(screen.getByRole('button', { name: 'CSV-bestand verwijderen' }));
+  const removeDialog = await screen.findByRole('alertdialog', { name: 'CSV-bestand verwijderen?' });
+  await user.click(within(removeDialog).getByRole('button', { name: 'Verwijderen' }));
+  await waitFor(() => {
+    expect(screen.getByRole('group', { name: 'Nog geen CSV-bestand' })).toBeInTheDocument();
+  });
+}
+
+// The side only changes the layout, which jsdom does not have.
+function getOrdersSheet(fixture: ComponentFixture<OrderAnalysisBoard>): HlmSheet {
+  return fixture.debugElement.query(By.directive(HlmSheet)).injector.get(HlmSheet);
 }
 
 async function askQuestion(user: ReturnType<typeof userEvent.setup>, question: string) {

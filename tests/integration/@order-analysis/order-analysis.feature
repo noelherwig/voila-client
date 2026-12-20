@@ -54,42 +54,17 @@ Feature: Order analysis
       And I do not see an order file
       And the page has no accessibility violations
 
-  Rule: Show the orders of the order file
-    The app shows the orders of the selected order file in a table, with 10 orders on each page.
-    The table shows readable column names and Dutch dates. An empty cell shows a dash.
+  Rule: Show the order file as the first step of the conversation
+    The conversation starts with the order file. The step shows the name of the file and the
+    number of orders, delivered orders and open orders.
 
-    Scenario: Show the first page of orders after a selection
+    Scenario: Show the order counts of the order file
       Given I open the dashboard
       And I logged in with the access code "obvious-fake-access-code"
       When I select the demo order file
-      Then I see the table "Orders" with 10 orders
-      And the table has the columns "Order ID, Vestiging, Vervoerder, Beloofde leverdatum, Werkelijke leverdatum"
-      And the first order in the table is "ORD-1001"
-      And I see the text "Pagina 1 van 12"
-      And the page has no accessibility violations
-
-    Scenario: Show the dates of an order in Dutch
-      Given I open the dashboard
-      And I logged in with the access code "obvious-fake-access-code"
-      When I select the demo order file
-      Then the first order in the table shows "ORD-1001, Eindhoven, BoxKoerier, 1 sep 2026, 1 sep 2026"
-      And the page has no accessibility violations
-
-    Scenario: Show an empty cell for an open order
-      Given I open the dashboard
-      And I logged in with the access code "obvious-fake-access-code"
-      And I selected the demo order file
-      When I choose "Laatste"
-      Then the first order in the table shows "ORD-1111, Eindhoven, Vlot Transport, 5 okt 2026, Leeg"
-      And the page has no accessibility violations
-
-    Scenario: Show the next page of orders
-      Given I open the dashboard
-      And I logged in with the access code "obvious-fake-access-code"
-      And I selected the demo order file
-      When I choose "Volgende"
-      Then the first order in the table is "ORD-1011"
-      And I see the text "Pagina 2 van 12"
+      Then I see the order file "demo-orders.csv"
+      And I see the text "112 orders · 100 geleverd · 12 open"
+      And I do not see the table "Orders"
       And the page has no accessibility violations
 
     Scenario: Show a message for an order file without orders
@@ -99,12 +74,101 @@ Feature: Order analysis
       Then I see the text "Geen orders in dit bestand"
       And the page has no accessibility violations
 
-    Scenario: Remove the table with the order file
+  Rule: Show the orders in a panel
+    The button "Orders bekijken" opens the table of the orders in a panel over the conversation.
+    The table shows 10 orders on each page, readable column names and Dutch dates. An empty cell
+    shows a dash.
+
+    Scenario: Open the orders in a panel
       Given I open the dashboard
       And I logged in with the access code "obvious-fake-access-code"
       And I selected the demo order file
+      When I choose "Orders bekijken"
+      Then I see the dialog "Orders"
+      And I see the table "Orders" with 10 orders
+      And the page has no accessibility violations
+
+    Scenario: Close the panel with the orders
+      Given I open the dashboard
+      And I logged in with the access code "obvious-fake-access-code"
+      And I selected the demo order file
+      And I chose "Orders bekijken"
+      When I choose "Sluiten"
+      Then I do not see the dialog "Orders"
+      And I see the order file "demo-orders.csv"
+      And the page has no accessibility violations
+
+    Scenario: Show the first page of orders in the panel
+      Given I open the dashboard
+      And I logged in with the access code "obvious-fake-access-code"
+      And I selected the demo order file
+      When I choose "Orders bekijken"
+      Then the table has the columns "Order ID, Vestiging, Vervoerder, Beloofde leverdatum, Werkelijke leverdatum"
+      And the first order in the table is "ORD-1001"
+      And I see the text "Pagina 1 van 12"
+      And the page has no accessibility violations
+
+    Scenario: Show the dates of an order in Dutch
+      Given I open the dashboard
+      And I logged in with the access code "obvious-fake-access-code"
+      And I selected the demo order file
+      When I choose "Orders bekijken"
+      Then the first order in the table shows "ORD-1001, Eindhoven, BoxKoerier, 1 sep 2026, 1 sep 2026"
+      And the page has no accessibility violations
+
+    Scenario: Show an empty cell for an open order
+      Given I open the dashboard
+      And I logged in with the access code "obvious-fake-access-code"
+      And I selected the demo order file
+      And I chose "Orders bekijken"
+      When I choose "Laatste"
+      Then the first order in the table shows "ORD-1111, Eindhoven, Vlot Transport, 5 okt 2026, Leeg"
+      And the page has no accessibility violations
+
+    Scenario: Show the next page of orders
+      Given I open the dashboard
+      And I logged in with the access code "obvious-fake-access-code"
+      And I selected the demo order file
+      And I chose "Orders bekijken"
+      When I choose "Volgende"
+      Then the first order in the table is "ORD-1011"
+      And I see the text "Pagina 2 van 12"
+      And the page has no accessibility violations
+
+  Rule: Remove the order file
+    Before the first question, the app removes the order file at once. After a question, the app
+    asks first, because the questions and the answers also disappear.
+
+    Scenario: Ask before the removal of an order file with answers
+      Given I open the dashboard
+      And I logged in with the access code "obvious-fake-access-code"
+      And the server answers with the late orders per branch
+      And I asked "Welke vestiging heeft de meeste orders te laat geleverd?" about the order file "orders.csv"
       When I remove the order file
-      Then I do not see the table "Orders"
+      Then I see the dialog "CSV-bestand verwijderen?"
+      And I see the text "De vragen en antwoorden over orders.csv verdwijnen ook."
+      And the page has no accessibility violations
+
+    Scenario: Keep the conversation after a cancelled removal
+      Given I open the dashboard
+      And I logged in with the access code "obvious-fake-access-code"
+      And the server answers with the late orders per branch
+      And I asked "Welke vestiging heeft de meeste orders te laat geleverd?" about the order file "orders.csv"
+      When I remove the order file
+      And I choose "Annuleren"
+      Then I see the order file "orders.csv"
+      And I see 1 answer card
+      And the page has no accessibility violations
+
+    Scenario: Show the empty state after a confirmed removal
+      Given I open the dashboard
+      And I logged in with the access code "obvious-fake-access-code"
+      And the server answers with the late orders per branch
+      And I asked "Welke vestiging heeft de meeste orders te laat geleverd?" about the order file "orders.csv"
+      When I remove the order file
+      And I choose "Verwijderen"
+      Then I see the text "Nog geen CSV-bestand"
+      And I do not see an answer card
       And the page has no accessibility violations
 
   Rule: Ask a question about an order file
@@ -382,6 +446,7 @@ Feature: Order analysis
       And the server answers with the late orders per branch
       And I asked "Welke vestiging heeft de meeste orders te laat geleverd?" about the order file "orders.csv"
       When I remove the order file
+      And I choose "Verwijderen"
       And I select the order file "other-orders.csv"
       Then I do not see an answer card
       And the page has no accessibility violations

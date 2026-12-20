@@ -1,7 +1,7 @@
 import { Component, computed, input, output, viewChild } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideTable, lucideX } from '@ng-icons/lucide';
-import { HlmAlertDialog, HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
+import { type HlmAlertDialog, HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmSheetImports } from '@spartan-ng/helm/sheet';
 import { type OrderCounts, type OrderFileTable } from '../../conversation';
@@ -30,7 +30,7 @@ export class OrderFileStep {
 
   readonly orderFileRemoved = output();
 
-  private readonly removeDialog = viewChild.required(HlmAlertDialog);
+  private readonly removeDialog = viewChild.required<HlmAlertDialog>('removeDialog');
 
   protected readonly orderCountsText = computed(() => {
     const orderCounts = this.orderCounts();

@@ -20,12 +20,6 @@ describe('OrderFilePicker', () => {
       );
     });
 
-    it('should hide the empty state while an order file is selected', async () => {
-      await renderPicker({ orderFileName: 'orders.csv' });
-
-      expect(screen.queryByRole('group', { name: 'Nog geen CSV-bestand' })).not.toBeInTheDocument();
-    });
-
     it('should open the file chooser when the user chooses the button', async () => {
       const user = userEvent.setup();
       await renderPicker();
@@ -172,61 +166,13 @@ describe('OrderFilePicker', () => {
     });
   });
 
-  describe('Selected order file', () => {
-    it('should show the name of the order file', async () => {
-      await renderPicker({ orderFileName: 'orders.csv' });
+  describe('Focus', () => {
+    it('should move the focus to the button "CSV-bestand kiezen"', async () => {
+      const { fixture } = await render(OrderFilePicker, { inputs: { isOrderFileRejected: false } });
 
-      expect(screen.getByRole('group', { name: 'Gekozen CSV-bestand' })).toHaveTextContent(
-        'orders.csv',
-      );
-    });
-
-    it('should show no order file without a name', async () => {
-      await renderPicker();
-
-      expect(screen.queryByRole('group', { name: 'Gekozen CSV-bestand' })).not.toBeInTheDocument();
-    });
-
-    it('should emit a removal when the user removes the order file', async () => {
-      const user = userEvent.setup();
-      const { orderFileRemovedSpy } = await renderPicker({ orderFileName: 'orders.csv' });
-
-      await user.click(screen.getByRole('button', { name: 'CSV-bestand verwijderen' }));
-
-      expect(orderFileRemovedSpy).toHaveBeenCalledOnce();
-    });
-
-    it('should clear the file input after a removal', async () => {
-      const user = userEvent.setup();
-      await renderPicker({ orderFileName: 'orders.csv' });
-      const fileInput = getFileInput();
-      await user.upload(fileInput, createFile('orders.csv'));
-
-      await user.click(screen.getByRole('button', { name: 'CSV-bestand verwijderen' }));
-
-      expect(fileInput.value).toBe('');
-    });
-
-    it('should move the focus to the button "CSV-bestand kiezen" after a removal', async () => {
-      const user = userEvent.setup();
-      const { fixture } = await render(OrderFilePicker, {
-        inputs: { orderFileName: 'orders.csv', isOrderFileRejected: false },
-        on: { orderFileRemoved: () => fixture.componentRef.setInput('orderFileName', null) },
-      });
-
-      await user.click(screen.getByRole('button', { name: 'CSV-bestand verwijderen' }));
+      fixture.componentInstance.focusChooseFileButton();
 
       expect(screen.getByRole('button', { name: 'CSV-bestand kiezen' })).toHaveFocus();
-    });
-
-    it('should keep the focus when the order file stays after a removal', async () => {
-      const user = userEvent.setup();
-      await renderPicker({ orderFileName: 'orders.csv' });
-      const removeButton = screen.getByRole('button', { name: 'CSV-bestand verwijderen' });
-
-      await user.click(removeButton);
-
-      expect(removeButton).toHaveFocus();
     });
   });
 
@@ -245,21 +191,17 @@ describe('OrderFilePicker', () => {
   });
 });
 
-async function renderPicker(
-  inputs: { orderFileName?: string | null; isOrderFileRejected?: boolean } = {},
-) {
+async function renderPicker(inputs: { isOrderFileRejected?: boolean } = {}) {
   const orderFileSelectedSpy = vi.fn();
-  const orderFileRemovedSpy = vi.fn();
 
   await render(OrderFilePicker, {
     inputs: {
-      orderFileName: inputs.orderFileName ?? null,
       isOrderFileRejected: inputs.isOrderFileRejected ?? false,
     },
-    on: { orderFileSelected: orderFileSelectedSpy, orderFileRemoved: orderFileRemovedSpy },
+    on: { orderFileSelected: orderFileSelectedSpy },
   });
 
-  return { orderFileSelectedSpy, orderFileRemovedSpy };
+  return { orderFileSelectedSpy };
 }
 
 function getDropArea(): HTMLElement {

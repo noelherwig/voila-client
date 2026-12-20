@@ -109,7 +109,7 @@ When('I drop the order file {string}', async ({ page }, fileName: string) => {
 
 Given('I selected the demo order file', async ({ page }) => {
   await selectOrderFile(page, 'demo-orders.csv', readDemoOrderFile());
-  await expect(getOrderTable(page)).toBeVisible();
+  await expect(getSelectedOrderFile(page)).toContainText('112 orders');
 });
 
 When('I select the demo order file', async ({ page }) => {
@@ -362,6 +362,18 @@ Then(
   },
 );
 
+// The panel of the sheet has a fixed position, so the dialog element itself has no size. The
+// title of the dialog shows that the dialog is visible.
+Then('I see the dialog {string}', async ({ page }, name: string) => {
+  await expect(getDialog(page, name).getByRole('heading', { name, exact: true })).toBeVisible();
+});
+
+// A closed dialog leaves the page. The dialog element without a size counts as hidden while it
+// is open, so this step checks that it is gone.
+Then('I do not see the dialog {string}', async ({ page }, name: string) => {
+  await expect(getDialog(page, name)).toHaveCount(0);
+});
+
 Then('I do not see the table {string}', async ({ page }, name: string) => {
   await expect(page.getByRole('table', { name, exact: true })).toBeHidden();
 });
@@ -399,6 +411,13 @@ function getQuestionField(page: Page) {
 
 async function removeOrderFile(page: Page): Promise<void> {
   await page.getByRole('button', { name: 'CSV-bestand verwijderen' }).click();
+}
+
+// The orders panel is a dialog. The question before a removal is an alert dialog.
+function getDialog(page: Page, name: string) {
+  return page
+    .getByRole('dialog', { name, exact: true })
+    .or(page.getByRole('alertdialog', { name, exact: true }));
 }
 
 function getSelectedOrderFile(page: Page) {

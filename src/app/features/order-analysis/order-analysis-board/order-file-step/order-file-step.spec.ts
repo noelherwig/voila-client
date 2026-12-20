@@ -63,6 +63,16 @@ describe('OrderFileStep', () => {
       );
     });
 
+    it('should show no table in the panel while the order file loads', async () => {
+      const user = userEvent.setup();
+      await renderOrderFileStep({ orderFileTable: null });
+
+      await user.click(screen.getByRole('button', { name: 'Orders bekijken' }));
+      const ordersPanel = await screen.findByRole('dialog', { name: 'Orders' });
+
+      expect(within(ordersPanel).queryByRole('table', { name: 'Orders' })).not.toBeInTheDocument();
+    });
+
     it('should show no table before the panel opens', async () => {
       await renderOrderFileStep();
 
@@ -191,6 +201,7 @@ describe('OrderFileStep', () => {
 async function renderOrderFileStep(
   inputs: {
     orderCounts?: OrderCounts | null;
+    orderFileTable?: OrderFileTable | null;
     hasQuestions?: boolean;
     sheetSide?: 'right' | 'bottom';
   } = {},
@@ -201,7 +212,8 @@ async function renderOrderFileStep(
     inputs: {
       orderFileName: 'orders.csv',
       orderCounts: inputs.orderCounts === undefined ? ORDER_COUNTS : inputs.orderCounts,
-      orderFileTable: ORDER_FILE_TABLE,
+      orderFileTable:
+        inputs.orderFileTable === undefined ? ORDER_FILE_TABLE : inputs.orderFileTable,
       hasQuestions: inputs.hasQuestions ?? false,
       sheetSide: inputs.sheetSide ?? 'right',
     },

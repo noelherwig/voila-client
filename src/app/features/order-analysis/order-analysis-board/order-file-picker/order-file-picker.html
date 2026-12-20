@@ -10,64 +10,37 @@
     (change)="emitSelectedFile(fileInput.files)"
   />
 
-  @if (orderFileName(); as selectedFileName) {
-    <div hlmAttachment role="group" aria-label="Gekozen CSV-bestand" class="w-full">
-      <div hlmAttachmentMedia>
-        <ng-icon name="lucideFileSpreadsheet" aria-hidden="true" />
+  <div
+    hlmEmpty
+    role="group"
+    aria-labelledby="order-file-empty-title"
+    class="border transition-colors"
+    [class.border-primary]="isFileOverDropArea()"
+    [class.bg-muted]="isFileOverDropArea()"
+    (dragenter)="trackDragEnter()"
+    (dragleave)="trackDragLeave()"
+    (dragover)="allowDrop($event)"
+    (drop)="emitDroppedFile($event)"
+  >
+    <div hlmEmptyHeader>
+      <div hlmEmptyMedia variant="icon">
+        <ng-icon name="lucideFileUp" aria-hidden="true" />
       </div>
-      <div hlmAttachmentContent>
-        <span hlmAttachmentTitle>{{ selectedFileName }}</span>
-        <span hlmAttachmentDescription>CSV-bestand</span>
-      </div>
-      <div hlmAttachmentActions>
-        <button
-          hlmAttachmentAction
-          aria-label="CSV-bestand verwijderen"
-          (click)="removeOrderFile()"
-        >
-          <ng-icon name="lucideX" aria-hidden="true" />
-        </button>
-      </div>
-    </div>
-  } @else {
-    <div
-      hlmEmpty
-      role="group"
-      aria-labelledby="order-file-empty-title"
-      class="border transition-colors"
-      [class.border-primary]="isFileOverDropArea()"
-      [class.bg-muted]="isFileOverDropArea()"
-      (dragenter)="trackDragEnter()"
-      (dragleave)="trackDragLeave()"
-      (dragover)="allowDrop($event)"
-      (drop)="emitDroppedFile($event)"
-    >
-      <div hlmEmptyHeader>
-        <div hlmEmptyMedia variant="icon">
-          <ng-icon name="lucideFileUp" aria-hidden="true" />
-        </div>
-        <div id="order-file-empty-title" hlmEmptyTitle>Nog geen CSV-bestand</div>
-        <div hlmEmptyDescription class="min-h-[2lh]">
-          @if (isFileOverDropArea()) {
-            Laat het CSV-bestand hier los.
-          } @else {
-            Sleep het CSV-bestand met de orders hierheen, of kies het bestand.
-          }
-        </div>
-      </div>
-      <div hlmEmptyContent>
-        <button
-          #chooseFileButton
-          hlmBtn
-          variant="outline"
-          type="button"
-          (click)="fileInput.click()"
-        >
-          CSV-bestand kiezen
-        </button>
+      <div id="order-file-empty-title" hlmEmptyTitle>Nog geen CSV-bestand</div>
+      <div hlmEmptyDescription class="min-h-[2lh]">
+        @if (isFileOverDropArea()) {
+          Laat het CSV-bestand hier los.
+        } @else {
+          Sleep het CSV-bestand met de orders hierheen, of kies het bestand.
+        }
       </div>
     </div>
-  }
+    <div hlmEmptyContent>
+      <button #chooseFileButton hlmBtn variant="outline" type="button" (click)="fileInput.click()">
+        CSV-bestand kiezen
+      </button>
+    </div>
+  </div>
 
   @if (isOrderFileRejected()) {
     <div hlmAlert variant="destructive">
