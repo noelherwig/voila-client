@@ -219,7 +219,7 @@ The project has three test layers.
 | PR previews   | Each pull request gets a preview at `<pages-url>/pr-preview/pr-<number>/`.                          |
 | Base href     | CI calculates the base href from the repository name with `scripts/pages-base-href.mjs`.            |
 | Deep links    | The build copies `index.html` to `404.html`.                                                        |
-| Releases      | release-please keeps a Release PR open. A merge of that PR makes a version tag and a release.       |
+| Releases      | release-please keeps a Release PR open. Merge it after each slice. The merge makes a release.       |
 | Dependencies  | Dependabot opens weekly grouped updates for npm and GitHub Actions. Nothing merges automatically.   |
 | Repo settings | `scripts/setup-repo.sh` applies the GitHub settings one time for each new repository.               |
 
