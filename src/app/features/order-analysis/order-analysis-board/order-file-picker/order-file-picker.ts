@@ -22,12 +22,11 @@ export class OrderFilePicker {
 
   private readonly fileInput = viewChild.required<ElementRef<HTMLInputElement>>('fileInput');
 
-  // Clear the file input, so the same file gives a change event again after a removal.
-  // The remove button disappears after a removal. Keep the keyboard focus on the picker.
   protected removeOrderFile(): void {
     this.orderFileRemoved.emit();
     const fileInput = this.fileInput().nativeElement;
     fileInput.value = '';
+    // The remove button disappears after a removal. Keep the keyboard focus on the picker.
     fileInput.focus();
   }
 
