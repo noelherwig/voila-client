@@ -6,6 +6,8 @@ export default defineConfig({
     // Restore each vi.spyOn() after each test. A test then does not need cleanup code.
     restoreMocks: true,
     environment: 'jsdom',
+    // Run in a time zone west of UTC. A date that moves to the day before then fails a test.
+    env: { TZ: 'America/Los_Angeles' },
     coverage: {
       provider: 'v8',
       reportsDirectory: 'coverage',

@@ -3,30 +3,109 @@ import userEvent from '@testing-library/user-event';
 import { type Order } from '../../conversation';
 import { OrderTable } from './order-table';
 
-const COLUMN_NAMES = ['order_id', 'vestiging', 'werkelijke_leverdatum'];
+const COLUMN_NAMES = [
+  'order_id',
+  'vestiging',
+  'vervoerder',
+  'beloofde_leverdatum',
+  'werkelijke_leverdatum',
+];
 const ORDERS: Order[] = Array.from({ length: 23 }, (_order, orderIndex) => [
   `ORD-${String(1001 + orderIndex)}`,
   'Utrecht',
+  'BoxKoerier',
   '2026-09-01',
+  '2026-09-02',
 ]);
 
 describe('OrderTable', () => {
   describe('Table', () => {
-    it('should show the table "Orders" with the column names as headers', async () => {
+    it('should show the table "Orders"', async () => {
       await renderOrderTable(ORDERS);
 
       expect(getOrderTable()).toBeInTheDocument();
-      expect(
-        within(getOrderTable())
-          .getAllByRole('columnheader')
-          .map((columnHeader) => columnHeader.textContent.trim()),
-      ).toEqual(COLUMN_NAMES);
     });
 
     it('should show each cell of an order', async () => {
-      await renderOrderTable([['ORD-1112', 'Utrecht', '']]);
+      await renderOrderTable([['ORD-1112', 'Utrecht', 'BoxKoerier', 'onbekend', 'onbekend']]);
 
-      expect(getCellTexts(getOrderRows()[0])).toEqual(['ORD-1112', 'Utrecht', '']);
+      expect(getCellTexts(getOrderRows()[0])).toEqual([
+        'ORD-1112',
+        'Utrecht',
+        'BoxKoerier',
+        'onbekend',
+        'onbekend',
+      ]);
+    });
+  });
+
+  describe('Column names', () => {
+    it('should show the Dutch name of each column of the brief', async () => {
+      await renderOrderTable(ORDERS);
+
+      expect(getColumnHeaderTexts()).toEqual([
+        'Order ID',
+        'Vestiging',
+        'Vervoerder',
+        'Beloofde leverdatum',
+        'Werkelijke leverdatum',
+      ]);
+    });
+
+    it('should show a different column name with spaces and a capital', async () => {
+      await renderOrderTable([['Ja']], ['is_spoed_order']);
+
+      expect(getColumnHeaderTexts()).toEqual(['Is spoed order']);
+    });
+  });
+
+  describe('Dates', () => {
+    it('should show the promised date and the actual date in Dutch', async () => {
+      await renderOrderTable(ORDERS.slice(0, 1));
+
+      expect(getCellTexts(getOrderRows()[0]).slice(3)).toEqual(['1 sep 2026', '2 sep 2026']);
+    });
+
+    it('should show a date on the same day in a time zone west of UTC', async () => {
+      const newYearUtcOffsetMin = new Date(2026, 0, 1).getTimezoneOffset();
+      await renderOrderTable([['ORD-1001', 'Utrecht', 'BoxKoerier', '2026-01-01', '2026-01-01']]);
+
+      const dateCellTexts = getCellTexts(getOrderRows()[0]).slice(3);
+
+      expect(newYearUtcOffsetMin).toBeGreaterThan(0);
+      expect(dateCellTexts).toEqual(['1 jan 2026', '1 jan 2026']);
+    });
+
+    it('should keep the text of a date that does not exist', async () => {
+      await renderOrderTable([['ORD-1001', 'Utrecht', 'BoxKoerier', '2026-02-30', '2026-13-01']]);
+
+      expect(getCellTexts(getOrderRows()[0]).slice(3)).toEqual(['2026-02-30', '2026-13-01']);
+    });
+
+    it('should keep a date in a column that is not a date column', async () => {
+      await renderOrderTable([['2026-09-01']], ['order_id']);
+
+      expect(getCellTexts(getOrderRows()[0])).toEqual(['2026-09-01']);
+    });
+  });
+
+  describe('Empty cells', () => {
+    it('should show "Leeg" for an empty actual date', async () => {
+      await renderOrderTable([['ORD-1111', 'Eindhoven', 'Vlot Transport', '2026-10-05', '']]);
+
+      expect(getFirstOrderCells()[4]).toHaveAccessibleName('Leeg');
+    });
+
+    it('should show "Leeg" for a cell with only spaces in a column that is not a date column', async () => {
+      await renderOrderTable([['ORD-1111', '  ', 'Vlot Transport', '2026-10-05', '2026-10-05']]);
+
+      expect(getFirstOrderCells()[1]).toHaveAccessibleName('Leeg');
+    });
+
+    it('should hide the dash of an empty cell from a screen reader', async () => {
+      await renderOrderTable([['ORD-1111', 'Eindhoven', 'Vlot Transport', '2026-10-05', '']]);
+
+      expect(within(getOrderTable()).getByText('—')).toHaveAttribute('aria-hidden', 'true');
     });
   });
 
@@ -151,12 +230,26 @@ describe('OrderTable', () => {
   });
 });
 
-async function renderOrderTable(orders: readonly Order[]) {
-  return render(OrderTable, { inputs: { columnNames: COLUMN_NAMES, orders } });
+async function renderOrderTable(
+  orders: readonly Order[],
+  columnNames: readonly string[] = COLUMN_NAMES,
+) {
+  return render(OrderTable, { inputs: { columnNames, orders } });
 }
 
 function getOrderTable(): HTMLElement {
   return screen.getByRole('table', { name: 'Orders' });
+}
+
+function getColumnHeaderTexts(): string[] {
+  return within(getOrderTable())
+    .getAllByRole('columnheader')
+    .map((columnHeader) => columnHeader.textContent.trim());
+}
+
+function getFirstOrderCells(): HTMLElement[] {
+  const [firstOrderRow] = getOrderRows();
+  return firstOrderRow === undefined ? [] : within(firstOrderRow).getAllByRole('cell');
 }
 
 function getOrderRows(): HTMLElement[] {
