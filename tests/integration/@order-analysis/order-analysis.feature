@@ -178,8 +178,8 @@ Feature: Order analysis
       And the page has no accessibility violations
 
   Rule: Explain the calculation
-    Under the question, the app shows the explanation of the server. The explanation ends with how
-    many delivered orders count and how many open orders do not count.
+    The card shows the explanation of the server in a muted footer. Under the chart, the card shows
+    how many delivered orders count and how many open orders do not count.
 
     Scenario: Show the explanation of the calculation
       Given I open the dashboard
