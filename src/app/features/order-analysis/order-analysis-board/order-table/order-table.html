@@ -1,0 +1,98 @@
+<div class="flex flex-col gap-4">
+  <div class="overflow-hidden rounded-md border">
+    <div hlmTableContainer>
+      <table hlmTable aria-label="Orders">
+        <thead hlmTHead class="bg-muted">
+          <tr hlmTr>
+            @for (columnLabel of columnLabels(); track $index) {
+              <th hlmTh scope="col">{{ columnLabel }}</th>
+            }
+          </tr>
+        </thead>
+        <tbody hlmTBody>
+          @for (pageOrder of pageOrders(); track pageOrder.id) {
+            <tr hlmTr>
+              @for (orderCell of pageOrder.cells; track $index) {
+                <td hlmTd>
+                  @if (orderCell.isEmpty) {
+                    <span class="text-muted-foreground" aria-hidden="true">—</span>
+                    <span class="sr-only">Leeg</span>
+                  } @else {
+                    {{ orderCell.text }}
+                  }
+                </td>
+              }
+            </tr>
+          } @empty {
+            <tr hlmTr>
+              <td hlmTd class="h-24 text-center" [attr.colspan]="columnNames().length">
+                Geen orders in dit bestand
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  @if (hasOrders()) {
+    <div class="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
+      <span class="text-sm text-muted-foreground">
+        @if (hasOneOrder()) {
+          1 order
+        } @else {
+          {{ orderCount() }} orders
+        }
+      </span>
+      <div class="flex items-center gap-8">
+        <span class="text-sm font-medium">Pagina {{ pageNumber() }} van {{ pageCount() }}</span>
+        <div class="flex gap-1" role="group" aria-label="Pagina's">
+          <button
+            hlmBtn
+            type="button"
+            variant="outline"
+            size="icon-sm"
+            aria-label="Eerste"
+            [disabled]="!canShowPreviousPage()"
+            (click)="showFirstPage()"
+          >
+            <ng-icon name="lucideChevronsLeft" />
+          </button>
+          <button
+            hlmBtn
+            type="button"
+            variant="outline"
+            size="icon-sm"
+            aria-label="Vorige"
+            [disabled]="!canShowPreviousPage()"
+            (click)="showPreviousPage()"
+          >
+            <ng-icon name="lucideChevronLeft" />
+          </button>
+          <button
+            hlmBtn
+            type="button"
+            variant="outline"
+            size="icon-sm"
+            aria-label="Volgende"
+            [disabled]="!canShowNextPage()"
+            (click)="showNextPage()"
+          >
+            <ng-icon name="lucideChevronRight" />
+          </button>
+          <button
+            hlmBtn
+            type="button"
+            variant="outline"
+            size="icon-sm"
+            aria-label="Laatste"
+            [disabled]="!canShowNextPage()"
+            (click)="showLastPage()"
+          >
+            <ng-icon name="lucideChevronsRight" />
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+</div>

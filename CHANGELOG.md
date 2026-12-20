@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.14.0](https://github.com/noelherwig/voila-client/compare/v0.13.0...v0.14.0) (2026-12-20)
+
+
+### Features
+
+* show the orders of the order file in a table ([#73](https://github.com/noelherwig/voila-client/issues/73)) ([5a4c018](https://github.com/noelherwig/voila-client/commit/5a4c018da7ea7e24631dba58c8a2d491ef7437f0))
+
+## [0.13.0](https://github.com/noelherwig/voila-client/compare/v0.12.0...v0.13.0) (2026-12-20)
+
+
+### Features
+
+* show the tagline in the logo and remove the title of the dashboard ([#71](https://github.com/noelherwig/voila-client/issues/71)) ([25ed195](https://github.com/noelherwig/voila-client/commit/25ed195886849ed7652e3000ca955d5935f00107))
+
 ## [0.12.0](https://github.com/noelherwig/voila-client/compare/v0.11.0...v0.12.0) (2026-12-20)
 
 

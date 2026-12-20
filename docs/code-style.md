@@ -156,6 +156,9 @@ state, so no state stays after the parent closes.
 | Service of the parent | Loads the data. Keeps the state and its logic, for example the autosave. | `DeliveryTracker` |
 | Child component       | Shows its inputs and emits outputs. It injects nothing and has no state. | `DeliveryRow`     |
 
+- A child component can keep state that only changes its own UI, when a library needs it. An
+  example is the page state of TanStack Table in `OrderTable`. [ADR-0014](adr/0014-show-the-orders-of-the-order-file-with-tanstack-table.md)
+  records the reasons.
 - Mark the service with `@Service({ autoProvided: false })`.
 - Add the service to `providers` of the parent component. Each parent then has its own instance.
 - Only the parent component injects the service.

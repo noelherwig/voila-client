@@ -4,7 +4,16 @@ import type {
   ErrorBody,
   UnsupportedQuestion,
 } from '@open-api/voila-server';
-import { expect, Given, type Page, selectOrderFile, Then, When } from '../../fixtures';
+import {
+  expect,
+  Given,
+  type Locator,
+  type Page,
+  readDemoOrderFile,
+  selectOrderFile,
+  Then,
+  When,
+} from '../../fixtures';
 
 /** A small order file. The fixed answers of the server do not depend on its content. */
 const ORDER_FILE_CONTENT = 'vestiging,vervoerder,beloofde_leverdatum,werkelijke_leverdatum\n';
@@ -85,6 +94,15 @@ When('I drop the order file {string}', async ({ page }, fileName: string) => {
   await dropArea.dispatchEvent('dragenter', { dataTransfer });
   await dropArea.dispatchEvent('dragover', { dataTransfer });
   await dropArea.dispatchEvent('drop', { dataTransfer });
+});
+
+Given('I selected the demo order file', async ({ page }) => {
+  await selectOrderFile(page, 'demo-orders.csv', readDemoOrderFile());
+  await expect(getOrderTable(page)).toBeVisible();
+});
+
+When('I select the demo order file', async ({ page }) => {
+  await selectOrderFile(page, 'demo-orders.csv', readDemoOrderFile());
 });
 
 Given('I removed the order file', async ({ page }) => {
@@ -258,6 +276,41 @@ Then('I do not see a list of missing data', async ({ page }) => {
   await expect(getUnsupportedQuestion(page).getByRole('list')).toBeHidden();
 });
 
+Then(
+  'I see the table {string} with {int} orders',
+  async ({ page }, name: string, orderCount: number) => {
+    await expect(getOrderRows(page.getByRole('table', { name, exact: true }))).toHaveCount(
+      orderCount,
+    );
+  },
+);
+
+Then('I do not see the table {string}', async ({ page }, name: string) => {
+  await expect(page.getByRole('table', { name, exact: true })).toBeHidden();
+});
+
+Then('the table has the columns {string}', async ({ page }, columnNames: string) => {
+  await expect(getOrderTable(page).getByRole('columnheader')).toHaveText(columnNames.split(', '));
+});
+
+Then('the first order in the table is {string}', async ({ page }, orderId: string) => {
+  await expect(getOrderRows(getOrderTable(page)).first().getByRole('cell').first()).toHaveText(
+    orderId,
+  );
+});
+
+// A screen reader reads the name of each cell. An empty cell has the name "Leeg", not its dash.
+Then('the first order in the table shows {string}', async ({ page }, cellNames: string) => {
+  const expectedCellNames = cellNames.split(', ');
+  const orderCells = getOrderRows(getOrderTable(page)).first().getByRole('cell');
+
+  await expect(orderCells).toHaveCount(expectedCellNames.length);
+
+  for (const [cellIndex, cellName] of expectedCellNames.entries()) {
+    await expect(orderCells.nth(cellIndex)).toHaveAccessibleName(cellName);
+  }
+});
+
 Then('I do not see a chart', async ({ page }) => {
   await expect(getChart(page)).toBeHidden();
 });
@@ -277,6 +330,15 @@ function getSelectedOrderFile(page: Page) {
 
 function getAnswerCard(page: Page) {
   return page.getByRole('region', { name: / te late orders per / });
+}
+
+function getOrderTable(page: Page) {
+  return page.getByRole('table', { name: 'Orders', exact: true });
+}
+
+// The header row has column headers and no cells, so only the rows of the orders remain.
+function getOrderRows(table: Locator) {
+  return table.getByRole('row').filter({ has: table.page().getByRole('cell') });
 }
 
 function getChart(page: Page) {

@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { computed, DestroyRef, inject, Service, signal } from '@angular/core';
+import { computed, DestroyRef, inject, resource, Service, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { from, type Subscription, switchMap, timer } from 'rxjs';
 import { type Answer, type ErrorBody } from '@open-api/voila-server';
@@ -7,12 +7,27 @@ import { OrderAnalysisApi } from './order-analysis-api';
 
 /**
  * State of the order file: no file, a selected CSV file with the earlier questions about it, or a
- * rejected file. The earlier questions belong to the file, so a new file starts without them.
+ * rejected file. The earlier questions belong to the file, so a new file starts without them. The
+ * service reads the text of a selected file one time, for the orders and for each question.
  */
 type OrderFileState =
   | { status: 'none' }
-  | { status: 'selected'; file: File; earlierQuestions: readonly string[] }
+  | {
+      status: 'selected';
+      fileName: string;
+      orderFileText: Promise<string>;
+      earlierQuestions: readonly string[];
+    }
   | { status: 'rejected' };
+
+/** One order of the order file: the text of each cell, in the order of the columns. */
+export type Order = readonly string[];
+
+/** The order file as a table: the column names of the header line and one order for each line. */
+interface OrderFileTable {
+  columnNames: readonly string[];
+  orders: readonly Order[];
+}
 
 /** The earlier questions without a selected order file. */
 const NO_EARLIER_QUESTIONS: readonly string[] = [];
@@ -41,9 +56,9 @@ type QuestionState =
 const SLOW_ANSWER_DELAY_MS = 5000;
 
 /**
- * Keeps the state of one conversation about an order file: the file, the earlier questions and the
- * current question. The parent `OrderAnalysisBoard` provides it, so each board has its own
- * conversation.
+ * Keeps the state of one conversation about an order file: the file, its orders, the earlier
+ * questions and the current question. The parent `OrderAnalysisBoard` provides it, so each board
+ * has its own conversation.
  */
 @Service({ autoProvided: false })
 export class Conversation {
@@ -55,10 +70,24 @@ export class Conversation {
 
   private questionRequest: Subscription | undefined;
 
+  private readonly selectedOrderFileText = computed(() => {
+    const orderFileState = this.orderFileState();
+    return orderFileState.status === 'selected' ? orderFileState.orderFileText : undefined;
+  });
+
+  private readonly loadedOrderFileText = resource({
+    params: () => this.selectedOrderFileText(),
+    loader: ({ params: orderFileText }) => orderFileText,
+  });
+
   readonly orderFileName = computed(() => {
     const orderFileState = this.orderFileState();
-    return orderFileState.status === 'selected' ? orderFileState.file.name : null;
+    return orderFileState.status === 'selected' ? orderFileState.fileName : null;
   });
+
+  readonly orderFileTable = computed(() =>
+    this.loadedOrderFileText.hasValue() ? toOrderFileTable(this.loadedOrderFileText.value()) : null,
+  );
 
   readonly earlierQuestions = computed(() => {
     const orderFileState = this.orderFileState();
@@ -122,7 +151,12 @@ export class Conversation {
   selectOrderFile(file: File): void {
     this.orderFileState.set(
       isCsvFile(file)
-        ? { status: 'selected', file, earlierQuestions: NO_EARLIER_QUESTIONS }
+        ? {
+            status: 'selected',
+            fileName: file.name,
+            orderFileText: file.text(),
+            earlierQuestions: NO_EARLIER_QUESTIONS,
+          }
         : { status: 'rejected' },
     );
     this.clearQuestion();
@@ -156,7 +190,7 @@ export class Conversation {
 
     const { earlierQuestions } = orderFileState;
     this.questionState.set({ status: 'asking', isAnswerSlow: false });
-    this.questionRequest = from(orderFileState.file.text())
+    this.questionRequest = from(orderFileState.orderFileText)
       .pipe(
         switchMap((csv) =>
           this.orderAnalysisApi.ask({ csv, question, earlierQuestions: [...earlierQuestions] }),
@@ -193,6 +227,22 @@ export class Conversation {
 
 function isCsvFile(file: File): boolean {
   return file.name.toLowerCase().endsWith('.csv');
+}
+
+function toOrderFileTable(orderFileText: string): OrderFileTable {
+  const [headerLine, ...orderLines] = orderFileText.split(/\r?\n/).filter((line) => line !== '');
+
+  if (headerLine === undefined) {
+    return { columnNames: [], orders: [] };
+  }
+
+  const columnNames = headerLine.split(',');
+  const orders = orderLines.map((orderLine) => {
+    const cells = orderLine.split(',');
+    return columnNames.map((_columnName, columnIndex) => cells[columnIndex] ?? '');
+  });
+
+  return { columnNames, orders };
 }
 
 function toFailedQuestionState(error: unknown): QuestionState {

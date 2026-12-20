@@ -18,6 +18,10 @@ When('I follow the link {string}', async ({ page }, name: string) => {
   await page.getByRole('link', { name }).click();
 });
 
+When('I choose {string}', async ({ page }, name: string) => {
+  await page.getByRole('button', { name }).click();
+});
+
 When('I reload the page', async ({ page }) => {
   await page.reload();
 });

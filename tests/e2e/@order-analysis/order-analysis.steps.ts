@@ -1,13 +1,4 @@
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
-import { expect, Given, selectOrderFile, When } from '../../fixtures';
-
-/**
- * The fictive orders of the brief: 9 late orders in Utrecht, 6 in Eindhoven and 4 in Zwolle.
- * Zwolle has the highest late percentage: 4 of 10 delivered orders. Playwright runs from the root
- * of the repository.
- */
-const DEMO_ORDER_FILE_PATH = resolve('tests/e2e/demo-orders.csv');
+import { expect, Given, readDemoOrderFile, selectOrderFile, When } from '../../fixtures';
 
 Given('I logged in with the access code of the server', async ({ page }) => {
   const accessCode = process.env['VOILA_ACCESS_CODE'];
@@ -21,14 +12,10 @@ Given('I logged in with the access code of the server', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'CSV-bestand kiezen' })).toBeVisible();
 });
 
-When('I select the demo order file', async ({ page }) => {
-  await selectOrderFile(page, 'demo-orders.csv', readFileSync(DEMO_ORDER_FILE_PATH, 'utf8'));
-});
-
 When(
   'I select the demo order file without the column {string}',
   async ({ page }, columnName: string) => {
-    const demoOrderFileContent = readFileSync(DEMO_ORDER_FILE_PATH, 'utf8');
+    const demoOrderFileContent = readDemoOrderFile();
     await selectOrderFile(
       page,
       `demo-orders-without-${columnName}.csv`,

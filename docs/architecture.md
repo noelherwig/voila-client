@@ -66,7 +66,7 @@ src/
 │   │   ├── login/             login page: the access code form and an image (Login, ADR-0010)
 │   │   └── not-found/         page for the wildcard route (NotFound)
 │   └── features/              domain code: one folder for each area
-│       └── order-analysis/    Conversation (state), OrderAnalysisApi and OrderAnalysisBoard with its children
+│       └── order-analysis/    Conversation (state), OrderAnalysisApi and OrderAnalysisBoard with its children (ADR-0014)
 └── testing/                   test setup and test helpers
 libs/ui/                       generated Spartan helm components (@spartan-ng/helm/<name>)
 tests/                         Playwright BDD features and steps (integration and e2e)
