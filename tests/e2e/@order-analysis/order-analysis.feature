@@ -1,11 +1,16 @@
 Feature: Order analysis with the real server
-  The user asks the three questions of the client about the demo order file. The real server and
-  the agent answer them. The demo order file cannot answer the question about the revenue.
+  The user first selects a file without a required column. The server rejects it before it calls
+  the agent. Then the user asks the three questions of the client about the demo order file. The
+  real server and the agent answer them. The demo order file cannot answer the question about the
+  revenue.
 
   Scenario: Ask the three questions of the client about the demo order file
     # The demo order file has 100 delivered orders and 12 open orders.
     Given I open the dashboard
     And I saved the access code of the server
+    When I select the demo order file without the column "vestiging"
+    And I ask "Welke vestiging heeft de meeste orders te laat geleverd?"
+    Then I see the message "Het bestand mist de kolommen: vestiging."
     When I select the demo order file
     And I ask "Welke vestiging heeft de meeste orders te laat geleverd?"
     Then the chart shows "Utrecht" with 9 late orders
@@ -24,3 +29,4 @@ Feature: Order analysis with the real server
     And I do not see a chart
     And I see the earlier question "En bij welke vestiging is het percentage te late leveringen het hoogst?"
     And the page has no accessibility violations
+

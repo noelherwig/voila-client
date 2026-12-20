@@ -232,34 +232,17 @@ Feature: Order analysis
       And the page has no accessibility violations
 
   Rule: Show errors and slow answers
-    The server can fail or answer slowly. The app shows the Dutch message of the server, or a general
-    message. After 5 seconds, the app tells the user that the server can need a minute to start.
+    The server can fail or answer slowly. The app shows the Dutch message of the server unchanged, or
+    a general message. After 5 seconds, the app tells the user that the server can need a minute to
+    start.
 
-    Scenario: Show the error of an invalid file
-      Given I open the dashboard
-      And I saved the access code "obvious-fake-access-code"
-      And the server answers with the error "Het bestand mist de kolommen: vestiging." and status 400
-      When I select the order file "orders.csv"
-      And I ask "Welke vestiging heeft de meeste orders te laat geleverd?"
-      Then I see the message "Het bestand mist de kolommen: vestiging."
-      And the page has no accessibility violations
-
-    Scenario: Show the error of the rate limit
+    Scenario: Show the message of the server for an error
       Given I open the dashboard
       And I saved the access code "obvious-fake-access-code"
       And the server answers with the error "Te veel vragen. Probeer het over een uur opnieuw." and status 429
       When I select the order file "orders.csv"
       And I ask "Welke vestiging heeft de meeste orders te laat geleverd?"
       Then I see the message "Te veel vragen. Probeer het over een uur opnieuw."
-      And the page has no accessibility violations
-
-    Scenario: Show the error of the AI service
-      Given I open the dashboard
-      And I saved the access code "obvious-fake-access-code"
-      And the server answers with the error "De AI-dienst is nu niet bereikbaar. Probeer het later opnieuw." and status 502
-      When I select the order file "orders.csv"
-      And I ask "Welke vestiging heeft de meeste orders te laat geleverd?"
-      Then I see the message "De AI-dienst is nu niet bereikbaar. Probeer het later opnieuw."
       And the page has no accessibility violations
 
     Scenario: Show a message when the server cannot be reached
