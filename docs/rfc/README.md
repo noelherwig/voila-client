@@ -31,6 +31,6 @@ A small and clear change does not need an RFC.
 
 <!-- rfc-index:start -->
 
-- [RFC-0001](./0001-structure-and-screen-layout-of-the-first-milestone.md): Structure and screen layout of the first milestone
+- [RFC-0001](./0001-structure-of-the-first-milestone.md): Structure of the first milestone
 
 <!-- rfc-index:end -->
