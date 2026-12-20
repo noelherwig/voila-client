@@ -275,13 +275,17 @@ Each name tells what it contains and names its subject: `isDeliveryLate`, not `r
 - Do not use generic names such as `result`, `data`, `value`, `item`, `temp` or one letter.
 - Do not add a `$` suffix to a name, also not to an observable: `deliveries`, not `deliveries$`.
   The name tells what the code gives, not its type.
+- A number constant with a measure word ends with its unit: `AXIS_HEIGHT_PX`, not `AXIS_HEIGHT`.
+  The measure words are `HEIGHT`, `WIDTH`, `SIZE`, `GAP`, `OFFSET`, `RADIUS`, `DELAY`, `TIMEOUT`,
+  `DURATION`, `INTERVAL` and `TTL`.
+- The unit suffixes are `_PX`, `_REM`, `_MS`, `_S`, `_MIN`, `_DAYS`, `_PERCENT` and `_BYTES`.
 - A page has the name of what the user sees or does, with no suffix: `deliveries`, not
   `deliveries-page`.
 - A routes file has a hyphen, not a dot: `delivery-dashboard-routes.ts`. Only the CLI files
   `app.routes.ts` and `app.config.ts` keep the dot.
 
 ESLint (`@typescript-eslint/naming-convention`) checks the boolean prefixes, the event names, the
-generic names and the `$` suffix. Review checks the other rules.
+generic names, the `$` suffix and the unit suffixes. Review checks the other rules.
 
 ## Empty line after blocks
 

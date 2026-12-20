@@ -280,6 +280,19 @@ module.exports = defineConfig([
           custom: { regex: '\\$$', match: false },
         },
         {
+          // A number constant with a measure word names its unit: AXIS_HEIGHT_PX, not AXIS_HEIGHT.
+          selector: 'variable',
+          modifiers: ['const'],
+          types: ['number'],
+          filter: {
+            regex:
+              '(^|_)(HEIGHT|WIDTH|SIZE|GAP|OFFSET|RADIUS|DELAY|TIMEOUT|DURATION|INTERVAL|TTL)(_|$)',
+            match: true,
+          },
+          format: null,
+          custom: { regex: '_(PX|REM|MS|S|MIN|DAYS|PERCENT|BYTES)$', match: true },
+        },
+        {
           // No $ suffix, also not for an observable. The name says what the code gives.
           selector: ['objectLiteralProperty', 'typeProperty'],
           format: null,
