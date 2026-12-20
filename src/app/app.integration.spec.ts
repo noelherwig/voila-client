@@ -10,7 +10,7 @@ describe('App routes', () => {
     await renderApp('/');
 
     expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent(
-      'Voila Frontend',
+      'Voilà AI Dashboard',
     );
   });
 

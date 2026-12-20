@@ -7,7 +7,7 @@
   },
   "newProjectRoot": "projects",
   "projects": {
-    "voila-frontend": {
+    "voila-client": {
       "projectType": "application",
       "schematics": {
         "@schematics/angular:component": {
@@ -60,10 +60,10 @@
           "builder": "@angular/build:dev-server",
           "configurations": {
             "production": {
-              "buildTarget": "voila-frontend:build:production"
+              "buildTarget": "voila-client:build:production"
             },
             "development": {
-              "buildTarget": "voila-frontend:build:development"
+              "buildTarget": "voila-client:build:development"
             }
           },
           "defaultConfiguration": "development"
