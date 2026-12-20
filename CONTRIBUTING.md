@@ -25,7 +25,8 @@ separate files:
 Plan the work in vertical slices. The app then works after each merge, and each pull request stays
 small.
 
-- Make one GitHub milestone for each version.
+- Make one GitHub milestone for each goal, for example the demo. A milestone can contain several
+  releases.
 - Make one issue for each slice. A slice is a thin change through all layers.
 - Make sure that the app works after the merge of each slice.
 - Write the acceptance criteria in Gherkin in the issue.
@@ -42,6 +43,7 @@ small.
 6. Make sure that CI passes.
 7. Read the full diff. Run the app one time.
 8. Merge the pull request.
+9. When release-please opens or updates the Release PR, merge it after CI passes.
 
 Do not push directly to `main`. Do not use `--no-verify` to skip the Git hooks.
 
