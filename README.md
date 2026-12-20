@@ -31,7 +31,9 @@ calculation. Django checks that choice and calculates the answer.
 | [docs/architecture.md](docs/architecture.md) | Structure, layers, tests and delivery |
 | [docs/brief.md](docs/brief.md)               | The assignments behind this project   |
 | [docs/code-style.md](docs/code-style.md)     | Code rules                            |
+| [docs/domain.md](docs/domain.md)             | Domain words                          |
 | [docs/rfc](docs/rfc/README.md)               | Proposals                             |
+| [docs/roadmap.md](docs/roadmap.md)           | Work that is out of scope             |
 | [docs/testing.md](docs/testing.md)           | Test rules                            |
 | [tests/CLAUDE.md](tests/CLAUDE.md)           | Integration and e2e rules (Gherkin)   |
 

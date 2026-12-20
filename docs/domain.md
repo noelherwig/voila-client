@@ -1,0 +1,81 @@
+# Domain words
+
+This file lists the words of the domain. Use these words in the code, the tests, the docs and the
+UI. Use one word for each meaning.
+
+## Contents
+
+- [Rules](#rules)
+- [The order file](#the-order-file)
+- [The calculation](#the-calculation)
+- [The conversation](#the-conversation)
+- [Access](#access)
+- [Words that we do not use](#words-that-we-do-not-use)
+
+## Rules
+
+- Use the code name in the code, the tests and the docs.
+- Use the Dutch text in the UI and in the quoted UI text of the Gherkin scenarios.
+- Keep the values of the API contract as the server sends them, for example `vestiging`.
+- Add a word to this file before you use it in the code.
+- When you change a word, change it in the code, the tests and this file in one pull request.
+
+## The order file
+
+| Code name     | Dutch UI text         | Meaning                                                                 |
+| ------------- | --------------------- | ----------------------------------------------------------------------- |
+| order file    | CSV-bestand           | The CSV file that the user selects. It contains one order on each line. |
+| order         | order                 | One line in the order file.                                             |
+| branch        | vestiging             | The branch that handles the order. The API value is `vestiging`.        |
+| carrier       | vervoerder            | The company that delivers the order. The API value is `vervoerder`.     |
+| promised date | beloofde leverdatum   | The date that the branch promised for the delivery.                     |
+| actual date   | werkelijke leverdatum | The date of the delivery. It is empty for an open order.                |
+| column        | kolom                 | One field of the order file, for example `vestiging`.                   |
+
+## The calculation
+
+| Code name       | Dutch UI text      | Meaning                                                                    |
+| --------------- | ------------------ | -------------------------------------------------------------------------- |
+| delivered order | geleverde order    | An order with an actual date. Only delivered orders count.                 |
+| open order      | open order         | An order without an actual date. It does not count in the calculation.     |
+| late order      | te laat            | A delivered order with an actual date after the promised date.             |
+| on time         | op tijd            | A delivered order with an actual date on or before the promised date.      |
+| late count      | aantal te laat     | The number of late orders in a group. The API value is `late_count`.       |
+| late percentage | percentage te laat | The late orders as a percentage of the delivered orders in a group.        |
+| metric          | berekening         | The late count or the late percentage. The agent chooses it.               |
+| grouping        | groepering         | The column that splits the orders into groups. The API field is `groupBy`. |
+| group           | groep              | The orders of one branch or one carrier. The chart shows one bar for each. |
+| bar             | staaf              | The part of the chart that shows one group.                                |
+| chart           | staafdiagram       | The bar chart that shows the answer.                                       |
+
+## The conversation
+
+| Code name            | Dutch UI text        | Meaning                                                                             |
+| -------------------- | -------------------- | ----------------------------------------------------------------------------------- |
+| question             | vraag                | The text that the user types in Dutch.                                              |
+| follow-up question   | vervolgvraag         | A question about the same order file, after an earlier question.                    |
+| earlier questions    | eerdere vragen       | The questions before the current question, about the same order file.               |
+| conversation         | gesprek              | The order file and all questions and answers about it. A new file starts a new one. |
+| answer               | antwoord             | The reply of the server to a question: answered or unsupported.                     |
+| explanation          | uitleg               | The Dutch text of the server that explains the calculation.                         |
+| unsupported question | niet te beantwoorden | A question that the order file cannot answer, for example about revenue.            |
+| missing data         | ontbrekende gegevens | The data that the order file needs for an unsupported question.                     |
+| agent                | AI-assistent         | The Claude agent on the server. It chooses the metric and the grouping.             |
+
+## Access
+
+| Code name   | Dutch UI text | Meaning                                                       |
+| ----------- | ------------- | ------------------------------------------------------------- |
+| access code | toegangscode  | The code that the server needs in the header `X-Access-Code`. |
+
+## Words that we do not use
+
+| Do not use                       | Use           | Reason                                                          |
+| -------------------------------- | ------------- | --------------------------------------------------------------- |
+| CSV file, upload, dataset        | order file    | The domain is orders. "CSV-bestand" is only the UI text.        |
+| location, store, vestiging       | branch        | `vestiging` is only the API value.                              |
+| shipper, transporter, vervoerder | carrier       | `vervoerder` is only the API value.                             |
+| prompt, query                    | question      | The user asks a question. The prompt is a detail of the server. |
+| response, reply                  | answer        | Use "response" only for the HTTP response.                      |
+| result, data                     | answer, group | ESLint blocks these generic names.                              |
+| password, token, key             | access code   | The code is not a login.                                        |
