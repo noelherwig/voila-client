@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.10.0](https://github.com/noelherwig/voila-client/compare/v0.9.0...v0.10.0) (2026-12-20)
+
+
+### Features
+
+* show the not-found page as an empty state ([#59](https://github.com/noelherwig/voila-client/issues/59)) ([d8d2f9d](https://github.com/noelherwig/voila-client/commit/d8d2f9de20ef2834215465bc2901c5183ee90371))
+
 ## [0.9.0](https://github.com/noelherwig/voila-client/compare/v0.8.0...v0.9.0) (2026-12-20)
 
 
