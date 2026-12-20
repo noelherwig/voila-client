@@ -2,7 +2,7 @@ import { render, screen, within } from '@testing-library/angular';
 import { MissingDataExplanation } from './missing-data-explanation';
 
 const EXPLANATION =
-  'Deze vraag kan ik niet beantwoorden met dit bestand. Er ontbreekt: omzet per order, kostprijs per order.';
+  'Deze vraag is niet te beantwoorden met dit bestand. Er ontbreekt: omzet per order, kostprijs per order.';
 
 describe('MissingDataExplanation', () => {
   describe('Missing data', () => {

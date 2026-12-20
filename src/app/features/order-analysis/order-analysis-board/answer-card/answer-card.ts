@@ -34,9 +34,9 @@ const GROUPING_TEXTS: Record<GroupBy, { groupName: string; columnHeader: string 
 
 /**
  * Shows an answered question in one card: the question as the heading, the choice of the agent, the
- * chart with the orders that count, and the explanation of the calculation. The heading and the
- * choice together show how the agent read the question. The chart answers the question, and the
- * muted explanation at the bottom tells how the server calculated it.
+ * summary, the chart with the orders that count, and the explanation of the calculation. The heading
+ * and the choice together show how the agent read the question. The summary gives the answer in one
+ * sentence, and the chart is its figure. The muted explanation at the bottom tells the method.
  */
 @Component({
   selector: 'app-answer-card',

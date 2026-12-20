@@ -24,13 +24,14 @@ const LATE_ORDERS_PER_BRANCH: AnsweredQuestion = {
   metric: 'late_count',
   groupBy: 'vestiging',
   groups: [
-    { name: 'Utrecht', lateCount: 9, deliveredCount: 60, latePercentage: 15 },
-    { name: 'Eindhoven', lateCount: 6, deliveredCount: 30, latePercentage: 20 },
-    { name: 'Zwolle', lateCount: 4, deliveredCount: 10, latePercentage: 40 },
+    { name: 'Utrecht', lateCount: 9, deliveredCount: 60, latePercentage: 15, isAnswer: true },
+    { name: 'Eindhoven', lateCount: 6, deliveredCount: 30, latePercentage: 20, isAnswer: false },
+    { name: 'Zwolle', lateCount: 4, deliveredCount: 10, latePercentage: 40, isAnswer: false },
   ],
   openOrderCount: 12,
+  summary: 'Utrecht heeft de meeste te late orders: 9 van 60.',
   explanation:
-    'Ik heb per vestiging het aantal te late leveringen berekend. De vestiging Utrecht heeft de meeste te late leveringen: 9 van 60.',
+    'Per vestiging is het aantal te late orders geteld. Een order is te laat als de werkelijke leverdatum na de beloofde leverdatum ligt.',
 };
 
 /** The answer of the server to a question about the late percentage per branch. */
@@ -39,13 +40,14 @@ const LATE_PERCENTAGE_PER_BRANCH: AnsweredQuestion = {
   metric: 'late_percentage',
   groupBy: 'vestiging',
   groups: [
-    { name: 'Zwolle', lateCount: 4, deliveredCount: 10, latePercentage: 40 },
-    { name: 'Eindhoven', lateCount: 6, deliveredCount: 30, latePercentage: 20 },
-    { name: 'Utrecht', lateCount: 9, deliveredCount: 60, latePercentage: 15 },
+    { name: 'Zwolle', lateCount: 4, deliveredCount: 10, latePercentage: 40, isAnswer: true },
+    { name: 'Eindhoven', lateCount: 6, deliveredCount: 30, latePercentage: 20, isAnswer: false },
+    { name: 'Utrecht', lateCount: 9, deliveredCount: 60, latePercentage: 15, isAnswer: false },
   ],
   openOrderCount: 12,
+  summary: 'Zwolle heeft het hoogste percentage te laat: 40% (4 van 10 orders).',
   explanation:
-    'Ik heb per vestiging het percentage te late leveringen berekend. De vestiging Zwolle heeft het hoogste percentage: 40,0% (4 van 10 leveringen).',
+    'Per vestiging is het percentage te late orders berekend: de te late orders gedeeld door de geleverde orders van die vestiging. Een order is te laat als de werkelijke leverdatum na de beloofde leverdatum ligt.',
 };
 
 /** The answer of the server to a question about the revenue, in the format of the server. */
@@ -53,7 +55,7 @@ const MISSING_REVENUE: UnsupportedQuestion = {
   status: 'unsupported',
   missingData: ['omzet per order'],
   explanation:
-    'Deze vraag kan ik niet beantwoorden met dit bestand. Er ontbreekt: omzet per order. Het bestand bevat alleen de kolommen: vestiging, vervoerder, beloofde_leverdatum, werkelijke_leverdatum.',
+    'Deze vraag is niet te beantwoorden met dit bestand. Er ontbreekt: omzet per order. Het bestand bevat alleen de kolommen: vestiging, vervoerder, beloofde_leverdatum, werkelijke_leverdatum.',
 };
 
 /** The answer of the server to an unsupported question when the agent names no missing data. */
@@ -61,7 +63,7 @@ const MISSING_UNKNOWN_DATA: UnsupportedQuestion = {
   status: 'unsupported',
   missingData: [],
   explanation:
-    'Deze vraag kan ik niet beantwoorden met dit bestand. Er ontbreekt: gegevens die niet in het bestand staan. Het bestand bevat alleen de kolommen: vestiging, vervoerder, beloofde_leverdatum, werkelijke_leverdatum.',
+    'Deze vraag is niet te beantwoorden met dit bestand. Er ontbreekt: gegevens die niet in het bestand staan. Het bestand bevat alleen de kolommen: vestiging, vervoerder, beloofde_leverdatum, werkelijke_leverdatum.',
 };
 
 /** The answer of the server to a wrong access code. */

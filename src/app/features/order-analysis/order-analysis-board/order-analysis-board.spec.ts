@@ -18,11 +18,13 @@ const LATE_ORDERS_PER_BRANCH: AnsweredQuestion = {
   metric: 'late_count',
   groupBy: 'vestiging',
   groups: [
-    { name: 'Utrecht', lateCount: 9, deliveredCount: 60, latePercentage: 15 },
-    { name: 'Eindhoven', lateCount: 6, deliveredCount: 30, latePercentage: 20 },
+    { name: 'Utrecht', lateCount: 9, deliveredCount: 60, latePercentage: 15, isAnswer: true },
+    { name: 'Eindhoven', lateCount: 6, deliveredCount: 30, latePercentage: 20, isAnswer: false },
   ],
   openOrderCount: 12,
-  explanation: 'Utrecht heeft de meeste te late orders.',
+  summary: 'Utrecht heeft de meeste te late orders: 9 van 60.',
+  explanation:
+    'Per vestiging is het aantal te late orders geteld. Een order is te laat als de werkelijke leverdatum na de beloofde leverdatum ligt.',
 };
 
 const LATE_PERCENTAGE_PER_BRANCH: AnsweredQuestion = {
@@ -30,11 +32,13 @@ const LATE_PERCENTAGE_PER_BRANCH: AnsweredQuestion = {
   metric: 'late_percentage',
   groupBy: 'vestiging',
   groups: [
-    { name: 'Zwolle', lateCount: 3, deliveredCount: 12, latePercentage: 25 },
-    { name: 'Eindhoven', lateCount: 4, deliveredCount: 20, latePercentage: 20 },
+    { name: 'Zwolle', lateCount: 3, deliveredCount: 12, latePercentage: 25, isAnswer: true },
+    { name: 'Eindhoven', lateCount: 4, deliveredCount: 20, latePercentage: 20, isAnswer: false },
   ],
   openOrderCount: 12,
-  explanation: 'Zwolle heeft het hoogste percentage te late orders.',
+  summary: 'Zwolle heeft het hoogste percentage te laat: 25% (3 van 12 orders).',
+  explanation:
+    'Per vestiging is het percentage te late orders berekend: de te late orders gedeeld door de geleverde orders van die vestiging. Een order is te laat als de werkelijke leverdatum na de beloofde leverdatum ligt.',
 };
 
 const REVENUE_QUESTION = 'Wat is de omzet per vestiging?';
@@ -42,8 +46,7 @@ const REVENUE_QUESTION = 'Wat is de omzet per vestiging?';
 const MISSING_REVENUE: UnsupportedQuestion = {
   status: 'unsupported',
   missingData: ['omzet per order'],
-  explanation:
-    'Deze vraag kan ik niet beantwoorden met dit bestand. Er ontbreekt: omzet per order.',
+  explanation: 'Deze vraag is niet te beantwoorden met dit bestand. Er ontbreekt: omzet per order.',
 };
 
 describe('OrderAnalysisBoard', () => {
