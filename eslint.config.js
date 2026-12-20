@@ -167,6 +167,8 @@ module.exports = defineConfig([
         { type: 'shared', pattern: 'src/app/shared' },
         { type: 'testing', pattern: 'src/testing' },
         { type: 'ui', pattern: 'libs/ui/*' },
+        { type: 'open-api', pattern: 'src/open-api' },
+        { type: 'environment', pattern: 'src/environments' },
       ],
       'boundaries/files': [
         { pattern: '**/*.spec.ts', category: 'test' },
@@ -190,7 +192,7 @@ module.exports = defineConfig([
             },
             {
               from: { element: { type: 'core' } },
-              allow: { to: { element: { types: ['core', 'shared', 'ui'] } } },
+              allow: { to: { element: { types: ['core', 'shared', 'ui', 'environment'] } } },
             },
             {
               // A page does not import a different page.
@@ -199,7 +201,7 @@ module.exports = defineConfig([
             },
             {
               from: { element: { type: 'feature' } },
-              allow: { to: { element: { types: ['core', 'shared', 'ui'] } } },
+              allow: { to: { element: { types: ['core', 'shared', 'ui', 'open-api'] } } },
             },
             {
               from: { element: { type: 'shared' } },

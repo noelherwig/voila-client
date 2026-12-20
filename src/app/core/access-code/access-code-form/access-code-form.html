@@ -1,9 +1,16 @@
 <section class="flex flex-col gap-4">
   <h2 class="text-xl font-semibold">Toegangscode</h2>
 
+  @if (isAccessCodeRejected()) {
+    <div hlmAlert variant="destructive" class="max-w-md">
+      <ng-icon name="lucideCircleAlert" aria-hidden="true" />
+      <p hlmAlertTitle>De toegangscode is onjuist.</p>
+    </div>
+  }
+
   <form [formRoot]="accessCodeForm" class="flex max-w-md flex-col gap-4">
     <hlm-field>
-      <label hlmFieldLabel for="access-code-input">Toegangscode</label>
+      <label hlmFieldLabel for="access-code-input">Typ de toegangscode</label>
       <input
         hlmInput
         id="access-code-input"

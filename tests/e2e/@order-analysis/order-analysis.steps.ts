@@ -1,0 +1,25 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { expect, Given, selectOrderFile, When } from '../../fixtures';
+
+/**
+ * The fictive orders of the brief: 9 late orders in Utrecht, 6 in Eindhoven and 4 in Zwolle.
+ * Playwright runs from the root of the repository.
+ */
+const DEMO_ORDER_FILE_PATH = resolve('tests/e2e/demo-orders.csv');
+
+Given('I saved the access code of the server', async ({ page }) => {
+  const accessCode = process.env['VOILA_ACCESS_CODE'];
+
+  if (!accessCode) {
+    throw new Error('Set VOILA_ACCESS_CODE to the access code of the server.');
+  }
+
+  await page.getByLabel('Typ de toegangscode', { exact: true }).fill(accessCode);
+  await page.getByRole('button', { name: 'Opslaan' }).click();
+  await expect(page.getByLabel('CSV-bestand kiezen')).toBeVisible();
+});
+
+When('I select the demo order file', async ({ page }) => {
+  await selectOrderFile(page, 'demo-orders.csv', readFileSync(DEMO_ORDER_FILE_PATH, 'utf8'));
+});

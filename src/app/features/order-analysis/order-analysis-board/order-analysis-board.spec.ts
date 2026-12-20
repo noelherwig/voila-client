@@ -1,16 +1,34 @@
-import { ACCESS_CODE_STORAGE_KEY } from '@core/access-code/access-code-store';
+import { TestBed } from '@angular/core/testing';
+import { ACCESS_CODE_STORAGE_KEY, AccessCodeStore } from '@core/access-code/access-code-store';
 import { LOCAL_STORAGE } from '@shared/browser-tokens';
-import { render, screen } from '@testing-library/angular';
+import { render, screen, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { FakeStorage } from '@testing/fake-storage';
+import { type Answer, type AnsweredQuestion, type AskRequest } from '@open-api/voila-server';
+import { type Observable, of } from 'rxjs';
+import { OrderAnalysisApi } from '../order-analysis-api';
 import { OrderAnalysisBoard } from './order-analysis-board';
+
+const QUESTION = 'Welke vestiging heeft de meeste orders te laat geleverd?';
+
+const LATE_ORDERS_PER_BRANCH: AnsweredQuestion = {
+  status: 'answered',
+  metric: 'late_count',
+  groupBy: 'vestiging',
+  groups: [
+    { name: 'Utrecht', lateCount: 9, deliveredCount: 60, latePercentage: 15 },
+    { name: 'Eindhoven', lateCount: 6, deliveredCount: 30, latePercentage: 20 },
+  ],
+  openOrderCount: 12,
+  explanation: 'Utrecht heeft de meeste te late orders.',
+};
 
 describe('OrderAnalysisBoard', () => {
   describe('Access code', () => {
     it('should ask for the access code when no code is saved', async () => {
       await renderBoard();
 
-      expect(screen.getByLabelText('Toegangscode')).toBeInTheDocument();
+      expect(screen.getByLabelText('Typ de toegangscode')).toBeInTheDocument();
       expect(screen.queryByLabelText('CSV-bestand kiezen')).not.toBeInTheDocument();
     });
 
@@ -18,14 +36,17 @@ describe('OrderAnalysisBoard', () => {
       await renderBoard({ storedAccessCode: 'obvious-fake-access-code' });
 
       expect(screen.getByLabelText('CSV-bestand kiezen')).toBeInTheDocument();
-      expect(screen.queryByLabelText('Toegangscode')).not.toBeInTheDocument();
+      expect(screen.queryByLabelText('Typ de toegangscode')).not.toBeInTheDocument();
     });
 
     it('should show the order file part after the user saves the access code', async () => {
       const user = userEvent.setup();
       await renderBoard();
 
-      await user.type(screen.getByLabelText('Toegangscode'), 'obvious-fake-access-code{Enter}');
+      await user.type(
+        screen.getByLabelText('Typ de toegangscode'),
+        'obvious-fake-access-code{Enter}',
+      );
 
       expect(screen.getByLabelText('CSV-bestand kiezen')).toBeInTheDocument();
     });
@@ -36,7 +57,7 @@ describe('OrderAnalysisBoard', () => {
 
       await user.click(screen.getByRole('button', { name: 'Toegangscode wijzigen' }));
 
-      expect(screen.getByLabelText('Toegangscode')).toBeInTheDocument();
+      expect(screen.getByLabelText('Typ de toegangscode')).toBeInTheDocument();
       expect(screen.queryByLabelText('CSV-bestand kiezen')).not.toBeInTheDocument();
     });
 
@@ -56,7 +77,7 @@ describe('OrderAnalysisBoard', () => {
       const { fakeStorage } = await renderBoard({ storedAccessCode: 'obvious-fake-access-code' });
       await user.click(screen.getByRole('button', { name: 'Toegangscode wijzigen' }));
 
-      await user.type(screen.getByLabelText('Toegangscode'), 'nieuw{Enter}');
+      await user.type(screen.getByLabelText('Typ de toegangscode'), 'nieuw{Enter}');
 
       expect(screen.getByLabelText('CSV-bestand kiezen')).toBeInTheDocument();
       expect(fakeStorage.getItem(ACCESS_CODE_STORAGE_KEY)).toBe('nieuw');
@@ -66,7 +87,10 @@ describe('OrderAnalysisBoard', () => {
       const user = userEvent.setup();
       await renderBoard();
 
-      await user.type(screen.getByLabelText('Toegangscode'), 'obvious-fake-access-code{Enter}');
+      await user.type(
+        screen.getByLabelText('Typ de toegangscode'),
+        'obvious-fake-access-code{Enter}',
+      );
 
       expect(screen.getByRole('button', { name: 'Toegangscode wijzigen' })).toHaveFocus();
     });
@@ -87,11 +111,58 @@ describe('OrderAnalysisBoard', () => {
       await user.upload(screen.getByLabelText('CSV-bestand kiezen'), createFile('orders.csv'));
       await user.click(screen.getByRole('button', { name: 'Toegangscode wijzigen' }));
 
-      await user.type(screen.getByLabelText('Toegangscode'), 'nieuw{Enter}');
+      await user.type(screen.getByLabelText('Typ de toegangscode'), 'nieuw{Enter}');
 
       expect(screen.getByRole('group', { name: 'Gekozen CSV-bestand' })).toHaveTextContent(
         'orders.csv',
       );
+    });
+  });
+
+  describe('Rejected access code', () => {
+    it('should ask for the access code again with a message after a rejection', async () => {
+      await renderBoard({ storedAccessCode: 'obvious-fake-access-code' });
+
+      TestBed.inject(AccessCodeStore).rejectAccessCode();
+      await screen.findByLabelText('Typ de toegangscode');
+
+      expect(screen.getByRole('alert')).toHaveTextContent('De toegangscode is onjuist.');
+      expect(screen.getByLabelText('Typ de toegangscode')).toHaveFocus();
+      expect(screen.queryByLabelText('CSV-bestand kiezen')).not.toBeInTheDocument();
+    });
+  });
+
+  describe('Question', () => {
+    it('should show the late orders of the answer in the chart', async () => {
+      const user = userEvent.setup();
+      const { askSpy } = await renderBoard({ storedAccessCode: 'obvious-fake-access-code' });
+      await user.upload(screen.getByLabelText('CSV-bestand kiezen'), createFile('orders.csv'));
+      await user.type(screen.getByLabelText('Typ je vraag'), QUESTION);
+
+      await user.click(screen.getByRole('button', { name: 'Vraag stellen' }));
+      const chart = await screen.findByRole('figure', {
+        name: 'Aantal te late orders per vestiging',
+      });
+
+      expect(within(chart).getByRole('rowheader', { name: 'Utrecht' })).toBeInTheDocument();
+      expect(askSpy).toHaveBeenCalledWith(expect.objectContaining({ question: QUESTION }));
+    });
+
+    it('should ask for an order file when the user asks a question without one', async () => {
+      const user = userEvent.setup();
+      const { askSpy } = await renderBoard({ storedAccessCode: 'obvious-fake-access-code' });
+      await user.type(screen.getByLabelText('Typ je vraag'), QUESTION);
+
+      await user.click(screen.getByRole('button', { name: 'Vraag stellen' }));
+
+      expect(screen.getByRole('alert')).toHaveTextContent('Kies eerst een CSV-bestand.');
+      expect(askSpy).not.toHaveBeenCalled();
+    });
+
+    it('should show no chart before the user asks a question', async () => {
+      await renderBoard({ storedAccessCode: 'obvious-fake-access-code' });
+
+      expect(screen.queryByRole('figure')).not.toBeInTheDocument();
     });
   });
 
@@ -134,11 +205,18 @@ async function renderBoard(options: { storedAccessCode?: string } = {}) {
     options.storedAccessCode ? { [ACCESS_CODE_STORAGE_KEY]: options.storedAccessCode } : {},
   );
 
+  const askSpy = vi.fn<(askRequest: AskRequest) => Observable<Answer>>(() =>
+    of(LATE_ORDERS_PER_BRANCH),
+  );
+
   await render(OrderAnalysisBoard, {
-    providers: [{ provide: LOCAL_STORAGE, useValue: fakeStorage }],
+    providers: [
+      { provide: LOCAL_STORAGE, useValue: fakeStorage },
+      { provide: OrderAnalysisApi, useValue: { ask: askSpy } },
+    ],
   });
 
-  return { fakeStorage };
+  return { fakeStorage, askSpy };
 }
 
 function createFile(fileName: string): File {

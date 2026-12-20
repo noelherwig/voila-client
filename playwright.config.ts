@@ -57,7 +57,15 @@ export default defineConfig({
           },
         ]
       : []),
-    { name: 'e2e', testDir: e2eDir, use: { ...devices['Desktop Chrome'] } },
+    {
+      name: 'e2e',
+      testDir: e2eDir,
+      use: { ...devices['Desktop Chrome'] },
+      // The free Render plan starts the server on the first request. The agent then calls the
+      // Claude API. Together this can take more than a minute.
+      timeout: 120_000,
+      expect: { timeout: 90_000 },
+    },
   ],
   webServer: {
     command: `pnpm build --base-href ${basePath} && node scripts/serve-pages.mjs dist/app/browser ${basePath} ${port.toString()}`,

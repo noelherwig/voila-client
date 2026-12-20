@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { AccessCodeForm } from './access-code-form';
 
 const EMPTY_ACCESS_CODE_MESSAGE = 'Vul de toegangscode in.';
+const WRONG_ACCESS_CODE_MESSAGE = 'De toegangscode is onjuist.';
 
 describe('AccessCodeForm', () => {
   describe('Access code field', () => {
@@ -143,14 +144,39 @@ describe('AccessCodeForm', () => {
       expect(getAccessCodeField()).not.toHaveFocus();
     });
   });
+
+  describe('Rejected access code', () => {
+    it('should show no message about a wrong access code by default', async () => {
+      await renderForm();
+
+      expect(screen.queryByText(WRONG_ACCESS_CODE_MESSAGE)).not.toBeInTheDocument();
+    });
+
+    it('should show a message when the server rejected the access code', async () => {
+      await renderForm({ isAccessCodeRejected: true });
+
+      expect(screen.getByRole('alert')).toHaveTextContent(WRONG_ACCESS_CODE_MESSAGE);
+    });
+
+    it('should move the focus to the field when the server rejected the access code', async () => {
+      await renderForm({ isAccessCodeRejected: true });
+
+      expect(getAccessCodeField()).toHaveFocus();
+    });
+  });
 });
 
-async function renderForm(inputs: { hasAccessCode?: boolean } = {}) {
+async function renderForm(
+  inputs: { hasAccessCode?: boolean; isAccessCodeRejected?: boolean } = {},
+) {
   const accessCodeSavedSpy = vi.fn();
   const changeCancelledSpy = vi.fn();
 
   await render(AccessCodeForm, {
-    inputs: { hasAccessCode: inputs.hasAccessCode ?? false },
+    inputs: {
+      hasAccessCode: inputs.hasAccessCode ?? false,
+      isAccessCodeRejected: inputs.isAccessCodeRejected ?? false,
+    },
     on: { accessCodeSaved: accessCodeSavedSpy, changeCancelled: changeCancelledSpy },
   });
 
@@ -158,5 +184,5 @@ async function renderForm(inputs: { hasAccessCode?: boolean } = {}) {
 }
 
 function getAccessCodeField(): HTMLInputElement {
-  return screen.getByLabelText('Toegangscode');
+  return screen.getByLabelText('Typ de toegangscode');
 }

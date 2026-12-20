@@ -23,6 +23,9 @@ jobs:
       - uses: ./.github/actions/setup
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm test:e2e
+        env:
+          # The access code of voila-server. The scenarios save it in the field "Toegangscode".
+          VOILA_ACCESS_CODE: ${{ secrets.VOILA_ACCESS_CODE }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:

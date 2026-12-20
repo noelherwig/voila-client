@@ -38,6 +38,28 @@ export function toAppUrl(appRoute: string): string {
   return `.${appRoute}`;
 }
 
+/**
+ * Selects an order file in the file chooser of the field "CSV-bestand kiezen".
+ *
+ * @param page The page with the order file field.
+ * @param fileName The name of the file, for example "orders.csv".
+ * @param orderFileContent The text of the file.
+ */
+export async function selectOrderFile(
+  page: Page,
+  fileName: string,
+  orderFileContent: string,
+): Promise<void> {
+  const fileChooserPromise = page.waitForEvent('filechooser');
+  await page.getByLabel('CSV-bestand kiezen').click();
+  const fileChooser = await fileChooserPromise;
+  await fileChooser.setFiles({
+    name: fileName,
+    mimeType: 'text/csv',
+    buffer: Buffer.from(orderFileContent),
+  });
+}
+
 /** Step functions that use the fixtures above. Import them in each `*.steps.ts` file. */
 export const { Given, When, Then } = createBdd(test);
 

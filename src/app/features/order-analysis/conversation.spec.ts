@@ -1,17 +1,47 @@
 import { TestBed } from '@angular/core/testing';
+import { Subject } from 'rxjs';
 import { Conversation } from './conversation';
+import {
+  type Answer,
+  type AnsweredQuestion,
+  type AskRequest,
+  type UnsupportedQuestion,
+} from '@open-api/voila-server';
+import { OrderAnalysisApi } from './order-analysis-api';
+
+const ORDER_FILE_CONTENT = 'vestiging,vervoerder\nUtrecht,BoxKoerier\n';
+const QUESTION = 'Welke vestiging heeft de meeste orders te laat geleverd?';
+
+const LATE_ORDERS_PER_BRANCH: AnsweredQuestion = {
+  status: 'answered',
+  metric: 'late_count',
+  groupBy: 'vestiging',
+  groups: [
+    { name: 'Utrecht', lateCount: 9, deliveredCount: 60, latePercentage: 15 },
+    { name: 'Eindhoven', lateCount: 6, deliveredCount: 30, latePercentage: 20 },
+    { name: 'Zwolle', lateCount: 4, deliveredCount: 10, latePercentage: 40 },
+  ],
+  openOrderCount: 12,
+  explanation: 'Utrecht heeft de meeste te late orders.',
+};
+
+const REVENUE_QUESTION: UnsupportedQuestion = {
+  status: 'unsupported',
+  missingData: ['omzet'],
+  explanation: 'Het CSV-bestand heeft geen kolom met de omzet.',
+};
 
 describe('Conversation', () => {
   describe('Order file selection', () => {
     it('should have no order file at the start', () => {
-      const conversation = createConversation();
+      const { conversation } = createConversation();
 
       expect(conversation.orderFileName()).toBeNull();
       expect(conversation.isOrderFileRejected()).toBe(false);
     });
 
     it('should keep a selected CSV file', () => {
-      const conversation = createConversation();
+      const { conversation } = createConversation();
 
       conversation.selectOrderFile(createFile('orders.csv'));
 
@@ -19,7 +49,7 @@ describe('Conversation', () => {
     });
 
     it('should accept a CSV file with an upper-case extension', () => {
-      const conversation = createConversation();
+      const { conversation } = createConversation();
 
       conversation.selectOrderFile(createFile('ORDERS.CSV'));
 
@@ -28,7 +58,7 @@ describe('Conversation', () => {
     });
 
     it('should replace the order file with a second file', () => {
-      const conversation = createConversation();
+      const { conversation } = createConversation();
       conversation.selectOrderFile(createFile('orders.csv'));
 
       conversation.selectOrderFile(createFile('other-orders.csv'));
@@ -39,7 +69,7 @@ describe('Conversation', () => {
 
   describe('Rejected file', () => {
     it('should reject a file that does not end in .csv', () => {
-      const conversation = createConversation();
+      const { conversation } = createConversation();
 
       conversation.selectOrderFile(createFile('orders.xlsx'));
 
@@ -48,7 +78,7 @@ describe('Conversation', () => {
     });
 
     it('should remove the earlier order file when it rejects a file', () => {
-      const conversation = createConversation();
+      const { conversation } = createConversation();
       conversation.selectOrderFile(createFile('orders.csv'));
 
       conversation.selectOrderFile(createFile('orders.xlsx'));
@@ -57,7 +87,7 @@ describe('Conversation', () => {
     });
 
     it('should clear the rejection when the user selects a CSV file', () => {
-      const conversation = createConversation();
+      const { conversation } = createConversation();
       conversation.selectOrderFile(createFile('orders.xlsx'));
 
       conversation.selectOrderFile(createFile('orders.csv'));
@@ -68,7 +98,7 @@ describe('Conversation', () => {
 
   describe('Removed order file', () => {
     it('should remove the order file', () => {
-      const conversation = createConversation();
+      const { conversation } = createConversation();
       conversation.selectOrderFile(createFile('orders.csv'));
 
       conversation.removeOrderFile();
@@ -77,7 +107,7 @@ describe('Conversation', () => {
     });
 
     it('should clear the rejection when the user removes the file', () => {
-      const conversation = createConversation();
+      const { conversation } = createConversation();
       conversation.selectOrderFile(createFile('orders.xlsx'));
 
       conversation.removeOrderFile();
@@ -85,14 +115,178 @@ describe('Conversation', () => {
       expect(conversation.isOrderFileRejected()).toBe(false);
     });
   });
+
+  describe('Question', () => {
+    it('should have no answer at the start', () => {
+      const { conversation } = createConversation();
+
+      expect(conversation.answeredQuestion()).toBeNull();
+    });
+
+    it('should send the text of the order file and the question to the server', async () => {
+      const { conversation, askSpy } = createConversation();
+      conversation.selectOrderFile(createFile('orders.csv'));
+
+      conversation.askQuestion(QUESTION);
+      await waitForFileRead();
+
+      expect(askSpy).toHaveBeenCalledWith({
+        csv: ORDER_FILE_CONTENT,
+        question: QUESTION,
+        earlierQuestions: [],
+      });
+    });
+
+    it('should keep the answer of the server with the groups in the server order', async () => {
+      const { conversation, pendingAnswers } = createConversation();
+      conversation.selectOrderFile(createFile('orders.csv'));
+      conversation.askQuestion(QUESTION);
+      await waitForFileRead();
+
+      pendingAnswers[0]?.next(LATE_ORDERS_PER_BRANCH);
+
+      expect(conversation.answeredQuestion()).toEqual(LATE_ORDERS_PER_BRANCH);
+    });
+
+    it('should hide the earlier answer while it asks a new question', async () => {
+      const { conversation, pendingAnswers } = await createAnsweredConversation();
+
+      conversation.askQuestion(QUESTION);
+      await waitForFileRead();
+
+      expect(pendingAnswers).toHaveLength(2);
+      expect(conversation.answeredQuestion()).toBeNull();
+    });
+
+    it('should ignore the answer to an earlier question', async () => {
+      const { conversation, pendingAnswers } = createConversation();
+      conversation.selectOrderFile(createFile('orders.csv'));
+      conversation.askQuestion('Eerste vraag?');
+      await waitForFileRead();
+      conversation.askQuestion(QUESTION);
+      await waitForFileRead();
+
+      pendingAnswers[0]?.next(LATE_ORDERS_PER_BRANCH);
+
+      expect(conversation.answeredQuestion()).toBeNull();
+    });
+  });
+
+  describe('Missing order file', () => {
+    it('should ask for an order file when the user asks a question without one', () => {
+      const { conversation, askSpy } = createConversation();
+
+      conversation.askQuestion(QUESTION);
+
+      expect(conversation.isOrderFileMissing()).toBe(true);
+      expect(askSpy).not.toHaveBeenCalled();
+    });
+
+    it('should ask for an order file when the user asks a question after a rejected file', () => {
+      const { conversation, askSpy } = createConversation();
+      conversation.selectOrderFile(createFile('orders.xlsx'));
+
+      conversation.askQuestion(QUESTION);
+
+      expect(conversation.isOrderFileMissing()).toBe(true);
+      expect(askSpy).not.toHaveBeenCalled();
+    });
+
+    it('should clear the message when the user selects an order file', () => {
+      const { conversation } = createConversation();
+      conversation.askQuestion(QUESTION);
+
+      conversation.selectOrderFile(createFile('orders.csv'));
+
+      expect(conversation.isOrderFileMissing()).toBe(false);
+    });
+  });
+
+  describe('New order file', () => {
+    it('should remove the answer when the user selects a new order file', async () => {
+      const { conversation } = await createAnsweredConversation();
+
+      conversation.selectOrderFile(createFile('other-orders.csv'));
+
+      expect(conversation.answeredQuestion()).toBeNull();
+    });
+
+    it('should remove the answer when the user removes the order file', async () => {
+      const { conversation } = await createAnsweredConversation();
+
+      conversation.removeOrderFile();
+
+      expect(conversation.answeredQuestion()).toBeNull();
+    });
+
+    it('should ignore the answer to a question about an earlier order file', async () => {
+      const { conversation, pendingAnswers } = createConversation();
+      conversation.selectOrderFile(createFile('orders.csv'));
+      conversation.askQuestion(QUESTION);
+      await waitForFileRead();
+      conversation.selectOrderFile(createFile('other-orders.csv'));
+
+      pendingAnswers[0]?.next(LATE_ORDERS_PER_BRANCH);
+
+      expect(conversation.answeredQuestion()).toBeNull();
+    });
+  });
+
+  describe('Other answers', () => {
+    it('should show no answer after an error of the server', async () => {
+      const { conversation, pendingAnswers } = createConversation();
+      conversation.selectOrderFile(createFile('orders.csv'));
+      conversation.askQuestion(QUESTION);
+      await waitForFileRead();
+
+      pendingAnswers[0]?.error(new Error('The server failed.'));
+
+      expect(conversation.answeredQuestion()).toBeNull();
+      expect(conversation.isOrderFileMissing()).toBe(false);
+    });
+
+    it('should show no answered question for an unsupported question', async () => {
+      const { conversation, pendingAnswers } = createConversation();
+      conversation.selectOrderFile(createFile('orders.csv'));
+      conversation.askQuestion('Welke vestiging heeft de meeste omzet?');
+      await waitForFileRead();
+
+      pendingAnswers[0]?.next(REVENUE_QUESTION);
+
+      expect(conversation.answeredQuestion()).toBeNull();
+    });
+  });
 });
 
-function createConversation(): Conversation {
-  TestBed.configureTestingModule({ providers: [Conversation] });
+function createConversation() {
+  const pendingAnswers: Subject<Answer>[] = [];
+  const askSpy = vi.fn<(askRequest: AskRequest) => Subject<Answer>>(() => {
+    const pendingAnswer = new Subject<Answer>();
+    pendingAnswers.push(pendingAnswer);
+    return pendingAnswer;
+  });
+  TestBed.configureTestingModule({
+    providers: [Conversation, { provide: OrderAnalysisApi, useValue: { ask: askSpy } }],
+  });
 
-  return TestBed.inject(Conversation);
+  return { conversation: TestBed.inject(Conversation), askSpy, pendingAnswers };
+}
+
+async function createAnsweredConversation() {
+  const conversationParts = createConversation();
+  conversationParts.conversation.selectOrderFile(createFile('orders.csv'));
+  conversationParts.conversation.askQuestion(QUESTION);
+  await waitForFileRead();
+  conversationParts.pendingAnswers[0]?.next(LATE_ORDERS_PER_BRANCH);
+
+  return conversationParts;
+}
+
+/** The conversation reads the order file with a promise. Wait until the read is done. */
+async function waitForFileRead(): Promise<void> {
+  await new Promise((resolve) => setTimeout(resolve));
 }
 
 function createFile(fileName: string): File {
-  return new File(['vestiging,vervoerder\n'], fileName, { type: 'text/csv' });
+  return new File([ORDER_FILE_CONTENT], fileName, { type: 'text/csv' });
 }

@@ -7,6 +7,7 @@ import {
 import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { provideSpartanHlm } from '@spartan-ng/helm/utils';
 import { routes } from './app.routes';
+import { accessCodeInterceptor } from './core/access-code/access-code-interceptor';
 import { GlobalErrorHandler } from './core/error-handling/global-error-handler';
 import { errorInterceptor } from './core/http/error-interceptor';
 
@@ -15,7 +16,7 @@ export const appConfig: ApplicationConfig = {
     provideBrowserGlobalErrorListeners(),
     { provide: ErrorHandler, useClass: GlobalErrorHandler },
     provideRouter(routes, withComponentInputBinding()),
-    provideHttpClient(withInterceptors([errorInterceptor])),
+    provideHttpClient(withInterceptors([accessCodeInterceptor, errorInterceptor])),
     provideSpartanHlm(),
   ],
 };

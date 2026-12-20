@@ -9,7 +9,7 @@ Given('I open the page {string}', async ({ page }, path: string) => {
 });
 
 Given('I saved the access code {string}', async ({ page }, accessCode: string) => {
-  await page.getByLabel('Toegangscode', { exact: true }).fill(accessCode);
+  await page.getByLabel('Typ de toegangscode', { exact: true }).fill(accessCode);
   await page.getByRole('button', { name: 'Opslaan' }).click();
   await expect(page.getByLabel('CSV-bestand kiezen')).toBeVisible();
 });
@@ -32,6 +32,10 @@ Then('the page title is {string}', async ({ page }, title: string) => {
 
 Then('I see the message {string}', async ({ page }, message: string) => {
   await expect(page.getByRole('alert')).toHaveText(message);
+});
+
+Then('I see the field {string}', async ({ page }, label: string) => {
+  await expect(page.getByLabel(label, { exact: true })).toBeVisible();
 });
 
 Then('the main heading is {string}', async ({ page }, text: string) => {

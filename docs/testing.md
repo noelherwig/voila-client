@@ -86,6 +86,10 @@ Unit tests use the arrange-act-assert layout:
   `it('should show the moon icon while the dark theme is active')`.
 - Each test has an arrange block, an act block and an assert block.
 - Put one empty line between the blocks. Do not label the blocks with comments.
+- Catch an HTTP request with `expectOne` in the act block. Check the request in the assert block.
+- Do not call `expectOne` in an `expect`.
+- `expectOne` fails when no request matches, as `getByRole` does. The test uses it only to find the
+  request.
 - Write one case in each `it`. Do not use `it.each`, `test.each` or `describe.each`.
 - Put related cases in one `describe`.
 - Give the top-level `describe` the name of the code under test: `ThemeSettings`,
@@ -124,7 +128,7 @@ it('should apply and store an explicit preference', () => {
 
 ESLint checks the test names, the capital letter of a nested `describe`, `.each`, the block labels,
 the empty lines around tests and before the assert block, the restore of spies and the order in the
-file. Review checks the empty line between arrange and act.
+file. Review checks the empty line between arrange and act and the place of `expectOne`.
 
 ## Coverage
 

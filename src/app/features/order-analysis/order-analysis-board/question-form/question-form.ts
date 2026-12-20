@@ -1,0 +1,50 @@
+import { Component, input, output, signal } from '@angular/core';
+import { form, FormField, FormRoot, required, validate } from '@angular/forms/signals';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import { lucideCircleAlert } from '@ng-icons/lucide';
+import { HlmAlertImports } from '@spartan-ng/helm/alert';
+import { HlmButtonImports } from '@spartan-ng/helm/button';
+import { HlmFieldImports } from '@spartan-ng/helm/field';
+import { HlmTextareaImports } from '@spartan-ng/helm/textarea';
+
+/** Lets the user ask a question in Dutch about the order file. It rejects an empty question. */
+@Component({
+  selector: 'app-question-form',
+  imports: [
+    FormField,
+    FormRoot,
+    NgIcon,
+    HlmAlertImports,
+    HlmButtonImports,
+    HlmFieldImports,
+    HlmTextareaImports,
+  ],
+  providers: [provideIcons({ lucideCircleAlert })],
+  templateUrl: './question-form.html',
+})
+export class QuestionForm {
+  readonly isOrderFileMissing = input.required<boolean>();
+
+  readonly questionAsked = output<string>();
+
+  private readonly questionModel = signal({ question: '' });
+
+  protected readonly questionForm = form(
+    this.questionModel,
+    (schemaPath) => {
+      required(schemaPath.question);
+      validate(schemaPath.question, ({ value }) =>
+        value().trim() === '' ? { kind: 'blank' } : null,
+      );
+    },
+    {
+      submission: {
+        action: (questionTree) => {
+          this.questionAsked.emit(questionTree.question().value().trim());
+          return Promise.resolve();
+        },
+        onInvalid: (questionTree) => questionTree.question().focusBoundControl(),
+      },
+    },
+  );
+}
