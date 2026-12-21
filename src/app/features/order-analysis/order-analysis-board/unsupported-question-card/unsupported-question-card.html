@@ -3,7 +3,10 @@
     <span aria-hidden="true">“</span>{{ question() }}<span aria-hidden="true">”</span>
   </h2>
 
-  <div hlmCard class="gap-0 py-0">
+  <div
+    hlmCard
+    class="gap-0 py-0 motion-safe:animate-in motion-safe:duration-300 motion-safe:fade-in"
+  >
     <hlm-card-header class="py-5">
       <p class="text-base font-medium">Dit bestand kan deze vraag niet beantwoorden.</p>
       @if (missingDataText(); as shownMissingData) {

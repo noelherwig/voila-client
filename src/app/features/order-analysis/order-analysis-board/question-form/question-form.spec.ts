@@ -1,10 +1,10 @@
 import { fireEvent, render, screen, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
+import { type FailedQuestion } from '../../conversation';
 import { QuestionForm } from './question-form';
 
 const QUESTION = 'Welke vestiging heeft de meeste orders te laat geleverd?';
 const FOLLOW_UP_QUESTION = 'En bij welke vervoerder?';
-const SLOW_ANSWER_MESSAGE = 'De server start op. Dit kan een minuut duren.';
 const EXAMPLE_QUESTIONS = [
   'Welke vestiging heeft de meeste orders te laat geleverd?',
   'Bij welke vestiging is het percentage te late leveringen het hoogst?',
@@ -22,7 +22,7 @@ describe('QuestionForm', () => {
     });
 
     it('should ask for a follow-up question after the first answer', async () => {
-      await renderForm({ earlierQuestions: [QUESTION] });
+      await renderForm({ hasEarlierQuestions: true });
 
       expect(screen.getByLabelText('Stel een vervolgvraag')).toHaveAttribute(
         'placeholder',
@@ -58,44 +58,71 @@ describe('QuestionForm', () => {
       expect(questionAskedSpy).toHaveBeenCalledWith(QUESTION);
     });
 
-    it('should keep the question in the field after the user asks it', async () => {
+    it('should clear the field when the user asks the question', async () => {
       const user = userEvent.setup();
       await renderForm();
       await user.type(getQuestionField(), QUESTION);
 
       await user.click(screen.getByRole('button', { name: 'Vraag stellen' }));
 
-      expect(getQuestionField()).toHaveValue(QUESTION);
+      expect(getQuestionField()).toHaveValue('');
     });
   });
 
-  describe('New answer', () => {
-    it('should clear the field after the answer to the question', async () => {
-      const user = userEvent.setup();
-      const { rerender } = await renderForm();
-      await user.type(getQuestionField(), `  ${QUESTION}  `);
-
-      await rerender({ inputs: { earlierQuestions: [QUESTION] }, partialUpdate: true });
-
-      expect(getQuestionField()).toHaveValue('');
-    });
-
-    it('should clear the field after a second answer to the same question', async () => {
-      const user = userEvent.setup();
-      const { rerender } = await renderForm({ earlierQuestions: [QUESTION] });
-      await user.type(getQuestionField(), QUESTION);
-
-      await rerender({ inputs: { earlierQuestions: [QUESTION, QUESTION] }, partialUpdate: true });
-
-      expect(getQuestionField()).toHaveValue('');
-    });
-
-    it('should keep a typed question after the answer to an example question', async () => {
+  describe('Asked example question', () => {
+    it('should keep a typed question while an example question waits', async () => {
       const user = userEvent.setup();
       const { rerender } = await renderForm();
       await user.type(getQuestionField(), FOLLOW_UP_QUESTION);
 
-      await rerender({ inputs: { earlierQuestions: [QUESTION] }, partialUpdate: true });
+      await rerender({ inputs: { waitingQuestion: QUESTION }, partialUpdate: true });
+
+      expect(getQuestionField()).toHaveValue(FOLLOW_UP_QUESTION);
+    });
+
+    it('should clear the field when the user asks the same question with an example', async () => {
+      const user = userEvent.setup();
+      const { rerender } = await renderForm();
+      await user.type(getQuestionField(), `  ${QUESTION}  `);
+
+      await rerender({ inputs: { waitingQuestion: QUESTION }, partialUpdate: true });
+
+      expect(getQuestionField()).toHaveValue('');
+    });
+  });
+
+  describe('Failed question', () => {
+    it('should put a failed question back in the field', async () => {
+      const { rerender } = await renderForm({ waitingQuestion: QUESTION });
+
+      await rerender({
+        inputs: { waitingQuestion: null, failedQuestion: createFailedQuestion() },
+        partialUpdate: true,
+      });
+
+      expect(getQuestionField()).toHaveValue(QUESTION);
+      expect(screen.getByRole('button', { name: 'Vraag stellen' })).toBeEnabled();
+    });
+
+    it('should put the same question back in the field after a second error', async () => {
+      const user = userEvent.setup();
+      const { rerender } = await renderForm({ failedQuestion: createFailedQuestion() });
+      await user.click(screen.getByRole('button', { name: 'Vraag stellen' }));
+
+      await rerender({
+        inputs: { failedQuestion: createFailedQuestion() },
+        partialUpdate: true,
+      });
+
+      expect(getQuestionField()).toHaveValue(QUESTION);
+    });
+
+    it('should keep a typed question after an example question fails', async () => {
+      const user = userEvent.setup();
+      const { rerender } = await renderForm();
+      await user.type(getQuestionField(), FOLLOW_UP_QUESTION);
+
+      await rerender({ inputs: { failedQuestion: createFailedQuestion() }, partialUpdate: true });
 
       expect(getQuestionField()).toHaveValue(FOLLOW_UP_QUESTION);
     });
@@ -110,7 +137,7 @@ describe('QuestionForm', () => {
       await user.keyboard('{Enter}');
 
       expect(questionAskedSpy).toHaveBeenCalledWith(QUESTION);
-      expect(getQuestionField()).toHaveValue(QUESTION);
+      expect(getQuestionField()).toHaveValue('');
     });
 
     it('should add a new line and emit nothing when the user presses Shift+Enter', async () => {
@@ -138,7 +165,7 @@ describe('QuestionForm', () => {
       const user = userEvent.setup();
       const { questionAskedSpy, rerender } = await renderForm();
       await user.type(getQuestionField(), QUESTION);
-      await rerender({ inputs: { isAsking: true }, partialUpdate: true });
+      await rerender({ inputs: { waitingQuestion: EXAMPLE_QUESTIONS[1] }, partialUpdate: true });
 
       await user.keyboard('{Enter}');
 
@@ -201,7 +228,7 @@ describe('QuestionForm', () => {
     });
 
     it('should hide the example questions after the first answer', async () => {
-      await renderForm({ earlierQuestions: [QUESTION] });
+      await renderForm({ hasEarlierQuestions: true });
 
       expect(screen.queryByRole('list', { name: 'Probeer bijvoorbeeld:' })).not.toBeInTheDocument();
     });
@@ -225,7 +252,7 @@ describe('QuestionForm', () => {
     });
 
     it('should disable the example questions while a question waits', async () => {
-      await renderForm({ isAsking: true });
+      await renderForm({ waitingQuestion: QUESTION });
 
       expect(screen.getByRole('button', { name: EXAMPLE_QUESTIONS[0] })).toBeDisabled();
     });
@@ -239,7 +266,6 @@ describe('QuestionForm', () => {
       await user.type(getQuestionField(), QUESTION);
 
       expect(screen.getByRole('button', { name: 'Vraag stellen' })).toBeEnabled();
-      expect(screen.queryByRole('status')).not.toBeInTheDocument();
     });
 
     it('should disable the button "Vraag stellen" while a question waits', async () => {
@@ -247,7 +273,7 @@ describe('QuestionForm', () => {
       const { rerender } = await renderForm();
       await user.type(getQuestionField(), QUESTION);
 
-      await rerender({ inputs: { isAsking: true }, partialUpdate: true });
+      await rerender({ inputs: { waitingQuestion: EXAMPLE_QUESTIONS[1] }, partialUpdate: true });
 
       expect(screen.getByRole('button', { name: 'Vraag stellen' })).toBeDisabled();
     });
@@ -256,7 +282,7 @@ describe('QuestionForm', () => {
       const user = userEvent.setup();
       const { rerender } = await renderForm();
       await user.type(getQuestionField(), QUESTION);
-      await rerender({ inputs: { isAsking: true }, partialUpdate: true });
+      await rerender({ inputs: { waitingQuestion: EXAMPLE_QUESTIONS[1] }, partialUpdate: true });
 
       await user.type(getQuestionField(), ' En nu?');
 
@@ -267,51 +293,39 @@ describe('QuestionForm', () => {
       const user = userEvent.setup();
       const { rerender } = await renderForm();
       await user.type(getQuestionField(), QUESTION);
-      await rerender({ inputs: { isAsking: true }, partialUpdate: true });
+      await rerender({ inputs: { waitingQuestion: EXAMPLE_QUESTIONS[1] }, partialUpdate: true });
 
-      await rerender({ inputs: { isAsking: false }, partialUpdate: true });
+      await rerender({ inputs: { waitingQuestion: null }, partialUpdate: true });
       await user.type(getQuestionField(), ' En nu?');
 
       expect(getQuestionField()).toHaveValue(`${QUESTION} En nu?`);
-    });
-
-    it('should show that the answer loads while a question waits', async () => {
-      await renderForm({ isAsking: true });
-
-      expect(screen.getByRole('status', { name: 'Antwoord laden' })).toBeInTheDocument();
-    });
-  });
-
-  describe('Slow answer', () => {
-    it('should show no message about the server while the answer is not slow', async () => {
-      await renderForm({ isAsking: true });
-
-      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
-    });
-
-    it('should show that the server starts when the answer is slow', async () => {
-      await renderForm({ isAsking: true, isAnswerSlow: true });
-
-      expect(screen.getByRole('alert')).toHaveTextContent(SLOW_ANSWER_MESSAGE);
     });
   });
 });
 
 async function renderForm(
-  inputs: { earlierQuestions?: string[]; isAsking?: boolean; isAnswerSlow?: boolean } = {},
+  inputs: {
+    hasEarlierQuestions?: boolean;
+    waitingQuestion?: string;
+    failedQuestion?: FailedQuestion;
+  } = {},
 ) {
   const questionAskedSpy = vi.fn();
 
   const { rerender } = await render(QuestionForm, {
     inputs: {
-      earlierQuestions: inputs.earlierQuestions ?? [],
-      isAsking: inputs.isAsking ?? false,
-      isAnswerSlow: inputs.isAnswerSlow ?? false,
+      hasEarlierQuestions: inputs.hasEarlierQuestions ?? false,
+      waitingQuestion: inputs.waitingQuestion ?? null,
+      failedQuestion: inputs.failedQuestion ?? null,
     },
     on: { questionAsked: questionAskedSpy },
   });
 
   return { questionAskedSpy, rerender };
+}
+
+function createFailedQuestion(): FailedQuestion {
+  return { question: QUESTION, questionError: { status: 'unreachable' } };
 }
 
 function getExampleQuestionNames(): string[] {

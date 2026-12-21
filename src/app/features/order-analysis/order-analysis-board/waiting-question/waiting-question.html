@@ -1,0 +1,15 @@
+<div class="flex flex-col items-start gap-3">
+  <h2 class="text-base leading-7 font-medium italic">
+    <span aria-hidden="true">“</span>{{ question() }}<span aria-hidden="true">”</span>
+  </h2>
+
+  @if (isAnswerSlow()) {
+    <p role="alert" class="text-sm text-muted-foreground">
+      De server start op. Dit kan een minuut duren.
+    </p>
+  } @else {
+    <p class="text-sm text-muted-foreground motion-safe:shimmer">
+      De AI-assistent kiest de berekening…
+    </p>
+  }
+</div>

@@ -21,10 +21,7 @@
         [formField]="questionForm.question"
         (keydown)="submitOnEnter($event)"
       ></textarea>
-      <hlm-input-group-addon align="inline-end" class="gap-3 p-2 has-[>button]:me-0">
-        @if (isAsking()) {
-          <hlm-spinner aria-label="Antwoord laden" />
-        }
+      <hlm-input-group-addon align="inline-end" class="p-2 has-[>button]:me-0">
         <button
           hlmInputGroupButton
           type="submit"
@@ -80,13 +77,6 @@
           </button>
         </li>
       </ul>
-    </div>
-  }
-
-  @if (isAnswerSlow()) {
-    <div hlmAlert>
-      <ng-icon name="lucideClock" aria-hidden="true" />
-      <p hlmAlertTitle>De server start op. Dit kan een minuut duren.</p>
     </div>
   }
 </form>

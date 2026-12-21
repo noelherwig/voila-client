@@ -99,6 +99,41 @@
   body {
     @apply bg-background text-foreground;
   }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+}
+
+/*
+ * The bars of a chart grow from the left, and their values then fade in. TanStack Charts cannot
+ * animate the first render in Angular, so these rules use its class names. When an update changes
+ * these names, the chart shows at once.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .ts-chart__bar-x rect {
+    transform-box: fill-box;
+    transform-origin: left;
+    animation: chart-bar-grow 500ms ease-out;
+  }
+
+  .ts-chart__text text {
+    animation: chart-value-fade-in 200ms ease-out 400ms backwards;
+  }
+}
+
+@keyframes chart-bar-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes chart-value-fade-in {
+  from {
+    opacity: 0;
+  }
 }
 
 /* An extra semantic color for a positive status, for example a completed task. */

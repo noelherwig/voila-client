@@ -237,6 +237,8 @@ The project has three test layers.
   WebKit on each pull request.
 - The e2e scenarios run in Chromium, on your computer and before each deployment of `main`. They do
   not run on pull requests, because each run calls the Claude API.
+- Both layers run with reduced motion. axe then does not measure the contrast of a card that still
+  fades in. No test checks the motion, so check a change of the motion by hand.
 - The e2e scenarios read the access code of the server from `VOILA_ACCESS_CODE`. The workflow
   "E2E" gets it from the GitHub secret with the same name.
 - The server must allow the origin `http://localhost:4300` in `CORS_ALLOWED_ORIGINS`.

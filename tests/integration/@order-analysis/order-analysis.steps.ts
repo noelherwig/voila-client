@@ -80,6 +80,9 @@ const CHART_NAME = / te late orders per /;
 /** The text in the card of an unsupported question. */
 const UNSUPPORTED_QUESTION_TEXT = 'Dit bestand kan deze vraag niet beantwoorden.';
 
+/** The line under a waiting question. */
+const WAITING_TEXT = 'De AI-assistent kiest de berekening…';
+
 /** The page of a server that fails without the JSON error body of voila-server. */
 const SERVER_FAILURE_PAGE = '<html><body>Internal Server Error</body></html>';
 
@@ -212,6 +215,19 @@ Then('the question field shows {string}', async ({ page }, question: string) => 
 
 Then('I cannot change the question', async ({ page }) => {
   await expect(getQuestionField(page)).not.toBeEditable();
+});
+
+Then(
+  'the last step of the conversation is the waiting question {string}',
+  async ({ page }, question: string) => {
+    const lastStep = page.getByRole('list', { name: 'Gesprek' }).getByRole('listitem').last();
+    await expect(lastStep.getByRole('heading', { name: question, exact: true })).toBeVisible();
+    await expect(lastStep.getByText(WAITING_TEXT, { exact: true })).toBeVisible();
+  },
+);
+
+Then('I do not see a waiting question', async ({ page }) => {
+  await expect(page.getByText(WAITING_TEXT, { exact: true })).toBeHidden();
 });
 
 Then('the question field is empty', async ({ page }) => {
