@@ -147,10 +147,25 @@ The app calls the live server on Render. You do not need to start a server.
 The server stops when nobody uses it. The first answer can then take about a minute. The API key of
 the server is temporary. After the demo, the app still opens, but it gives no answers.
 
-The [demo guide](demo/README.md) contains more questions with their expected answers.
-
 The integration and e2e tests need browsers. Run `pnpm exec playwright install` before you run these
 tests.
+
+### Example questions
+
+Ask these questions in this order about `demo/demo-orders.csv`. The second and the fourth question are
+follow-up questions.
+
+| Question                                                                  | Expected answer                                                  |
+| ------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| "Welke vestiging heeft de meeste orders te laat geleverd?"                | Utrecht: 9 late orders of 60 delivered orders                    |
+| "En bij welke vestiging is het percentage te late leveringen het hoogst?" | Zwolle: 40%, 4 late orders of 10 delivered orders                |
+| "Welke vervoerder levert het vaakst te laat?"                             | PakketPlus: 8 late orders of 39 delivered orders                 |
+| "Laat het als percentage zien."                                           | Vlot Transport: 21,4%, 6 late orders of 28 delivered orders      |
+| "Hoeveel orders zijn per vestiging te laat geleverd?"                     | Utrecht 9, Eindhoven 6 and Zwolle 4                              |
+| "Wat is de omzet per vestiging?"                                          | No answer. The order file has no data for revenue.               |
+| "Hoe tevreden zijn de klanten per vestiging?"                             | No answer. The order file has no data for customer satisfaction. |
+
+The [demo guide](demo/README.md) explains the answers and contains more order files.
 
 ## Scripts
 
