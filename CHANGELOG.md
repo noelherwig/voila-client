@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.20.0](https://github.com/noelherwig/voila-client/compare/v0.19.0...v0.20.0) (2026-12-21)
+
+
+### Features
+
+* show the order file as the first step of the conversation ([#101](https://github.com/noelherwig/voila-client/issues/101)) ([9e7d11f](https://github.com/noelherwig/voila-client/commit/9e7d11ff1e7149552c25cfba3ee194a45e277676))
+
 ## [0.19.0](https://github.com/noelherwig/voila-client/compare/v0.18.0...v0.19.0) (2026-12-21)
 
 
