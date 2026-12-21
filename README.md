@@ -23,6 +23,35 @@ calculation. Django checks that choice and calculates the answer.
 | A new version goes live only after the e2e scenarios pass. See [ADR-0009](docs/adr/0009-deploy-main-only-after-the-e2e-scenarios-pass.md).                          | The scenarios use the real server and the real agent. They stop a broken version before the users see it.                                              | A deployment takes one to three minutes longer. It also stops when the server is down. |
 | The project does not review or unit test the generated Spartan components. See [ADR-0001](docs/adr/0001-do-not-review-or-unit-test-the-spartan-code-in-libs-ui.md). | The checks go to the code that this project writes. axe and the scenarios still test the components in the app.                                        | An error in a component can stay unseen when no scenario shows it.                     |
 
+### Quality
+
+Each test is in the cheapest layer that can prove the behaviour.
+
+| Layer       | What it proves                                                                                                                                      |
+| ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Unit        | The logic and each branch of the code. The coverage of the own code is 100%.                                                                        |
+| Integration | Each acceptance criterion and each edge case in the built app, with fixed answers of the server. The scenarios run in Chromium, Firefox and WebKit. |
+| E2E         | The three questions of the client, with the real server and the real agent. The scenarios run before each deployment.                               |
+
+GitHub blocks the merge of a pull request until these checks pass:
+
+- The lint rules, which also check that each layer imports only from the layers below it.
+- The types, the unit tests with 100% coverage, the integration scenarios and the size of the build.
+- axe, which finds no serious or critical accessibility violations.
+- A link to an issue, and an ADR for each new dependency.
+
+The e2e scenario also proves the two calculation rules of the brief. The
+[demo order file](demo/README.md) contains orders for both rules, so an error in a rule changes the
+numbers in the scenario:
+
+- An open order does not change the late percentage. If open orders counted, Zwolle would have 33,3%
+  and not 40%.
+- A delivery on the promised date is on time. If it were late, Utrecht would have 35 late orders and
+  not 9.
+
+The private repository of the server also has a unit test for each rule. You can check both rules by
+hand with [small-orders.csv](demo/README.md#a-calculation-that-you-can-check-by-hand).
+
 ## Contents
 
 | Area       | Contents                                                                                         |
