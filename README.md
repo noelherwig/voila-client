@@ -11,6 +11,18 @@ This repository contains the client: an [Angular](https://angular.dev) app with
 [voila-server](https://github.com/noelherwig/voila-server). A Claude agent on the server chooses the
 calculation. Django checks that choice and calculates the answer.
 
+## For reviewers
+
+### Choices
+
+| Choice                                                                                                                                                              | Reason                                                                                                                                                 | Cost                                                                                   |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------- |
+| The agent chooses the calculation, and Django calculates. See [How an answer is made](docs/architecture.md#how-an-answer-is-made).                                  | A language model can make an error in a number. Django gives the same numbers for the same choice.                                                     | The app answers only questions about late orders per branch or per carrier.            |
+| The client and the server have separate repositories. See [ADR-0002](docs/adr/0002-use-separate-repositories-for-the-client-and-the-server.md).                     | The focus of this project is the frontend, and this repository contains only the frontend. Each repository also has one language and one set of rules. | The API contract is in two places.                                                     |
+| An access code protects the server, not a login. See [ADR-0003](docs/adr/0003-let-the-user-enter-the-access-code-and-keep-it-in-local-storage.md).                  | Each question costs money. An access code needs less time than a login. The API key of the server also works only until shortly after the demo.        | All users share one code. A login is on the [roadmap](docs/roadmap.md).                |
+| A new version goes live only after the e2e scenarios pass. See [ADR-0009](docs/adr/0009-deploy-main-only-after-the-e2e-scenarios-pass.md).                          | The scenarios use the real server and the real agent. They stop a broken version before the users see it.                                              | A deployment takes one to three minutes longer. It also stops when the server is down. |
+| The project does not review or unit test the generated Spartan components. See [ADR-0001](docs/adr/0001-do-not-review-or-unit-test-the-spartan-code-in-libs-ui.md). | The checks go to the code that this project writes. axe and the scenarios still test the components in the app.                                        | An error in a component can stay unseen when no scenario shows it.                     |
+
 ## Contents
 
 | Area       | Contents                                                                                         |
@@ -57,8 +69,10 @@ The app calls the live server on Render. You do not need to start a server.
 3. Select the order file `demo/demo-orders.csv`.
 4. Ask a question, for example "Welke vestiging heeft de meeste orders te laat geleverd?".
 
-The server stops when nobody uses it. The first answer can then take about a minute. The
-[demo guide](demo/README.md) contains more questions with their expected answers.
+The server stops when nobody uses it. The first answer can then take about a minute. The API key of
+the server is temporary. After the demo, the app still opens, but it gives no answers.
+
+The [demo guide](demo/README.md) contains more questions with their expected answers.
 
 The integration and e2e tests need browsers. Run `pnpm exec playwright install` before you run these
 tests.
