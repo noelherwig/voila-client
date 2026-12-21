@@ -1,6 +1,6 @@
 /**
  * Small MediaQueryList fake for unit tests. The jsdom environment has no matchMedia.
- * Call `change()` to simulate a color scheme change of the operating system.
+ * Call `change()` to simulate a change of the media query, for example of the color scheme.
  */
 export class FakeMediaQuery {
   private readonly listeners = new Set<(event: MediaQueryListEvent) => void>();
@@ -8,7 +8,7 @@ export class FakeMediaQuery {
   constructor(public matches = false) {}
 
   /**
-   * Adds a listener for color scheme changes.
+   * Adds a listener for changes of the media query.
    *
    * @param _type The event type. Only "change" is supported.
    * @param listener The function to call on a change.
@@ -18,7 +18,7 @@ export class FakeMediaQuery {
   }
 
   /**
-   * Removes a listener for color scheme changes.
+   * Removes a listener for changes of the media query.
    *
    * @param _type The event type. Only "change" is supported.
    * @param listener The function to remove.
@@ -37,14 +37,12 @@ export class FakeMediaQuery {
   }
 
   /**
-   * Simulates a color scheme change of the operating system.
+   * Simulates a change of the media query.
    *
-   * @param isDarkPreferred True when the operating system now prefers a dark color scheme.
+   * @param isMatching True when the media query now matches, for example a dark color scheme.
    */
-  change(isDarkPreferred: boolean): void {
-    this.matches = isDarkPreferred;
-    this.listeners.forEach((listener) =>
-      listener({ matches: isDarkPreferred } as MediaQueryListEvent),
-    );
+  change(isMatching: boolean): void {
+    this.matches = isMatching;
+    this.listeners.forEach((listener) => listener({ matches: isMatching } as MediaQueryListEvent));
   }
 }

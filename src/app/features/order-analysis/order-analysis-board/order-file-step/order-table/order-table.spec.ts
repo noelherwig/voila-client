@@ -1,6 +1,6 @@
 import { render, screen, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
-import { type Order } from '../../conversation';
+import { type Order } from '../../../conversation';
 import { OrderTable } from './order-table';
 
 const COLUMN_NAMES = [

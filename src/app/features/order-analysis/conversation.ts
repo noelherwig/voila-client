@@ -42,9 +42,19 @@ type OrderFileState =
 export type Order = readonly string[];
 
 /** The order file as a table: the column names of the header line and one order for each line. */
-interface OrderFileTable {
+export interface OrderFileTable {
   columnNames: readonly string[];
   orders: readonly Order[];
+}
+
+/**
+ * The number of orders in the order file, and how many of them are delivered or open. An order
+ * without an actual date is open.
+ */
+export interface OrderCounts {
+  orderCount: number;
+  deliveredOrderCount: number;
+  openOrderCount: number;
 }
 
 /** The questions and answers without a selected order file. */
@@ -104,6 +114,11 @@ export class Conversation {
   readonly orderFileTable = computed(() =>
     this.loadedOrderFileText.hasValue() ? toOrderFileTable(this.loadedOrderFileText.value()) : null,
   );
+
+  readonly orderCounts = computed(() => {
+    const orderFileTable = this.orderFileTable();
+    return orderFileTable ? toOrderCounts(orderFileTable) : null;
+  });
 
   readonly questionsWithAnswers = computed(() => {
     const orderFileState = this.orderFileState();
@@ -242,6 +257,20 @@ function toOrderFileTable(orderFileText: string): OrderFileTable {
   });
 
   return { columnNames, orders };
+}
+
+// TODO: Let the server calculate the order counts. Then remove this function.
+function toOrderCounts({ columnNames, orders }: OrderFileTable): OrderCounts {
+  const actualDateIndex = columnNames.indexOf('werkelijke_leverdatum');
+  const deliveredOrderCount = orders.filter(
+    (order) => (order[actualDateIndex] ?? '').trim() !== '',
+  ).length;
+
+  return {
+    orderCount: orders.length,
+    deliveredOrderCount,
+    openOrderCount: orders.length - deliveredOrderCount,
+  };
 }
 
 function toFailedQuestionState(error: unknown): QuestionState {

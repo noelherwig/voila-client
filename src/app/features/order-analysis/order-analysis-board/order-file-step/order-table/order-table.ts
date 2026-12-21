@@ -14,7 +14,7 @@ import {
   rowPaginationFeature,
   tableFeatures,
 } from '@tanstack/angular-table';
-import { type Order } from '../../conversation';
+import { type Order } from '../../../conversation';
 
 const ORDERS_PER_PAGE = 10;
 
