@@ -1,0 +1,9 @@
+order_id,vestiging,vervoerder,beloofde_leverdatum,werkelijke_leverdatum
+ORD-3001,Utrecht,BoxKoerier,2026-09-01,2026-09-01
+ORD-3002,Zwolle,PakketPlus,2026-09-01,2026-08-31
+ORD-3003,Utrecht,PakketPlus,2026-09-02,2026-09-04
+ORD-3004,Zwolle,BoxKoerier,2026-09-02,2026-09-03
+ORD-3005,Utrecht,BoxKoerier,2026-09-03,2026-09-02
+ORD-3006,Utrecht,PakketPlus,2026-09-03,
+ORD-3007,Zwolle,BoxKoerier,2026-09-04,2026-09-04
+ORD-3008,Utrecht,BoxKoerier,2026-09-04,2026-09-05
