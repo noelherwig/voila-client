@@ -72,7 +72,7 @@ const WRONG_ACCESS_CODE_ERROR: ErrorBody = {
 };
 
 /** The label of the question field: one label before the first answer, one after it. */
-const QUESTION_FIELD_LABEL = /^(Typ je vraag|Stel een vervolgvraag)$/;
+const QUESTION_FIELD_LABEL = /^(Stel een vraag over je orders|Stel een vervolgvraag)$/;
 
 /** The accessible name of each chart, for example "Aantal te late orders per vestiging". */
 const CHART_NAME = / te late orders per /;
@@ -200,6 +200,10 @@ When('I type {string} and press Shift+Enter', async ({ page }, question: string)
 
 Then('the question field shows a new line after {string}', async ({ page }, question: string) => {
   await expect(getQuestionField(page)).toHaveValue(`${question}\n`);
+});
+
+Then('the question field is empty', async ({ page }) => {
+  await expect(getQuestionField(page)).toHaveValue('');
 });
 
 Then('I see the order file {string}', async ({ page }, fileName: string) => {

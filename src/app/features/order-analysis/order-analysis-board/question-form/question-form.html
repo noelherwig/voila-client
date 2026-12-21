@@ -4,14 +4,16 @@
       @if (hasEarlierQuestions()) {
         Stel een vervolgvraag
       } @else {
-        Typ je vraag
+        Stel een vraag over je orders
       }
     </label>
     <hlm-input-group class="items-end rounded-2xl">
       <textarea
         hlmInputGroupTextarea
         id="question-input"
-        placeholder="Stel een vraag over de te late orders…"
+        [placeholder]="
+          hasEarlierQuestions() ? 'Stel een vervolgvraag' : 'Stel een vraag over je orders'
+        "
         cdkTextareaAutosize
         cdkAutosizeMinRows="1"
         cdkAutosizeMaxRows="3"
@@ -31,17 +33,12 @@
           class="rounded-full"
           aria-label="Vraag stellen"
           title="Vraag stellen"
-          [disabled]="isAsking()"
+          [disabled]="!canAskQuestion()"
         >
           <ng-icon name="lucideArrowUp" aria-hidden="true" />
         </button>
       </hlm-input-group-addon>
     </hlm-input-group>
-    <hlm-field-description>
-      Vraag naar de te late orders per vestiging of vervoerder. Enter verstuurt, Shift+Enter geeft
-      een nieuwe regel.
-    </hlm-field-description>
-    <hlm-field-error>Vul een vraag in.</hlm-field-error>
   </hlm-field>
 
   @if (isAnswerSlow()) {

@@ -3,27 +3,26 @@ import userEvent from '@testing-library/user-event';
 import { QuestionForm } from './question-form';
 
 const QUESTION = 'Welke vestiging heeft de meeste orders te laat geleverd?';
-const EMPTY_QUESTION_MESSAGE = 'Vul een vraag in.';
 const SLOW_ANSWER_MESSAGE = 'De server start op. Dit kan een minuut duren.';
 
 describe('QuestionForm', () => {
   describe('Question field', () => {
-    it('should mark the question field as required', async () => {
-      await renderForm();
-
-      expect(getQuestionField()).toBeRequired();
-    });
-
     it('should ask for a question before the first answer', async () => {
       await renderForm();
 
-      expect(screen.getByLabelText('Typ je vraag')).toBeInTheDocument();
+      expect(screen.getByLabelText('Stel een vraag over je orders')).toHaveAttribute(
+        'placeholder',
+        'Stel een vraag over je orders',
+      );
     });
 
     it('should ask for a follow-up question after the first answer', async () => {
       await renderForm({ hasEarlierQuestions: true });
 
-      expect(screen.getByLabelText('Stel een vervolgvraag')).toBeInTheDocument();
+      expect(screen.getByLabelText('Stel een vervolgvraag')).toHaveAttribute(
+        'placeholder',
+        'Stel een vervolgvraag',
+      );
     });
 
     it('should show no message before the user asks', async () => {
@@ -54,14 +53,14 @@ describe('QuestionForm', () => {
       expect(questionAskedSpy).toHaveBeenCalledWith(QUESTION);
     });
 
-    it('should keep the question in the field after the user asks it', async () => {
+    it('should clear the field after the user asks the question', async () => {
       const user = userEvent.setup();
       await renderForm();
       await user.type(getQuestionField(), QUESTION);
 
       await user.click(screen.getByRole('button', { name: 'Vraag stellen' }));
 
-      expect(getQuestionField()).toHaveValue(QUESTION);
+      expect(getQuestionField()).toHaveValue('');
     });
   });
 
@@ -74,7 +73,7 @@ describe('QuestionForm', () => {
       await user.keyboard('{Enter}');
 
       expect(questionAskedSpy).toHaveBeenCalledWith(QUESTION);
-      expect(getQuestionField()).toHaveValue(QUESTION);
+      expect(getQuestionField()).toHaveValue('');
     });
 
     it('should add a new line and emit nothing when the user presses Shift+Enter', async () => {
@@ -88,14 +87,13 @@ describe('QuestionForm', () => {
       expect(questionAskedSpy).not.toHaveBeenCalled();
     });
 
-    it('should show a message and emit nothing when the user presses Enter in an empty field', async () => {
+    it('should emit nothing when the user presses Enter in an empty field', async () => {
       const user = userEvent.setup();
       const { questionAskedSpy } = await renderForm();
       await user.click(getQuestionField());
 
       await user.keyboard('{Enter}');
 
-      expect(screen.getByRole('alert')).toHaveTextContent(EMPTY_QUESTION_MESSAGE);
       expect(questionAskedSpy).not.toHaveBeenCalled();
     });
 
@@ -121,40 +119,38 @@ describe('QuestionForm', () => {
   });
 
   describe('Empty question', () => {
-    it('should show a message and emit nothing for an empty question', async () => {
-      const user = userEvent.setup();
-      const { questionAskedSpy } = await renderForm();
+    it('should disable the button "Vraag stellen" while the field is empty', async () => {
+      await renderForm();
 
-      await user.click(screen.getByRole('button', { name: 'Vraag stellen' }));
-
-      expect(screen.getByRole('alert')).toHaveTextContent(EMPTY_QUESTION_MESSAGE);
-      expect(questionAskedSpy).not.toHaveBeenCalled();
+      expect(screen.getByRole('button', { name: 'Vraag stellen' })).toBeDisabled();
     });
 
-    it('should show a message and emit nothing for a question of only spaces', async () => {
-      const user = userEvent.setup();
-      const { questionAskedSpy } = await renderForm();
-      await user.type(getQuestionField(), '   ');
-
-      await user.click(screen.getByRole('button', { name: 'Vraag stellen' }));
-
-      expect(screen.getByRole('alert')).toHaveTextContent(EMPTY_QUESTION_MESSAGE);
-      expect(questionAskedSpy).not.toHaveBeenCalled();
-    });
-
-    it('should move the focus to the field after an empty question', async () => {
+    it('should disable the button "Vraag stellen" for a question of only spaces', async () => {
       const user = userEvent.setup();
       await renderForm();
 
-      await user.click(screen.getByRole('button', { name: 'Vraag stellen' }));
+      await user.type(getQuestionField(), '   ');
 
-      expect(getQuestionField()).toHaveFocus();
+      expect(screen.getByRole('button', { name: 'Vraag stellen' })).toBeDisabled();
+    });
+
+    it('should show no message for an empty question', async () => {
+      const user = userEvent.setup();
+      await renderForm();
+      await user.click(getQuestionField());
+
+      await user.keyboard('{Enter}');
+
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     });
   });
 
   describe('Waiting for an answer', () => {
     it('should enable the button "Vraag stellen" while no question waits', async () => {
+      const user = userEvent.setup();
       await renderForm();
+
+      await user.type(getQuestionField(), QUESTION);
 
       expect(screen.getByRole('button', { name: 'Vraag stellen' })).toBeEnabled();
       expect(screen.queryByRole('status')).not.toBeInTheDocument();
@@ -206,5 +202,5 @@ async function renderForm(
 }
 
 function getQuestionField(): HTMLTextAreaElement {
-  return screen.getByLabelText('Typ je vraag');
+  return screen.getByLabelText('Stel een vraag over je orders');
 }
