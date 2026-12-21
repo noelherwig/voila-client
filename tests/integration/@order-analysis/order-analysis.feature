@@ -453,7 +453,8 @@ Feature: Order analysis
 
   Rule: Show the missing data
     The order file cannot answer some questions, for example about the revenue. The app then shows
-    the missing data and the explanation of the server, without a chart.
+    the missing data without a chart. The newest card also shows example questions that the order
+    file can answer.
 
     Scenario: Show the missing data for an unsupported question
       Given I open the dashboard
@@ -461,16 +462,8 @@ Feature: Order analysis
       And the server answers that the revenue is missing
       When I select the order file "orders.csv"
       And I ask "Wat is de omzet per vestiging?"
-      Then I see the missing data "omzet per order"
-      And the page has no accessibility violations
-
-    Scenario: Show the explanation of an unsupported question
-      Given I open the dashboard
-      And I logged in with the access code "obvious-fake-access-code"
-      And the server answers that the revenue is missing
-      When I select the order file "orders.csv"
-      And I ask "Wat is de omzet per vestiging?"
-      Then I see the explanation of the unsupported question
+      Then I see that the question "Wat is de omzet per vestiging?" cannot be answered
+      And I see the text "Er ontbreekt: omzet per order."
       And the page has no accessibility violations
 
     Scenario: Show no chart for an unsupported question
@@ -484,14 +477,37 @@ Feature: Order analysis
       And the card of the question "Wat is de omzet per vestiging?" shows no chart
       And the page has no accessibility violations
 
-    Scenario: Show only the explanation when the server names no missing data
+    Scenario: Show no missing data when the server names none
       Given I open the dashboard
       And I logged in with the access code "obvious-fake-access-code"
       And the server answers that unknown data is missing
       When I select the order file "orders.csv"
       And I ask "Wat is de omzet per vestiging?"
       Then I see that the question "Wat is de omzet per vestiging?" cannot be answered
-      And I do not see a list of missing data
+      And I do not see the missing data
+      And the page has no accessibility violations
+
+    Scenario: Ask an example question after an unsupported question
+      Given I open the dashboard
+      And I logged in with the access code "obvious-fake-access-code"
+      And the server answers that the revenue is missing
+      And I asked "Wat is de omzet per vestiging?" about the order file "orders.csv"
+      And the server answers with the late orders per branch
+      When I choose "Welke vestiging heeft de meeste orders te laat geleverd?"
+      Then I see the answer card "Welke vestiging heeft de meeste orders te laat geleverd?"
+      And the chart shows "Utrecht" with 9 late orders
+      And the page has no accessibility violations
+
+    Scenario: Hide the example questions of an older unsupported question
+      Given I open the dashboard
+      And I logged in with the access code "obvious-fake-access-code"
+      And the server answers that the revenue is missing
+      And I asked "Wat is de omzet per vestiging?" about the order file "orders.csv"
+      And the server answers with the late orders per branch
+      When I ask "Welke vestiging heeft de meeste orders te laat geleverd?"
+      Then I see the answer card "Welke vestiging heeft de meeste orders te laat geleverd?"
+      And I see that the question "Wat is de omzet per vestiging?" cannot be answered
+      And the card of the question "Wat is de omzet per vestiging?" shows no example questions
       And the page has no accessibility violations
 
   Rule: Show errors and slow answers

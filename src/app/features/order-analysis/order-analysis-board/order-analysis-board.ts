@@ -17,11 +17,11 @@ import { lucideFileSpreadsheet } from '@ng-icons/lucide';
 import { TABLET_WIDTH_QUERY } from '@shared/browser-tokens';
 import { Conversation } from '../conversation';
 import { AnswerCard } from './answer-card/answer-card';
-import { MissingDataExplanation } from './missing-data-explanation/missing-data-explanation';
 import { OrderFilePicker } from './order-file-picker/order-file-picker';
 import { OrderFileStep } from './order-file-step/order-file-step';
 import { QuestionErrorMessage } from './question-error-message/question-error-message';
 import { QuestionForm } from './question-form/question-form';
+import { UnsupportedQuestionCard } from './unsupported-question-card/unsupported-question-card';
 
 /**
  * The order analysis: it provides the conversation and shows its parts. Without an order file, it
@@ -32,11 +32,11 @@ import { QuestionForm } from './question-form/question-form';
   imports: [
     NgIcon,
     AnswerCard,
-    MissingDataExplanation,
     OrderFilePicker,
     OrderFileStep,
     QuestionErrorMessage,
     QuestionForm,
+    UnsupportedQuestionCard,
   ],
   providers: [Conversation, provideIcons({ lucideFileSpreadsheet })],
   templateUrl: './order-analysis-board.html',

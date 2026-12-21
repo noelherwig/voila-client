@@ -51,6 +51,10 @@ const FOLLOW_UP_QUESTION =
 
 const REVENUE_QUESTION = 'Wat is de omzet per vestiging?';
 
+const PROFIT_QUESTION = 'Wat is de winst per vestiging?';
+
+const EXAMPLE_QUESTIONS_LABEL = { name: 'Dit kun je wel vragen:' };
+
 const MISSING_REVENUE: UnsupportedQuestion = {
   status: 'unsupported',
   missingData: ['omzet per order'],
@@ -149,7 +153,7 @@ describe('OrderAnalysisBoard', () => {
       ).toBeInTheDocument();
     });
 
-    it('should show the missing data and the explanation in place of a chart', async () => {
+    it('should show the missing data in place of a chart', async () => {
       const user = userEvent.setup();
       await renderBoard({ answer: MISSING_REVENUE });
       await user.upload(getOrderFileInput(), createFile('orders.csv'));
@@ -158,9 +162,8 @@ describe('OrderAnalysisBoard', () => {
       await user.click(screen.getByRole('button', { name: 'Vraag stellen' }));
       const unsupportedQuestion = await screen.findByRole('region', { name: REVENUE_QUESTION });
 
-      expect(within(unsupportedQuestion).getByText('omzet per order')).toBeInTheDocument();
       expect(
-        within(unsupportedQuestion).getByText(MISSING_REVENUE.explanation),
+        within(unsupportedQuestion).getByText('Er ontbreekt: omzet per order.'),
       ).toBeInTheDocument();
       expect(screen.queryByRole('figure')).not.toBeInTheDocument();
       expect(screen.queryByText(/^AI-assistent koos:/)).not.toBeInTheDocument();
@@ -511,7 +514,9 @@ describe('OrderAnalysisBoard', () => {
       await askQuestion(user, REVENUE_QUESTION);
       const unsupportedQuestion = await screen.findByRole('region', { name: REVENUE_QUESTION });
 
-      expect(within(unsupportedQuestion).getByText('Niet te beantwoorden')).toBeInTheDocument();
+      expect(
+        within(unsupportedQuestion).getByText('Dit bestand kan deze vraag niet beantwoorden.'),
+      ).toBeInTheDocument();
       expect(screen.getByRole('region', { name: QUESTION })).toBeInTheDocument();
     });
 
@@ -543,6 +548,70 @@ describe('OrderAnalysisBoard', () => {
 
       expect(screen.getByRole('region', { name: QUESTION })).toBeInTheDocument();
       expect(screen.queryByRole('region', { name: FOLLOW_UP_QUESTION })).not.toBeInTheDocument();
+    });
+  });
+
+  describe('Example questions after an unsupported question', () => {
+    it('should ask the example question that the user chooses', async () => {
+      const user = userEvent.setup();
+      const { askSpy } = await renderBoard({ answers: [MISSING_REVENUE, LATE_ORDERS_PER_BRANCH] });
+      await user.upload(getOrderFileInput(), createFile('orders.csv'));
+      await askQuestion(user, REVENUE_QUESTION);
+      await screen.findByRole('region', { name: REVENUE_QUESTION });
+
+      await user.click(screen.getByRole('button', { name: QUESTION }));
+      const answerCard = await screen.findByRole('region', { name: QUESTION });
+
+      expect(within(answerCard).getByRole('figure')).toBeInTheDocument();
+      expect(askSpy).toHaveBeenLastCalledWith(
+        expect.objectContaining({ question: QUESTION, earlierQuestions: [REVENUE_QUESTION] }),
+      );
+    });
+
+    it('should show the example questions only on the newest card', async () => {
+      const user = userEvent.setup();
+      await renderBoard({ answers: [MISSING_REVENUE, MISSING_REVENUE] });
+      await user.upload(getOrderFileInput(), createFile('orders.csv'));
+      await askQuestion(user, REVENUE_QUESTION);
+      const olderCard = await screen.findByRole('region', { name: REVENUE_QUESTION });
+
+      await askQuestion(user, PROFIT_QUESTION);
+      const newestCard = await screen.findByRole('region', { name: PROFIT_QUESTION });
+
+      expect(within(newestCard).getByRole('list', EXAMPLE_QUESTIONS_LABEL)).toBeInTheDocument();
+      expect(
+        within(olderCard).queryByRole('list', EXAMPLE_QUESTIONS_LABEL),
+      ).not.toBeInTheDocument();
+    });
+
+    it('should disable the example questions while a question waits', async () => {
+      const user = userEvent.setup();
+      await renderBoard({ serverAnswers: [of(MISSING_REVENUE), NEVER] });
+      await user.upload(getOrderFileInput(), createFile('orders.csv'));
+      await askQuestion(user, REVENUE_QUESTION);
+      await screen.findByRole('region', { name: REVENUE_QUESTION });
+
+      await user.click(screen.getByRole('button', { name: QUESTION }));
+
+      expect(screen.getByRole('button', { name: QUESTION })).toBeDisabled();
+    });
+
+    it('should enable the example questions again after a question error', async () => {
+      const user = userEvent.setup();
+      await renderBoard({
+        serverAnswers: [
+          of(MISSING_REVENUE),
+          throwError(() => new HttpErrorResponse({ status: 0 })),
+        ],
+      });
+      await user.upload(getOrderFileInput(), createFile('orders.csv'));
+      await askQuestion(user, REVENUE_QUESTION);
+      await screen.findByRole('region', { name: REVENUE_QUESTION });
+
+      await user.click(screen.getByRole('button', { name: QUESTION }));
+      await screen.findByRole('alert');
+
+      expect(screen.getByRole('button', { name: QUESTION })).toBeEnabled();
     });
   });
 
