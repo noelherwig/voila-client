@@ -43,8 +43,6 @@ export class QuestionForm {
 
   private readonly questionModel = signal({ question: '' });
 
-  // The field has no validation rule: an invalid field shows a red border, and the field shows no
-  // error. The disabled send button stops an empty question.
   protected readonly questionForm = form(this.questionModel, {
     submission: {
       action: (questionTree) => {
