@@ -1,33 +1,39 @@
-<section hlmCard class="gap-0 py-0" [attr.aria-labelledby]="headingId">
-  <hlm-card-header class="justify-items-start gap-3 border-b py-5 [.border-b]:pb-5">
-    <h2 hlmCardTitle [id]="headingId" class="text-lg font-semibold">
-      {{ question() }}
-    </h2>
-    <p hlmBadge variant="secondary" class="h-auto max-w-full text-start whitespace-normal">
-      <ng-icon name="lucideSparkles" aria-hidden="true" />
-      AI-assistent koos: {{ choiceName() }}
-    </p>
-    <p [id]="summaryId" class="text-base font-medium">
-      {{ answeredQuestion().summary }}
-    </p>
-  </hlm-card-header>
+<section class="flex flex-col gap-3" [attr.aria-labelledby]="headingId">
+  <h2 [id]="headingId" class="text-base leading-7 font-medium italic">
+    <span aria-hidden="true">“</span>{{ question() }}<span aria-hidden="true">”</span>
+  </h2>
 
-  <div hlmCardContent class="flex flex-col gap-3 py-6">
-    <app-late-order-chart
-      [caption]="caption()"
-      [descriptionId]="summaryId"
-      [groups]="answeredQuestion().groups"
-      [metric]="answeredQuestion().metric"
-      [groupColumnHeader]="groupColumnHeader()"
-      [valueColumnHeader]="valueColumnHeader()"
-    />
-    <p class="text-xs text-muted-foreground">{{ orderCountText() }}</p>
+  <div hlmCard class="gap-0 py-0">
+    <hlm-card-header class="pt-5">
+      <p [id]="summaryId" class="text-base font-medium">
+        {{ answeredQuestion().summary }}
+      </p>
+    </hlm-card-header>
+
+    <div hlmCardContent class="flex flex-col gap-3 pt-4 pb-6">
+      <app-late-order-chart
+        [caption]="caption()"
+        [descriptionId]="summaryId"
+        [groups]="answeredQuestion().groups"
+        [metric]="answeredQuestion().metric"
+        [groupColumnHeader]="groupColumnHeader()"
+        [valueColumnHeader]="valueColumnHeader()"
+      />
+      <p class="text-xs text-muted-foreground">{{ orderCountText() }}</p>
+    </div>
+
+    <hlm-card-footer
+      class="flex-col items-start gap-3 border-t bg-muted/50 py-5 text-sm text-muted-foreground [.border-t]:pt-5"
+    >
+      <p
+        hlmBadge
+        variant="secondary"
+        class="h-auto max-w-full gap-1.5 text-start text-pretty whitespace-normal"
+      >
+        <ng-icon name="lucideSparkles" aria-hidden="true" />
+        AI-assistent koos: {{ choiceName() }}
+      </p>
+      <p class="text-pretty">{{ answeredQuestion().explanation }}</p>
+    </hlm-card-footer>
   </div>
-
-  <hlm-card-footer
-    class="items-start gap-2 border-t bg-muted/50 py-5 text-sm text-muted-foreground [.border-t]:pt-5"
-  >
-    <ng-icon name="lucideInfo" class="mt-0.5 shrink-0" aria-hidden="true" />
-    <p>{{ answeredQuestion().explanation }}</p>
-  </hlm-card-footer>
 </section>

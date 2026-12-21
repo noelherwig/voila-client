@@ -23,7 +23,7 @@ describe('MissingDataExplanation', () => {
   });
 
   describe('Question', () => {
-    it('should show the question as the heading of the card', async () => {
+    it('should show the question as the heading above the card', async () => {
       await renderMissingDataExplanation();
 
       expect(

@@ -41,7 +41,7 @@ const LATE_PERCENTAGE_PER_CARRIER: AnsweredQuestion = {
 
 describe('AnswerCard', () => {
   describe('Heading', () => {
-    it('should show the question as the heading of the card', async () => {
+    it('should show the question as the heading above the card', async () => {
       await renderCard();
 
       expect(screen.getByRole('heading', { level: 2, name: QUESTION })).toBeInTheDocument();

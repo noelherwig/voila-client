@@ -265,7 +265,9 @@ Then('the answer card shows {string}', async ({ page }, text: string) => {
 });
 
 Then('the answer card has the heading {string}', async ({ page }, heading: string) => {
-  await expect(getAnswerCard(page).getByRole('heading', { level: 2 })).toHaveText(heading);
+  await expect(getAnswerCard(page).getByRole('heading', { level: 2 })).toHaveAccessibleName(
+    heading,
+  );
 });
 
 Then('I see the choice {string}', async ({ page }, choice: string) => {

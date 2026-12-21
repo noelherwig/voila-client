@@ -1,6 +1,6 @@
 import { Component, computed, input } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideInfo, lucideSparkles } from '@ng-icons/lucide';
+import { lucideSparkles } from '@ng-icons/lucide';
 import { HlmBadgeImports } from '@spartan-ng/helm/badge';
 import { HlmCardImports } from '@spartan-ng/helm/card';
 import { type AnsweredQuestion, type GroupBy, type Metric } from '@open-api/voila-server';
@@ -36,14 +36,14 @@ const GROUPING_TEXTS: Record<GroupBy, { groupName: string; columnHeader: string 
 };
 
 /**
- * Shows an answered question in one card: the question as the heading, the choice of the agent, the
- * summary, the chart and the explanation. The heading and the choice together show how the agent
- * read the question. The chart is the figure of the summary.
+ * Shows an answered question: the question as a quote above a card. The top of the card shows the
+ * answer: the summary and the chart. The bottom shows how the agent got the answer: its choice and
+ * the explanation. The chart is the figure of the summary.
  */
 @Component({
   selector: 'app-answer-card',
   imports: [HlmBadgeImports, HlmCardImports, NgIcon, LateOrderChart],
-  providers: [provideIcons({ lucideInfo, lucideSparkles })],
+  providers: [provideIcons({ lucideSparkles })],
   templateUrl: './answer-card.html',
 })
 export class AnswerCard {

@@ -233,10 +233,10 @@ Feature: Order analysis
       And the page has no accessibility violations
 
   Rule: Show the answer in a card
-    The app shows each answer in a card. The question is the heading of the card. The card also
-    shows the choice of the agent: the metric and the grouping of the answer.
+    The app shows each answer in a card. The question is the heading above the card, as a quote. The
+    card shows the choice of the agent: the metric and the grouping of the answer.
 
-    Scenario: Show the question as the heading of the card
+    Scenario: Show the question as the heading above the card
       Given I open the dashboard
       And I logged in with the access code "obvious-fake-access-code"
       And the server answers with the late orders per branch

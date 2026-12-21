@@ -1,14 +1,19 @@
-<section hlmCard class="gap-0 py-0" [attr.aria-labelledby]="headingId">
-  <hlm-card-header class="justify-items-start gap-3 py-5">
-    <h2 hlmCardTitle [id]="headingId" class="text-lg font-semibold">{{ question() }}</h2>
-    <p hlmBadge variant="outline">Niet te beantwoorden</p>
-    @if (hasMissingData()) {
-      <ul class="list-disc pl-6" aria-label="Ontbrekende gegevens">
-        @for (missingDataItem of missingData(); track $index) {
-          <li>{{ missingDataItem }}</li>
-        }
-      </ul>
-    }
-    <p class="text-muted-foreground">{{ explanation() }}</p>
-  </hlm-card-header>
+<section class="flex flex-col gap-3" [attr.aria-labelledby]="headingId">
+  <h2 [id]="headingId" class="text-base leading-7 font-medium italic">
+    <span aria-hidden="true">“</span>{{ question() }}<span aria-hidden="true">”</span>
+  </h2>
+
+  <div hlmCard class="gap-0 py-0">
+    <hlm-card-header class="justify-items-start gap-3 py-5">
+      <p hlmBadge variant="outline">Niet te beantwoorden</p>
+      @if (hasMissingData()) {
+        <ul class="list-disc pl-6" aria-label="Ontbrekende gegevens">
+          @for (missingDataItem of missingData(); track $index) {
+            <li>{{ missingDataItem }}</li>
+          }
+        </ul>
+      }
+      <p class="text-pretty text-muted-foreground">{{ explanation() }}</p>
+    </hlm-card-header>
+  </div>
 </section>
