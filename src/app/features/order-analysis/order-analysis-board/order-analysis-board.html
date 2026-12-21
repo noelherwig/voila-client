@@ -57,10 +57,19 @@
     </ol>
 
     <div
-      class="sticky bottom-0 z-10 -mx-2 flex gap-4 px-2 pt-4 pb-6 before:pointer-events-none before:absolute before:-inset-x-2 before:-top-6 before:bottom-0 before:-z-10 before:bg-background before:mask-t-from-[calc(100%-2rem)] sm:before:-inset-x-16 sm:before:mask-x-from-[calc(100%-4rem)]"
+      class="bottom-0 z-10 -mx-2 flex gap-4 px-2 pt-4 pb-6 before:pointer-events-none before:absolute before:-inset-x-2 before:-top-6 before:bottom-0 before:-z-10 before:bg-background before:mask-t-from-[calc(100%-2rem)] sm:before:-inset-x-16 sm:before:mask-x-from-[calc(100%-4rem)]"
+      [class.sticky]="conversation.hasEarlierQuestions()"
+      [class.before:hidden]="!conversation.hasEarlierQuestions()"
     >
       <div class="flex w-7 shrink-0 flex-col items-center" aria-hidden="true">
-        <span class="-mt-10 h-12.75 w-0.5 bg-border mask-t-from-[calc(100%-2rem)]"></span>
+        <span
+          class="w-0.5 bg-border"
+          [class]="
+            conversation.hasEarlierQuestions()
+              ? '-mt-10 h-12.75 mask-t-from-[calc(100%-2rem)]'
+              : '-mt-4 h-6.75'
+          "
+        ></span>
         <span
           class="flex size-7 items-center justify-center rounded-full border border-dashed bg-background text-sm font-semibold text-muted-foreground"
         >
