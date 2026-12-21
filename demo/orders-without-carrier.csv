@@ -1,0 +1,9 @@
+order_id,vestiging,beloofde_leverdatum,werkelijke_leverdatum
+ORD-3001,Utrecht,2026-09-01,2026-09-01
+ORD-3002,Zwolle,2026-09-01,2026-08-31
+ORD-3003,Utrecht,2026-09-02,2026-09-04
+ORD-3004,Zwolle,2026-09-02,2026-09-03
+ORD-3005,Utrecht,2026-09-03,2026-09-02
+ORD-3006,Utrecht,2026-09-03,
+ORD-3007,Zwolle,2026-09-04,2026-09-04
+ORD-3008,Utrecht,2026-09-04,2026-09-05

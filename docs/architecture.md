@@ -72,6 +72,7 @@ libs/ui/                       generated Spartan helm components (@spartan-ng/he
 tests/                         Playwright BDD features and steps (integration and e2e)
 eslint-rules/                  local ESLint rules
 scripts/                       repository scripts (coverage, Pages base href, Pages server, feature checks, PR checks, ADR and RFC files, ADR check)
+demo/                          order files for a demo, also for the scenarios
 docs/                          architecture, ADRs and RFCs
 ```
 

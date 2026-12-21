@@ -27,6 +27,7 @@ calculation. Django checks that choice and calculates the answer.
 | -------------------------------------------- | ------------------------------------- |
 | [CLAUDE.md](CLAUDE.md)                       | Instructions for Claude Code          |
 | [CONTRIBUTING.md](CONTRIBUTING.md)           | Workflow and writing rules            |
+| [demo](demo/README.md)                       | Order files for a demo                |
 | [docs/adr](docs/adr/README.md)               | Architecture decisions (MADR)         |
 | [docs/architecture.md](docs/architecture.md) | Structure, layers, tests and delivery |
 | [docs/brief.md](docs/brief.md)               | The assignments behind this project   |
