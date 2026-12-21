@@ -59,5 +59,5 @@ vestiging is het percentage te late leveringen het hoogst?". The expected answer
 
 ## A missing column
 
-Select `orders-without-carrier.csv` and ask a question. The app shows the message "Het bestand mist
-de kolommen: vervoerder.".
+Select `orders-without-carrier.csv`. It has 5 orders: 4 delivered orders and 1 open order. Ask a
+question. The app shows the message "Het bestand mist de kolommen: vervoerder.".
