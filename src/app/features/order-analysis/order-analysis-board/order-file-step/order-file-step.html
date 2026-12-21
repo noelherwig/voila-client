@@ -46,7 +46,7 @@
   </div>
 </div>
 
-<hlm-alert-dialog #removeDialog (closed)="emitConfirmedRemoval($event)">
+<hlm-alert-dialog #removeDialog>
   <hlm-alert-dialog-content *hlmAlertDialogPortal="let ctx">
     <hlm-alert-dialog-header>
       <h2 hlmAlertDialogTitle>CSV-bestand sluiten?</h2>
@@ -57,7 +57,7 @@
     </hlm-alert-dialog-header>
     <hlm-alert-dialog-footer>
       <button hlmAlertDialogCancel>Annuleren</button>
-      <button hlmAlertDialogAction (click)="confirmRemoval()">Sluiten</button>
+      <button hlmAlertDialogAction (click)="orderFileRemoved.emit()">Sluiten</button>
     </hlm-alert-dialog-footer>
   </hlm-alert-dialog-content>
 </hlm-alert-dialog>

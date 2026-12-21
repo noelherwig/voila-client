@@ -193,9 +193,7 @@ describe('OrderFileStep', () => {
 
       await user.click(within(removeDialog).getByRole('button', { name: 'Sluiten' }));
 
-      await waitFor(() => {
-        expect(orderFileRemovedSpy).toHaveBeenCalledOnce();
-      });
+      expect(orderFileRemovedSpy).toHaveBeenCalledOnce();
     });
   });
 });

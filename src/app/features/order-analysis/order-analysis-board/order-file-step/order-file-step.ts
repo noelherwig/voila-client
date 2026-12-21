@@ -7,9 +7,6 @@ import { HlmSheetImports } from '@spartan-ng/helm/sheet';
 import { type OrderCounts, type OrderFileTable } from '../../conversation';
 import { OrderTable } from './order-table/order-table';
 
-/** The result of the dialog when the user confirms the removal. */
-const REMOVAL_CONFIRMED = 'removalConfirmed';
-
 /**
  * The first step of the conversation: the order file with its order counts. The button "Orders
  * bekijken" shows the orders in a panel. Before a removal that also removes questions, an alert
@@ -32,6 +29,7 @@ export class OrderFileStep {
 
   private readonly removeDialog = viewChild.required<HlmAlertDialog>('removeDialog');
 
+  // TODO: Let the server calculate the order counts. `Conversation` calculates them now.
   protected readonly orderCountsText = computed(() => {
     const orderCounts = this.orderCounts();
 
@@ -56,17 +54,5 @@ export class OrderFileStep {
     }
 
     this.orderFileRemoved.emit();
-  }
-
-  protected confirmRemoval(): void {
-    this.removeDialog().close(REMOVAL_CONFIRMED);
-  }
-
-  // The removal waits until the dialog closes. The dialog has then given the focus back, so the
-  // parent can move the focus after the removal.
-  protected emitConfirmedRemoval(dialogResult: unknown): void {
-    if (dialogResult === REMOVAL_CONFIRMED) {
-      this.orderFileRemoved.emit();
-    }
   }
 }

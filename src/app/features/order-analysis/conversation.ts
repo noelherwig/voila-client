@@ -262,6 +262,7 @@ function toOrderFileTable(orderFileText: string): OrderFileTable {
   return { columnNames, orders };
 }
 
+// TODO: Let the server calculate the order counts. Then remove this function.
 function toOrderCounts({ columnNames, orders }: OrderFileTable): OrderCounts {
   const actualDateIndex = columnNames.indexOf(ACTUAL_DATE_COLUMN_NAME);
   const deliveredOrderCount = orders.filter(
