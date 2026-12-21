@@ -1,7 +1,4 @@
-/**
- * The settings of the production build. The development build replaces this file with
- * `environment.development.ts`. See ADR-0005.
- */
+/** The settings of each build. See ADR-0015. */
 export const environment = {
   /** The origin of voila-server, without a slash at the end. */
   serverUrl: 'https://voila-server-p7gm.onrender.com',

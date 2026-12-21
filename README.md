@@ -46,9 +46,22 @@ version.
 
 ```bash
 pnpm install
-pnpm exec playwright install   # browsers for the integration and e2e tests
 pnpm start                     # http://localhost:4200
 ```
+
+The app calls the live server on Render. You do not need to start a server.
+
+1. Open `http://localhost:4200`.
+2. Type the access code in the field "Toegangscode" and choose "Inloggen". The code is in the
+   message with the link to this repository.
+3. Select the order file `demo/demo-orders.csv`.
+4. Ask a question, for example "Welke vestiging heeft de meeste orders te laat geleverd?".
+
+The server stops when nobody uses it. The first answer can then take about a minute. The
+[demo guide](demo/README.md) contains more questions with their expected answers.
+
+The integration and e2e tests need browsers. Run `pnpm exec playwright install` before you run these
+tests.
 
 ## Scripts
 
