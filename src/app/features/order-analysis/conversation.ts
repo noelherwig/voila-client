@@ -57,7 +57,6 @@ export interface OrderCounts {
   openOrderCount: number;
 }
 
-/** The column of the actual date. An open order has no actual date. */
 const ACTUAL_DATE_COLUMN_NAME = 'werkelijke_leverdatum';
 
 /** The questions and answers without a selected order file. */

@@ -18,7 +18,6 @@ When('I follow the link {string}', async ({ page }, name: string) => {
   await page.getByRole('link', { name }).click();
 });
 
-// The exact name keeps "Sluiten" apart from "CSV-bestand sluiten".
 Given('I chose {string}', async ({ page }, name: string) => {
   await page.getByRole('button', { name, exact: true }).click();
 });

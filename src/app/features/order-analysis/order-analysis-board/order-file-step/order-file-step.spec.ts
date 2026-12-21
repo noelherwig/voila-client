@@ -223,8 +223,7 @@ async function renderOrderFileStep(
   return { fixture, orderFileRemovedSpy };
 }
 
-// The side only changes the layout, which jsdom does not have. The sheet gives its side to the
-// panel as the attribute data-side.
+// The side only changes the layout, which jsdom does not have.
 function getOrdersSheet(fixture: ComponentFixture<OrderFileStep>): HlmSheet {
   return fixture.debugElement.query(By.directive(HlmSheet)).injector.get(HlmSheet);
 }

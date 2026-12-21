@@ -25,10 +25,7 @@ import { QuestionForm } from './question-form/question-form';
 
 /**
  * The order analysis: it provides the conversation and shows its parts. Without an order file, it
- * shows the drop area. With an order file, the conversation starts with the order file, then a card
- * for each question with its answer, and the question field under the cards. An answered question
- * shows an answer card. An unsupported question shows its missing data. When the server gives no
- * answer, it shows the question error and adds no card.
+ * shows only the drop area.
  */
 @Component({
   selector: 'app-order-analysis-board',
@@ -57,7 +54,6 @@ export class OrderAnalysisBoard implements OnInit {
 
   private shownCardCount = 0;
 
-  // The orders panel opens from the right on a tablet or a desktop, and from the bottom on a phone.
   protected readonly sheetSide = computed(() => (this.isTabletWidth() ? 'right' : 'bottom'));
 
   /**
