@@ -36,6 +36,48 @@ The client and the server have separate repositories.
 - [ADR-0002](adr/0002-use-separate-repositories-for-the-client-and-the-server.md) records the
   reasons, the costs and the monorepo options.
 
+## How an answer is made
+
+The diagram shows how Angular, Django and the Claude agent work together for one question.
+
+```mermaid
+sequenceDiagram
+    actor User
+    participant Angular as Angular<br/>(browser)
+    participant Django as Django<br/>(Render)
+    participant Agent as Claude agent<br/>(Claude API)
+
+    User->>Angular: Selects an order file and asks a question
+    Angular->>Django: Order file, question, earlier questions, access code
+    Django->>Django: Checks the access code and the columns
+    Django->>Agent: Question, earlier questions, column names
+    Note over Django,Agent: The agent never gets the orders
+    Agent-->>Django: Choice: metric, grouping and target, or the missing data
+    Django->>Django: Checks the choice against the allowlist
+
+    alt The choice is allowed
+        Django->>Django: Calculates the groups
+        Django-->>Angular: Groups, summary, explanation
+        Angular-->>User: Answer card with a bar chart
+    else The order file cannot answer the question
+        Django-->>Angular: Missing data, explanation
+        Angular-->>User: Message with the missing data
+    else The choice is not allowed
+        Django-->>Angular: Error, no calculation
+        Angular-->>User: Error message
+    end
+```
+
+- The agent only chooses. It gets the question, the earlier questions and the column names. It never
+  gets the orders.
+- Django compares each choice with a fixed list, the allowlist. The list has two metrics (late count
+  and late percentage) and two groupings (branch and carrier).
+- The list also has three targets: the highest group, the lowest group and no single group.
+- Django also checks that the order file has the column of the grouping.
+- Django does not calculate a choice that is not on the list. The app then shows an error.
+- Django calculates each number and writes the summary and the explanation. Only delivered orders
+  count.
+
 ## Source layout
 
 ```
