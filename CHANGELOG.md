@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.21.0](https://github.com/noelherwig/voila-client/compare/v0.20.1...v0.21.0) (2026-12-21)
+
+
+### Features
+
+* show what the user can ask after an unsupported question ([#112](https://github.com/noelherwig/voila-client/issues/112)) ([971129e](https://github.com/noelherwig/voila-client/commit/971129e956c8f7c2a846fd6332b33a0539b569a6))
+
 ## [0.20.1](https://github.com/noelherwig/voila-client/compare/v0.20.0...v0.20.1) (2026-12-21)
 
 
