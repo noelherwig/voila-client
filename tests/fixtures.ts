@@ -67,10 +67,10 @@ export async function selectOrderFile(
  * and 12 open. Utrecht has 9 late orders, Eindhoven 6 and Zwolle 4. Zwolle has the highest late
  * percentage: 4 of 10 delivered orders. Playwright runs from the root of the repository.
  *
- * @returns The text of `tests/e2e/demo-orders.csv`.
+ * @returns The text of `demo/demo-orders.csv`.
  */
 export function readDemoOrderFile(): string {
-  return readFileSync(resolve('tests/e2e/demo-orders.csv'), 'utf8');
+  return readFileSync(resolve('demo/demo-orders.csv'), 'utf8');
 }
 
 /** Step functions that use the fixtures above. Import them in each `*.steps.ts` file. */
