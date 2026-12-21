@@ -410,7 +410,7 @@ function getQuestionField(page: Page) {
 }
 
 async function removeOrderFile(page: Page): Promise<void> {
-  await page.getByRole('button', { name: 'CSV-bestand verwijderen' }).click();
+  await page.getByRole('button', { name: 'CSV-bestand sluiten' }).click();
 }
 
 // The orders panel is a dialog. The question before a removal is an alert dialog.

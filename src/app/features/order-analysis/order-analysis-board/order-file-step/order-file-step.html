@@ -38,7 +38,7 @@
       variant="ghost"
       size="icon-sm"
       type="button"
-      aria-label="CSV-bestand verwijderen"
+      aria-label="CSV-bestand sluiten"
       (click)="removeOrderFile()"
     >
       <ng-icon name="lucideX" aria-hidden="true" />
@@ -49,14 +49,15 @@
 <hlm-alert-dialog #removeDialog (closed)="emitConfirmedRemoval($event)">
   <hlm-alert-dialog-content *hlmAlertDialogPortal="let ctx">
     <hlm-alert-dialog-header>
-      <h2 hlmAlertDialogTitle>CSV-bestand verwijderen?</h2>
+      <h2 hlmAlertDialogTitle>CSV-bestand sluiten?</h2>
       <p hlmAlertDialogDescription>
-        De vragen en antwoorden over {{ orderFileName() }} verdwijnen ook.
+        De vragen en antwoorden over {{ orderFileName() }} verdwijnen. Het bestand blijft op je
+        computer staan.
       </p>
     </hlm-alert-dialog-header>
     <hlm-alert-dialog-footer>
       <button hlmAlertDialogCancel>Annuleren</button>
-      <button hlmAlertDialogAction (click)="confirmRemoval()">Verwijderen</button>
+      <button hlmAlertDialogAction (click)="confirmRemoval()">Sluiten</button>
     </hlm-alert-dialog-footer>
   </hlm-alert-dialog-content>
 </hlm-alert-dialog>

@@ -131,7 +131,7 @@ describe('OrderFileStep', () => {
       const user = userEvent.setup();
       const { orderFileRemovedSpy } = await renderOrderFileStep({ hasQuestions: false });
 
-      await user.click(screen.getByRole('button', { name: 'CSV-bestand verwijderen' }));
+      await user.click(screen.getByRole('button', { name: 'CSV-bestand sluiten' }));
 
       expect(orderFileRemovedSpy).toHaveBeenCalledOnce();
     });
@@ -140,7 +140,7 @@ describe('OrderFileStep', () => {
       const user = userEvent.setup();
       await renderOrderFileStep({ hasQuestions: false });
 
-      await user.click(screen.getByRole('button', { name: 'CSV-bestand verwijderen' }));
+      await user.click(screen.getByRole('button', { name: 'CSV-bestand sluiten' }));
 
       expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
     });
@@ -151,18 +151,20 @@ describe('OrderFileStep', () => {
       const user = userEvent.setup();
       await renderOrderFileStep({ hasQuestions: true });
 
-      await user.click(screen.getByRole('button', { name: 'CSV-bestand verwijderen' }));
+      await user.click(screen.getByRole('button', { name: 'CSV-bestand sluiten' }));
 
       expect(
-        await screen.findByRole('alertdialog', { name: 'CSV-bestand verwijderen?' }),
-      ).toHaveTextContent('De vragen en antwoorden over orders.csv verdwijnen ook.');
+        await screen.findByRole('alertdialog', { name: 'CSV-bestand sluiten?' }),
+      ).toHaveTextContent(
+        'De vragen en antwoorden over orders.csv verdwijnen. Het bestand blijft op je computer staan.',
+      );
     });
 
     it('should emit no removal while the dialog is open', async () => {
       const user = userEvent.setup();
       const { orderFileRemovedSpy } = await renderOrderFileStep({ hasQuestions: true });
 
-      await user.click(screen.getByRole('button', { name: 'CSV-bestand verwijderen' }));
+      await user.click(screen.getByRole('button', { name: 'CSV-bestand sluiten' }));
       await screen.findByRole('alertdialog');
 
       expect(orderFileRemovedSpy).not.toHaveBeenCalled();
@@ -171,7 +173,7 @@ describe('OrderFileStep', () => {
     it('should emit no removal after "Annuleren"', async () => {
       const user = userEvent.setup();
       const { orderFileRemovedSpy } = await renderOrderFileStep({ hasQuestions: true });
-      await user.click(screen.getByRole('button', { name: 'CSV-bestand verwijderen' }));
+      await user.click(screen.getByRole('button', { name: 'CSV-bestand sluiten' }));
       const removeDialog = await screen.findByRole('alertdialog');
 
       await user.click(within(removeDialog).getByRole('button', { name: 'Annuleren' }));
@@ -183,13 +185,13 @@ describe('OrderFileStep', () => {
       expect(orderFileRemovedSpy).not.toHaveBeenCalled();
     });
 
-    it('should emit a removal after "Verwijderen"', async () => {
+    it('should emit a removal after "Sluiten"', async () => {
       const user = userEvent.setup();
       const { orderFileRemovedSpy } = await renderOrderFileStep({ hasQuestions: true });
-      await user.click(screen.getByRole('button', { name: 'CSV-bestand verwijderen' }));
+      await user.click(screen.getByRole('button', { name: 'CSV-bestand sluiten' }));
       const removeDialog = await screen.findByRole('alertdialog');
 
-      await user.click(within(removeDialog).getByRole('button', { name: 'Verwijderen' }));
+      await user.click(within(removeDialog).getByRole('button', { name: 'Sluiten' }));
 
       await waitFor(() => {
         expect(orderFileRemovedSpy).toHaveBeenCalledOnce();

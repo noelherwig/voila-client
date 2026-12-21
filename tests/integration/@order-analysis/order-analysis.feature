@@ -145,8 +145,8 @@ Feature: Order analysis
       And the server answers with the late orders per branch
       And I asked "Welke vestiging heeft de meeste orders te laat geleverd?" about the order file "orders.csv"
       When I remove the order file
-      Then I see the dialog "CSV-bestand verwijderen?"
-      And I see the text "De vragen en antwoorden over orders.csv verdwijnen ook."
+      Then I see the dialog "CSV-bestand sluiten?"
+      And I see the text "De vragen en antwoorden over orders.csv verdwijnen. Het bestand blijft op je computer staan."
       And the page has no accessibility violations
 
     Scenario: Keep the conversation after a cancelled removal
@@ -166,7 +166,7 @@ Feature: Order analysis
       And the server answers with the late orders per branch
       And I asked "Welke vestiging heeft de meeste orders te laat geleverd?" about the order file "orders.csv"
       When I remove the order file
-      And I choose "Verwijderen"
+      And I choose "Sluiten"
       Then I see the text "Nog geen CSV-bestand"
       And I do not see an answer card
       And the page has no accessibility violations
@@ -446,7 +446,7 @@ Feature: Order analysis
       And the server answers with the late orders per branch
       And I asked "Welke vestiging heeft de meeste orders te laat geleverd?" about the order file "orders.csv"
       When I remove the order file
-      And I choose "Verwijderen"
+      And I choose "Sluiten"
       And I select the order file "other-orders.csv"
       Then I do not see an answer card
       And the page has no accessibility violations

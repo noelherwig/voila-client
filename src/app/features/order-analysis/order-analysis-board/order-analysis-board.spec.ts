@@ -291,7 +291,7 @@ describe('OrderAnalysisBoard', () => {
       await renderBoard();
       await user.upload(getOrderFileInput(), createFile('orders.csv'));
 
-      await user.click(screen.getByRole('button', { name: 'CSV-bestand verwijderen' }));
+      await user.click(screen.getByRole('button', { name: 'CSV-bestand sluiten' }));
 
       expect(screen.queryByRole('group', { name: 'Gekozen CSV-bestand' })).not.toBeInTheDocument();
       expect(screen.getByRole('group', { name: 'Nog geen CSV-bestand' })).toBeInTheDocument();
@@ -302,7 +302,7 @@ describe('OrderAnalysisBoard', () => {
       await renderBoard();
       await user.upload(getOrderFileInput(), createFile('orders.csv'));
 
-      await user.click(screen.getByRole('button', { name: 'CSV-bestand verwijderen' }));
+      await user.click(screen.getByRole('button', { name: 'CSV-bestand sluiten' }));
 
       expect(screen.getByRole('button', { name: 'CSV-bestand kiezen' })).toHaveFocus();
     });
@@ -316,10 +316,10 @@ describe('OrderAnalysisBoard', () => {
       await askQuestion(user, QUESTION);
       await screen.findByRole('region', { name: QUESTION });
 
-      await user.click(screen.getByRole('button', { name: 'CSV-bestand verwijderen' }));
+      await user.click(screen.getByRole('button', { name: 'CSV-bestand sluiten' }));
 
       expect(
-        await screen.findByRole('alertdialog', { name: 'CSV-bestand verwijderen?' }),
+        await screen.findByRole('alertdialog', { name: 'CSV-bestand sluiten?' }),
       ).toBeInTheDocument();
     });
 
@@ -330,10 +330,10 @@ describe('OrderAnalysisBoard', () => {
       await askQuestion(user, REVENUE_QUESTION);
       await screen.findByRole('region', { name: REVENUE_QUESTION });
 
-      await user.click(screen.getByRole('button', { name: 'CSV-bestand verwijderen' }));
+      await user.click(screen.getByRole('button', { name: 'CSV-bestand sluiten' }));
 
       expect(
-        await screen.findByRole('alertdialog', { name: 'CSV-bestand verwijderen?' }),
+        await screen.findByRole('alertdialog', { name: 'CSV-bestand sluiten?' }),
       ).toBeInTheDocument();
     });
 
@@ -619,9 +619,9 @@ async function renderBoard(
 }
 
 async function removeOrderFileWithQuestions(user: ReturnType<typeof userEvent.setup>) {
-  await user.click(screen.getByRole('button', { name: 'CSV-bestand verwijderen' }));
-  const removeDialog = await screen.findByRole('alertdialog', { name: 'CSV-bestand verwijderen?' });
-  await user.click(within(removeDialog).getByRole('button', { name: 'Verwijderen' }));
+  await user.click(screen.getByRole('button', { name: 'CSV-bestand sluiten' }));
+  const removeDialog = await screen.findByRole('alertdialog', { name: 'CSV-bestand sluiten?' });
+  await user.click(within(removeDialog).getByRole('button', { name: 'Sluiten' }));
   await waitFor(() => {
     expect(screen.getByRole('group', { name: 'Nog geen CSV-bestand' })).toBeInTheDocument();
   });
