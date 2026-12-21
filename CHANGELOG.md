@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.20.1](https://github.com/noelherwig/voila-client/compare/v0.20.0...v0.20.1) (2026-12-21)
+
+
+### Bug Fixes
+
+* center the chart labels vertically in their bars ([#109](https://github.com/noelherwig/voila-client/issues/109)) ([6b56252](https://github.com/noelherwig/voila-client/commit/6b562521893ffc693619b24ae0cf472746d9c3e6))
+
 ## [0.20.0](https://github.com/noelherwig/voila-client/compare/v0.19.0...v0.20.0) (2026-12-21)
 
 
