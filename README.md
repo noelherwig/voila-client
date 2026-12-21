@@ -81,6 +81,19 @@ the full workflow.
 
 The agent then still only chooses, and Django still checks each choice and calculates.
 
+### In hindsight
+
+- **The polish of the UI.** I would spend less time on it. Most of the work after the first working
+  version went to the UI.
+- **The API contract.** I would generate the types of the client from the server from the start. The
+  contract is now written by hand in two repositories, and only the e2e scenarios find a difference.
+  This is on the [roadmap](docs/roadmap.md).
+- **The review of the server.** I would ask a backend developer to review the server early. My own
+  review could not confirm that each line is correct.
+- **The order counts.** The first plan said that only the server counts the orders. The file step now
+  also counts them in the client, to show the numbers before the first question. Two places can then
+  give a different number.
+
 ## Contents
 
 | Area       | Contents                                                                                         |
