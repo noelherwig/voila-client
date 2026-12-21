@@ -1,7 +1,7 @@
-<div class="flex flex-col gap-8">
+<div class="flex flex-col">
   @if (conversation.orderFileName(); as orderFileName) {
     <ol class="flex flex-col" aria-label="Gesprek">
-      <li class="group flex gap-4">
+      <li class="flex gap-4">
         <div class="flex w-7 shrink-0 flex-col items-center" aria-hidden="true">
           <span
             class="flex size-7 items-center justify-center rounded-full border bg-background text-muted-foreground"
@@ -11,7 +11,7 @@
           <span class="mt-1 w-0.5 flex-1 bg-border"></span>
         </div>
 
-        <div class="min-w-0 flex-1 pb-8 group-last:pb-0">
+        <div class="min-w-0 flex-1 pb-8">
           <app-order-file-step
             [orderFileName]="orderFileName"
             [orderCounts]="conversation.orderCounts()"
@@ -24,7 +24,7 @@
       </li>
 
       @for (questionWithAnswer of conversation.questionsWithAnswers(); track $index) {
-        <li class="group flex gap-4">
+        <li class="flex gap-4">
           <div class="flex w-7 shrink-0 flex-col items-center" aria-hidden="true">
             <span
               class="flex size-7 items-center justify-center rounded-full border bg-background text-sm font-semibold"
@@ -34,7 +34,7 @@
             <span class="mt-1 w-0.5 flex-1 bg-border"></span>
           </div>
 
-          <div #conversationCard class="min-w-0 flex-1 pb-8 group-last:pb-0">
+          <div #conversationCard class="min-w-0 flex-1 pb-8">
             @switch (questionWithAnswer.status) {
               @case ('answered') {
                 <app-answer-card
@@ -60,8 +60,9 @@
       class="sticky bottom-0 z-10 -mx-2 flex gap-4 px-2 pt-4 pb-6 before:pointer-events-none before:absolute before:-inset-x-2 before:-top-6 before:bottom-0 before:-z-10 before:bg-background before:mask-t-from-[calc(100%-2rem)] sm:before:-inset-x-16 sm:before:mask-x-from-[calc(100%-4rem)]"
     >
       <div class="flex w-7 shrink-0 flex-col items-center" aria-hidden="true">
+        <span class="-mt-10 h-12.75 w-0.5 bg-border mask-t-from-[calc(100%-2rem)]"></span>
         <span
-          class="mt-2.75 flex size-7 items-center justify-center rounded-full border border-dashed bg-background text-sm font-semibold text-muted-foreground"
+          class="flex size-7 items-center justify-center rounded-full border border-dashed bg-background text-sm font-semibold text-muted-foreground"
         >
           {{ conversation.questionsWithAnswers().length + 1 }}
         </span>
