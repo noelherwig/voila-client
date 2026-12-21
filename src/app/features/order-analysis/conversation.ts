@@ -70,13 +70,22 @@ export type QuestionError =
   | { status: 'unknownError' };
 
 /**
- * State of the current question: no question, a question that waits for the server, or a question
- * error. An answer goes to the questions and answers of the order file.
+ * A question without an answer, and the reason. Each question error gives a new object, also when
+ * the same question fails again.
+ */
+export interface FailedQuestion {
+  question: string;
+  questionError: QuestionError;
+}
+
+/**
+ * State of the current question: no question, a question that waits for the server, or a failed
+ * question. An answer goes to the questions and answers of the order file.
  */
 type QuestionState =
   | { status: 'none' }
-  | { status: 'asking'; isAnswerSlow: boolean }
-  | { status: 'failed'; questionError: QuestionError };
+  | { status: 'asking'; question: string; isAnswerSlow: boolean }
+  | { status: 'failed'; failedQuestion: FailedQuestion };
 
 /** The time after which the service marks an answer as slow. The server can then be starting. */
 const SLOW_ANSWER_DELAY_MS = 5000;
@@ -127,20 +136,32 @@ export class Conversation {
       : NO_QUESTIONS_WITH_ANSWERS;
   });
 
-  readonly hasEarlierQuestions = computed(() => this.questionsWithAnswers().length > 0);
-  readonly newestQuestion = computed(() => this.questionsWithAnswers().at(-1)?.question ?? null);
+  readonly earlierQuestions = computed(() =>
+    this.questionsWithAnswers().map((questionWithAnswer) => questionWithAnswer.question),
+  );
+
+  readonly hasEarlierQuestions = computed(() => this.earlierQuestions().length > 0);
+  readonly newestQuestion = computed(() => this.earlierQuestions().at(-1) ?? null);
   readonly isOrderFileRejected = computed(() => this.orderFileState().status === 'rejected');
-  readonly isAsking = computed(() => this.questionState().status === 'asking');
+
+  readonly waitingQuestion = computed(() => {
+    const questionState = this.questionState();
+    return questionState.status === 'asking' ? questionState.question : null;
+  });
+
+  readonly isAsking = computed(() => this.waitingQuestion() !== null);
 
   readonly isAnswerSlow = computed(() => {
     const questionState = this.questionState();
     return questionState.status === 'asking' && questionState.isAnswerSlow;
   });
 
-  readonly questionError = computed(() => {
+  readonly failedQuestion = computed(() => {
     const questionState = this.questionState();
-    return questionState.status === 'failed' ? questionState.questionError : null;
+    return questionState.status === 'failed' ? questionState.failedQuestion : null;
   });
+
+  readonly questionError = computed(() => this.failedQuestion()?.questionError ?? null);
 
   /**
    * Selects the order file. The service rejects a file that does not end in ".csv". A rejected
@@ -189,10 +210,8 @@ export class Conversation {
     }
 
     const { questionsWithAnswers } = orderFileState;
-    const earlierQuestions = questionsWithAnswers.map(
-      (questionWithAnswer) => questionWithAnswer.question,
-    );
-    this.questionState.set({ status: 'asking', isAnswerSlow: false });
+    const earlierQuestions = this.earlierQuestions();
+    this.questionState.set({ status: 'asking', question, isAnswerSlow: false });
     this.questionRequest = from(orderFileState.orderFileText)
       .pipe(
         switchMap((csv) => this.orderAnalysisApi.ask({ csv, question, earlierQuestions })),
@@ -208,7 +227,7 @@ export class Conversation {
           this.questionState.set({ status: 'none' });
         },
         // The error interceptor logs the error.
-        error: (error: unknown) => this.questionState.set(toFailedQuestionState(error)),
+        error: (error: unknown) => this.questionState.set(toFailedQuestionState(question, error)),
       });
     // The request also cancels the timer, when a new file or a new question cancels the request.
     this.questionRequest.add(timer(SLOW_ANSWER_DELAY_MS).subscribe(() => this.markAnswerAsSlow()));
@@ -273,28 +292,29 @@ function toOrderCounts({ columnNames, orders }: OrderFileTable): OrderCounts {
   };
 }
 
-function toFailedQuestionState(error: unknown): QuestionState {
-  if (!(error instanceof HttpErrorResponse)) {
-    return { status: 'failed', questionError: { status: 'unknownError' } };
-  }
-
+function toFailedQuestionState(question: string, error: unknown): QuestionState {
   // The login page shows its own message after a 401.
-  if (error.status === 401) {
+  if (error instanceof HttpErrorResponse && error.status === 401) {
     return { status: 'none' };
   }
 
+  return { status: 'failed', failedQuestion: { question, questionError: toQuestionError(error) } };
+}
+
+function toQuestionError(error: unknown): QuestionError {
+  if (!(error instanceof HttpErrorResponse)) {
+    return { status: 'unknownError' };
+  }
+
   if (error.status === 0) {
-    return { status: 'failed', questionError: { status: 'unreachable' } };
+    return { status: 'unreachable' };
   }
 
   if (isErrorBody(error.error)) {
-    return {
-      status: 'failed',
-      questionError: { status: 'serverError', serverMessage: error.error.error },
-    };
+    return { status: 'serverError', serverMessage: error.error.error };
   }
 
-  return { status: 'failed', questionError: { status: 'unknownError' } };
+  return { status: 'unknownError' };
 }
 
 function isErrorBody(errorBody: unknown): errorBody is ErrorBody {

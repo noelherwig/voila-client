@@ -174,9 +174,8 @@ Feature: Order analysis
   Rule: Ask a question about an order file
     The app shows the question field only after the selection of an order file. Enter sends the
     question, and Shift+Enter adds a new line. Before the first answer, the user can choose an
-    example question. The app clears the field after each question. The app sends the order file
-    and the question to the server. The chart shows the late count of each group, in the order of
-    the server.
+    example question. The app sends the order file and the question to the server. The chart shows
+    the late count of each group, in the order of the server.
 
     Scenario: Do not show the question field before an order file is selected
       Given I open the dashboard
@@ -235,15 +234,6 @@ Feature: Order analysis
       Then I do not see the example questions
       And the page has no accessibility violations
 
-    Scenario: Clear the question field after a question
-      Given I open the dashboard
-      And I logged in with the access code "obvious-fake-access-code"
-      And the server answers with the late orders per branch
-      When I select the order file "orders.csv"
-      And I ask "Welke vestiging heeft de meeste orders te laat geleverd?"
-      Then the question field is empty
-      And the page has no accessibility violations
-
     Scenario: Add a new line with Shift+Enter
       Given I open the dashboard
       And I logged in with the access code "obvious-fake-access-code"
@@ -270,6 +260,60 @@ Feature: Order analysis
       And I ask "Welke vestiging heeft de meeste orders te laat geleverd?"
       Then I see the message "De toegangscode is onjuist. Log opnieuw in."
       And I am on the page "/login"
+      And the page has no accessibility violations
+
+  Rule: Show the question while it waits for its answer
+    The app shows the question at once as the last step of the conversation. The question field is
+    then empty. After an error, the question is back in the field, so the user can send it again.
+
+    Scenario: Show the question while it waits for its answer
+      Given I open the dashboard
+      And I logged in with the access code "obvious-fake-access-code"
+      And the server answers slowly
+      When I select the order file "orders.csv"
+      And I ask "Welke vestiging heeft de meeste orders te laat geleverd?"
+      Then the last step of the conversation is the waiting question "Welke vestiging heeft de meeste orders te laat geleverd?"
+      And I see the text "De AI-assistent kiest de berekening…"
+      And the page has no accessibility violations
+
+    Scenario: Show an example question while it waits for its answer
+      Given I open the dashboard
+      And I logged in with the access code "obvious-fake-access-code"
+      And the server answers slowly
+      When I select the order file "orders.csv"
+      And I choose "Welke vestiging heeft de meeste orders te laat geleverd?"
+      Then the last step of the conversation is the waiting question "Welke vestiging heeft de meeste orders te laat geleverd?"
+      And the page has no accessibility violations
+
+    Scenario: Clear the question field when the user sends the question
+      Given I open the dashboard
+      And I logged in with the access code "obvious-fake-access-code"
+      And the server answers slowly
+      When I select the order file "orders.csv"
+      And I ask "Welke vestiging heeft de meeste orders te laat geleverd?"
+      Then the question field is empty
+      And I cannot change the question
+      And the page has no accessibility violations
+
+    Scenario: Replace the waiting question with its answer
+      Given I open the dashboard
+      And I logged in with the access code "obvious-fake-access-code"
+      And the server answers with the late orders per branch
+      When I select the order file "orders.csv"
+      And I ask "Welke vestiging heeft de meeste orders te laat geleverd?"
+      Then I see the answer card "Welke vestiging heeft de meeste orders te laat geleverd?"
+      And I do not see a waiting question
+      And the page has no accessibility violations
+
+    Scenario: Put the question back in the field after an error
+      Given I open the dashboard
+      And I logged in with the access code "obvious-fake-access-code"
+      And the server cannot be reached
+      When I select the order file "orders.csv"
+      And I ask "Welke vestiging heeft de meeste orders te laat geleverd?"
+      Then I see the message "De server is niet bereikbaar. Probeer het later opnieuw."
+      And the question field shows "Welke vestiging heeft de meeste orders te laat geleverd?"
+      And I do not see a waiting question
       And the page has no accessibility violations
 
   Rule: Show the late percentage
@@ -453,7 +497,8 @@ Feature: Order analysis
 
   Rule: Show the missing data
     The order file cannot answer some questions, for example about the revenue. The app then shows
-    the missing data and the explanation of the server, without a chart.
+    the missing data without a chart. The newest card also shows example questions that the order
+    file can answer.
 
     Scenario: Show the missing data for an unsupported question
       Given I open the dashboard
@@ -461,16 +506,8 @@ Feature: Order analysis
       And the server answers that the revenue is missing
       When I select the order file "orders.csv"
       And I ask "Wat is de omzet per vestiging?"
-      Then I see the missing data "omzet per order"
-      And the page has no accessibility violations
-
-    Scenario: Show the explanation of an unsupported question
-      Given I open the dashboard
-      And I logged in with the access code "obvious-fake-access-code"
-      And the server answers that the revenue is missing
-      When I select the order file "orders.csv"
-      And I ask "Wat is de omzet per vestiging?"
-      Then I see the explanation of the unsupported question
+      Then I see that the question "Wat is de omzet per vestiging?" cannot be answered
+      And I see the text "Er ontbreekt: omzet per order."
       And the page has no accessibility violations
 
     Scenario: Show no chart for an unsupported question
@@ -484,14 +521,37 @@ Feature: Order analysis
       And the card of the question "Wat is de omzet per vestiging?" shows no chart
       And the page has no accessibility violations
 
-    Scenario: Show only the explanation when the server names no missing data
+    Scenario: Show no missing data when the server names none
       Given I open the dashboard
       And I logged in with the access code "obvious-fake-access-code"
       And the server answers that unknown data is missing
       When I select the order file "orders.csv"
       And I ask "Wat is de omzet per vestiging?"
       Then I see that the question "Wat is de omzet per vestiging?" cannot be answered
-      And I do not see a list of missing data
+      And I do not see the missing data
+      And the page has no accessibility violations
+
+    Scenario: Ask an example question after an unsupported question
+      Given I open the dashboard
+      And I logged in with the access code "obvious-fake-access-code"
+      And the server answers that the revenue is missing
+      And I asked "Wat is de omzet per vestiging?" about the order file "orders.csv"
+      And the server answers with the late orders per branch
+      When I choose "Welke vestiging heeft de meeste orders te laat geleverd?"
+      Then I see the answer card "Welke vestiging heeft de meeste orders te laat geleverd?"
+      And the chart shows "Utrecht" with 9 late orders
+      And the page has no accessibility violations
+
+    Scenario: Hide the example questions of an older unsupported question
+      Given I open the dashboard
+      And I logged in with the access code "obvious-fake-access-code"
+      And the server answers that the revenue is missing
+      And I asked "Wat is de omzet per vestiging?" about the order file "orders.csv"
+      And the server answers with the late orders per branch
+      When I ask "Welke vestiging heeft de meeste orders te laat geleverd?"
+      Then I see the answer card "Welke vestiging heeft de meeste orders te laat geleverd?"
+      And I see that the question "Wat is de omzet per vestiging?" cannot be answered
+      And the card of the question "Wat is de omzet per vestiging?" shows no example questions
       And the page has no accessibility violations
 
   Rule: Show errors and slow answers

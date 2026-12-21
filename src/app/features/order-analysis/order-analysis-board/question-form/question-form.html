@@ -17,14 +17,11 @@
         cdkTextareaAutosize
         cdkAutosizeMinRows="1"
         cdkAutosizeMaxRows="3"
-        class="mr-2 ml-4 box-content field-sizing-fixed min-h-0 min-w-0 px-0 py-3 md:leading-6"
+        class="mr-2 ml-4 box-content field-sizing-fixed min-h-0 min-w-0 px-0 py-3 read-only:text-muted-foreground md:leading-6"
         [formField]="questionForm.question"
         (keydown)="submitOnEnter($event)"
       ></textarea>
-      <hlm-input-group-addon align="inline-end" class="gap-3 p-2 has-[>button]:me-0">
-        @if (isAsking()) {
-          <hlm-spinner aria-label="Antwoord laden" />
-        }
+      <hlm-input-group-addon align="inline-end" class="p-2 has-[>button]:me-0">
         <button
           hlmInputGroupButton
           type="submit"
@@ -80,13 +77,6 @@
           </button>
         </li>
       </ul>
-    </div>
-  }
-
-  @if (isAnswerSlow()) {
-    <div hlmAlert>
-      <ng-icon name="lucideClock" aria-hidden="true" />
-      <p hlmAlertTitle>De server start op. Dit kan een minuut duren.</p>
     </div>
   }
 </form>

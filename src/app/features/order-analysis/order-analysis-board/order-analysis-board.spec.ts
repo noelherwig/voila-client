@@ -12,7 +12,7 @@ import {
   type AskRequest,
   type UnsupportedQuestion,
 } from '@open-api/voila-server';
-import { NEVER, type Observable, of, throwError } from 'rxjs';
+import { NEVER, type Observable, of, Subject, throwError } from 'rxjs';
 import { OrderAnalysisApi } from '../order-analysis-api';
 import { OrderAnalysisBoard } from './order-analysis-board';
 
@@ -50,6 +50,10 @@ const FOLLOW_UP_QUESTION =
   'En bij welke vestiging is het percentage te late leveringen het hoogst?';
 
 const REVENUE_QUESTION = 'Wat is de omzet per vestiging?';
+
+const PROFIT_QUESTION = 'Wat is de winst per vestiging?';
+
+const EXAMPLE_QUESTIONS_LABEL = { name: 'Dit kun je wel vragen:' };
 
 const MISSING_REVENUE: UnsupportedQuestion = {
   status: 'unsupported',
@@ -149,7 +153,7 @@ describe('OrderAnalysisBoard', () => {
       ).toBeInTheDocument();
     });
 
-    it('should show the missing data and the explanation in place of a chart', async () => {
+    it('should show the missing data in place of a chart', async () => {
       const user = userEvent.setup();
       await renderBoard({ answer: MISSING_REVENUE });
       await user.upload(getOrderFileInput(), createFile('orders.csv'));
@@ -158,9 +162,8 @@ describe('OrderAnalysisBoard', () => {
       await user.click(screen.getByRole('button', { name: 'Vraag stellen' }));
       const unsupportedQuestion = await screen.findByRole('region', { name: REVENUE_QUESTION });
 
-      expect(within(unsupportedQuestion).getByText('omzet per order')).toBeInTheDocument();
       expect(
-        within(unsupportedQuestion).getByText(MISSING_REVENUE.explanation),
+        within(unsupportedQuestion).getByText('Er ontbreekt: omzet per order.'),
       ).toBeInTheDocument();
       expect(screen.queryByRole('figure')).not.toBeInTheDocument();
       expect(screen.queryByText(/^AI-assistent koos:/)).not.toBeInTheDocument();
@@ -197,13 +200,95 @@ describe('OrderAnalysisBoard', () => {
       await user.click(screen.getByRole('button', { name: 'Vraag stellen' }));
 
       expect(screen.getByRole('button', { name: 'Vraag stellen' })).toBeDisabled();
-      expect(screen.getByRole('status', { name: 'Antwoord laden' })).toBeInTheDocument();
     });
 
     it('should show no chart before the user asks a question', async () => {
       await renderBoard();
 
       expect(screen.queryByRole('figure')).not.toBeInTheDocument();
+    });
+  });
+
+  describe('Waiting question', () => {
+    it('should show the waiting question as the last step of the conversation', async () => {
+      const user = userEvent.setup();
+      await renderBoard({ serverAnswers: [of(LATE_ORDERS_PER_BRANCH), NEVER] });
+      await user.upload(getOrderFileInput(), createFile('orders.csv'));
+      await askQuestion(user, QUESTION);
+      await screen.findByRole('region', { name: QUESTION });
+
+      await askQuestion(user, FOLLOW_UP_QUESTION);
+      const lastStep = getConversationSteps().at(-1);
+
+      expect(lastStep).toHaveTextContent(FOLLOW_UP_QUESTION);
+      expect(lastStep).toHaveTextContent('De AI-assistent kiest de berekening…');
+    });
+
+    it('should give the waiting question and the question field the next numbers', async () => {
+      const user = userEvent.setup();
+      await renderBoard({ serverAnswer: NEVER });
+      await user.upload(getOrderFileInput(), createFile('orders.csv'));
+
+      await askQuestion(user, QUESTION);
+
+      expect(getConversationSteps().at(-1)).toHaveTextContent(/^1/);
+      expect(screen.getByText('2')).toBeInTheDocument();
+    });
+
+    it('should replace the waiting question with its answer card', async () => {
+      const user = userEvent.setup();
+      const pendingAnswer = new Subject<Answer>();
+      await renderBoard({ serverAnswer: pendingAnswer });
+      await user.upload(getOrderFileInput(), createFile('orders.csv'));
+      await askQuestion(user, QUESTION);
+
+      pendingAnswer.next(LATE_ORDERS_PER_BRANCH);
+      await screen.findByRole('region', { name: QUESTION });
+
+      expect(screen.queryByText('De AI-assistent kiest de berekening…')).not.toBeInTheDocument();
+      expect(screen.getAllByRole('heading', { name: QUESTION })).toHaveLength(1);
+    });
+
+    it('should remove the waiting question after a question error', async () => {
+      const user = userEvent.setup();
+      const pendingAnswer = new Subject<Answer>();
+      await renderBoard({ serverAnswer: pendingAnswer });
+      await user.upload(getOrderFileInput(), createFile('orders.csv'));
+      await askQuestion(user, QUESTION);
+
+      pendingAnswer.error(new HttpErrorResponse({ status: 0 }));
+      await screen.findByRole('alert');
+
+      expect(screen.queryByRole('heading', { name: QUESTION })).not.toBeInTheDocument();
+    });
+
+    it('should tell a screen reader that the question waits', async () => {
+      const user = userEvent.setup();
+      await renderBoard({ serverAnswer: NEVER });
+      await user.upload(getOrderFileInput(), createFile('orders.csv'));
+
+      await askQuestion(user, QUESTION);
+
+      expect(screen.getByRole('status')).toHaveTextContent(`Wacht op antwoord op: ${QUESTION}`);
+    });
+
+    it('should not announce an earlier answer again after a question error', async () => {
+      const user = userEvent.setup();
+      await renderBoard({
+        serverAnswers: [
+          of(LATE_ORDERS_PER_BRANCH),
+          throwError(() => new HttpErrorResponse({ status: 0 })),
+        ],
+      });
+      await user.upload(getOrderFileInput(), createFile('orders.csv'));
+      await askQuestion(user, QUESTION);
+      await screen.findByRole('region', { name: QUESTION });
+
+      await askQuestion(user, FOLLOW_UP_QUESTION);
+      await screen.findByRole('alert');
+
+      expect(screen.getByRole('status')).toHaveTextContent('');
+      expect(screen.getByRole('status')).not.toHaveTextContent(QUESTION);
     });
   });
 
@@ -511,7 +596,9 @@ describe('OrderAnalysisBoard', () => {
       await askQuestion(user, REVENUE_QUESTION);
       const unsupportedQuestion = await screen.findByRole('region', { name: REVENUE_QUESTION });
 
-      expect(within(unsupportedQuestion).getByText('Niet te beantwoorden')).toBeInTheDocument();
+      expect(
+        within(unsupportedQuestion).getByText('Dit bestand kan deze vraag niet beantwoorden.'),
+      ).toBeInTheDocument();
       expect(screen.getByRole('region', { name: QUESTION })).toBeInTheDocument();
     });
 
@@ -524,6 +611,31 @@ describe('OrderAnalysisBoard', () => {
       await screen.findByRole('region', { name: QUESTION });
 
       expect(screen.getByLabelText('Stel een vervolgvraag')).toBeInTheDocument();
+    });
+
+    it('should show an empty question field after the answer', async () => {
+      const user = userEvent.setup();
+      await renderBoard();
+      await user.upload(getOrderFileInput(), createFile('orders.csv'));
+
+      await askQuestion(user, QUESTION);
+      await screen.findByRole('region', { name: QUESTION });
+
+      expect(screen.getByLabelText('Stel een vervolgvraag')).toHaveValue('');
+    });
+
+    it('should put the question back in the field after a question error', async () => {
+      const user = userEvent.setup();
+      await renderBoard({
+        serverAnswer: throwError(() => new HttpErrorResponse({ status: 0 })),
+      });
+      await user.upload(getOrderFileInput(), createFile('orders.csv'));
+
+      await askQuestion(user, QUESTION);
+      await screen.findByRole('alert');
+
+      expect(screen.getByLabelText('Stel een vraag over je orders')).toHaveValue(QUESTION);
+      expect(screen.getByRole('button', { name: 'Vraag stellen' })).toBeEnabled();
     });
 
     it('should keep the earlier answer card after a question error', async () => {
@@ -546,18 +658,130 @@ describe('OrderAnalysisBoard', () => {
     });
   });
 
+  describe('Example questions after an unsupported question', () => {
+    it('should ask the example question that the user chooses', async () => {
+      const user = userEvent.setup();
+      const { askSpy } = await renderBoard({ answers: [MISSING_REVENUE, LATE_ORDERS_PER_BRANCH] });
+      await user.upload(getOrderFileInput(), createFile('orders.csv'));
+      await askQuestion(user, REVENUE_QUESTION);
+      await screen.findByRole('region', { name: REVENUE_QUESTION });
+
+      await user.click(screen.getByRole('button', { name: QUESTION }));
+      const answerCard = await screen.findByRole('region', { name: QUESTION });
+
+      expect(within(answerCard).getByRole('figure')).toBeInTheDocument();
+      expect(askSpy).toHaveBeenLastCalledWith(
+        expect.objectContaining({ question: QUESTION, earlierQuestions: [REVENUE_QUESTION] }),
+      );
+    });
+
+    it('should show the example questions only on the newest card', async () => {
+      const user = userEvent.setup();
+      await renderBoard({ answers: [MISSING_REVENUE, MISSING_REVENUE] });
+      await user.upload(getOrderFileInput(), createFile('orders.csv'));
+      await askQuestion(user, REVENUE_QUESTION);
+      const olderCard = await screen.findByRole('region', { name: REVENUE_QUESTION });
+
+      await askQuestion(user, PROFIT_QUESTION);
+      const newestCard = await screen.findByRole('region', { name: PROFIT_QUESTION });
+
+      expect(within(newestCard).getByRole('list', EXAMPLE_QUESTIONS_LABEL)).toBeInTheDocument();
+      expect(
+        within(olderCard).queryByRole('list', EXAMPLE_QUESTIONS_LABEL),
+      ).not.toBeInTheDocument();
+    });
+
+    it('should disable the example questions while a question waits', async () => {
+      const user = userEvent.setup();
+      await renderBoard({ serverAnswers: [of(MISSING_REVENUE), NEVER] });
+      await user.upload(getOrderFileInput(), createFile('orders.csv'));
+      await askQuestion(user, REVENUE_QUESTION);
+      await screen.findByRole('region', { name: REVENUE_QUESTION });
+
+      await user.click(screen.getByRole('button', { name: QUESTION }));
+
+      expect(screen.getByRole('button', { name: QUESTION })).toBeDisabled();
+    });
+
+    it('should enable the example questions again after a question error', async () => {
+      const user = userEvent.setup();
+      await renderBoard({
+        serverAnswers: [
+          of(MISSING_REVENUE),
+          throwError(() => new HttpErrorResponse({ status: 0 })),
+        ],
+      });
+      await user.upload(getOrderFileInput(), createFile('orders.csv'));
+      await askQuestion(user, REVENUE_QUESTION);
+      await screen.findByRole('region', { name: REVENUE_QUESTION });
+
+      await user.click(screen.getByRole('button', { name: QUESTION }));
+      await screen.findByRole('alert');
+
+      expect(screen.getByRole('button', { name: QUESTION })).toBeEnabled();
+    });
+  });
+
   describe('New answer', () => {
-    it('should scroll to the new answer card', async () => {
+    it('should scroll to the waiting question', async () => {
       const user = userEvent.setup();
       const scrollIntoViewSpy = vi.spyOn(Element.prototype, 'scrollIntoView');
-      await renderBoard();
+      await renderBoard({ serverAnswer: NEVER });
       await user.upload(getOrderFileInput(), createFile('orders.csv'));
 
       await askQuestion(user, QUESTION);
-      const answerCard = await screen.findByRole('region', { name: QUESTION });
+      const waitingQuestion = screen.getByRole('heading', { name: QUESTION });
 
       expect(scrollIntoViewSpy).toHaveBeenCalledOnce();
-      expect(scrollIntoViewSpy.mock.contexts[0]).toContainElement(answerCard);
+      expect(scrollIntoViewSpy.mock.contexts[0]).toContainElement(waitingQuestion);
+    });
+
+    it('should scroll to a waiting follow-up question', async () => {
+      const user = userEvent.setup();
+      const scrollIntoViewSpy = vi.spyOn(Element.prototype, 'scrollIntoView');
+      await renderBoard({ serverAnswers: [of(LATE_ORDERS_PER_BRANCH), NEVER] });
+      await user.upload(getOrderFileInput(), createFile('orders.csv'));
+      await askQuestion(user, QUESTION);
+      await screen.findByRole('region', { name: QUESTION });
+      scrollIntoViewSpy.mockClear();
+
+      await askQuestion(user, FOLLOW_UP_QUESTION);
+      const waitingQuestion = screen.getByRole('heading', { name: FOLLOW_UP_QUESTION });
+
+      expect(scrollIntoViewSpy).toHaveBeenCalledOnce();
+      expect(scrollIntoViewSpy.mock.contexts[0]).toContainElement(waitingQuestion);
+    });
+
+    it('should scroll to the answer card that replaces the waiting question', async () => {
+      const user = userEvent.setup();
+      const scrollIntoViewSpy = vi.spyOn(Element.prototype, 'scrollIntoView');
+      const pendingAnswer = new Subject<Answer>();
+      await renderBoard({ serverAnswer: pendingAnswer });
+      await user.upload(getOrderFileInput(), createFile('orders.csv'));
+      await askQuestion(user, QUESTION);
+
+      pendingAnswer.next(LATE_ORDERS_PER_BRANCH);
+      const answerCard = await screen.findByRole('region', { name: QUESTION });
+
+      expect(scrollIntoViewSpy).toHaveBeenCalledTimes(2);
+      expect(scrollIntoViewSpy.mock.contexts[1]).toContainElement(answerCard);
+    });
+
+    it('should not scroll after a question error', async () => {
+      const user = userEvent.setup();
+      const scrollIntoViewSpy = vi.spyOn(Element.prototype, 'scrollIntoView');
+      const pendingAnswer = new Subject<Answer>();
+      await renderBoard({ serverAnswers: [of(LATE_ORDERS_PER_BRANCH), pendingAnswer] });
+      await user.upload(getOrderFileInput(), createFile('orders.csv'));
+      await askQuestion(user, QUESTION);
+      await screen.findByRole('region', { name: QUESTION });
+      await askQuestion(user, FOLLOW_UP_QUESTION);
+      scrollIntoViewSpy.mockClear();
+
+      pendingAnswer.error(new HttpErrorResponse({ status: 0 }));
+      await screen.findByRole('alert');
+
+      expect(scrollIntoViewSpy).not.toHaveBeenCalled();
     });
 
     it('should not scroll when the user removes the order file', async () => {
@@ -567,10 +791,11 @@ describe('OrderAnalysisBoard', () => {
       await user.upload(getOrderFileInput(), createFile('orders.csv'));
       await askQuestion(user, QUESTION);
       await screen.findByRole('region', { name: QUESTION });
+      scrollIntoViewSpy.mockClear();
 
       await removeOrderFileWithQuestions(user);
 
-      expect(scrollIntoViewSpy).toHaveBeenCalledOnce();
+      expect(scrollIntoViewSpy).not.toHaveBeenCalled();
     });
 
     it('should tell a screen reader that a new answer is available', async () => {
@@ -639,6 +864,10 @@ async function askQuestion(user: ReturnType<typeof userEvent.setup>, question: s
   await user.clear(questionField);
   await user.type(questionField, question);
   await user.click(screen.getByRole('button', { name: 'Vraag stellen' }));
+}
+
+function getConversationSteps(): HTMLElement[] {
+  return within(screen.getByRole('list', { name: 'Gesprek' })).getAllByRole('listitem');
 }
 
 function getOrderFileInput(): HTMLInputElement {

@@ -607,6 +607,80 @@ describe('Conversation', () => {
     });
   });
 
+  describe('Waiting question', () => {
+    it('should have no waiting question at the start', () => {
+      const { conversation } = createConversation();
+
+      expect(conversation.waitingQuestion()).toBeNull();
+    });
+
+    it('should give the question that waits for its answer', async () => {
+      const { conversation } = await createAskingConversation();
+
+      expect(conversation.waitingQuestion()).toBe(QUESTION);
+    });
+
+    it('should have no waiting question after the answer', async () => {
+      const { conversation } = await createAnsweredConversation();
+
+      expect(conversation.waitingQuestion()).toBeNull();
+    });
+
+    it('should have no waiting question after an error of the server', async () => {
+      const { conversation, pendingAnswers } = await createAskingConversation();
+
+      pendingAnswers[0]?.error(createHttpError(502, SERVER_ERROR_BODY));
+
+      expect(conversation.waitingQuestion()).toBeNull();
+    });
+
+    it('should have no waiting question after the user removes the order file', async () => {
+      const { conversation } = await createAskingConversation();
+
+      conversation.removeOrderFile();
+
+      expect(conversation.waitingQuestion()).toBeNull();
+    });
+  });
+
+  describe('Failed question', () => {
+    it('should have no failed question while the question waits', async () => {
+      const { conversation } = await createAskingConversation();
+
+      expect(conversation.failedQuestion()).toBeNull();
+    });
+
+    it('should give the question that got an error', async () => {
+      const { conversation, pendingAnswers } = await createAskingConversation();
+
+      pendingAnswers[0]?.error(createHttpError(502, SERVER_ERROR_BODY));
+
+      expect(conversation.failedQuestion()?.question).toBe(QUESTION);
+    });
+
+    it('should give a new failed question when the same question fails again', async () => {
+      const { conversation, pendingAnswers } = await createAskingConversation();
+      pendingAnswers[0]?.error(createHttpError(502, SERVER_ERROR_BODY));
+      const firstFailedQuestion = conversation.failedQuestion();
+      conversation.askQuestion(QUESTION);
+      await waitForFileRead();
+
+      pendingAnswers[1]?.error(createHttpError(502, SERVER_ERROR_BODY));
+
+      expect(conversation.failedQuestion()).toEqual(firstFailedQuestion);
+      expect(conversation.failedQuestion()).not.toBe(firstFailedQuestion);
+    });
+
+    it('should remove the failed question when the user asks a new question', async () => {
+      const { conversation, pendingAnswers } = await createAskingConversation();
+      pendingAnswers[0]?.error(createHttpError(502, SERVER_ERROR_BODY));
+
+      conversation.askQuestion(FOLLOW_UP_QUESTION);
+
+      expect(conversation.failedQuestion()).toBeNull();
+    });
+  });
+
   describe('Slow answer', () => {
     beforeEach(() => {
       vi.useFakeTimers();

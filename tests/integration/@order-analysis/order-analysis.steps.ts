@@ -78,7 +78,10 @@ const QUESTION_FIELD_LABEL = /^(Stel een vraag over je orders|Stel een vervolgvr
 const CHART_NAME = / te late orders per /;
 
 /** The text in the card of an unsupported question. */
-const UNSUPPORTED_QUESTION_TEXT = 'Niet te beantwoorden';
+const UNSUPPORTED_QUESTION_TEXT = 'Dit bestand kan deze vraag niet beantwoorden.';
+
+/** The line under a waiting question. */
+const WAITING_TEXT = 'De AI-assistent kiest de berekening…';
 
 /** The page of a server that fails without the JSON error body of voila-server. */
 const SERVER_FAILURE_PAGE = '<html><body>Internal Server Error</body></html>';
@@ -204,6 +207,27 @@ Then('the question field shows a new line after {string}', async ({ page }, ques
 
 Then('I do not see the example questions', async ({ page }) => {
   await expect(page.getByRole('list', { name: 'Probeer bijvoorbeeld:' })).toBeHidden();
+});
+
+Then('the question field shows {string}', async ({ page }, question: string) => {
+  await expect(getQuestionField(page)).toHaveValue(question);
+});
+
+Then('I cannot change the question', async ({ page }) => {
+  await expect(getQuestionField(page)).not.toBeEditable();
+});
+
+Then(
+  'the last step of the conversation is the waiting question {string}',
+  async ({ page }, question: string) => {
+    const lastStep = page.getByRole('list', { name: 'Gesprek' }).getByRole('listitem').last();
+    await expect(lastStep.getByRole('heading', { name: question, exact: true })).toBeVisible();
+    await expect(lastStep.getByText(WAITING_TEXT, { exact: true })).toBeVisible();
+  },
+);
+
+Then('I do not see a waiting question', async ({ page }) => {
+  await expect(page.getByText(WAITING_TEXT, { exact: true })).toBeHidden();
 });
 
 Then('the question field is empty', async ({ page }) => {
@@ -341,16 +365,19 @@ Then('the card of the question {string} shows no chart', async ({ page }, questi
   await expect(conversationCard.getByRole('figure')).toHaveCount(0);
 });
 
-Then('I see the missing data {string}', async ({ page }, missingDataItem: string) => {
-  await expect(getMissingDataList(page).getByText(missingDataItem, { exact: true })).toBeVisible();
-});
+Then(
+  'the card of the question {string} shows no example questions',
+  async ({ page }, question: string) => {
+    const conversationCard = getConversationCard(page, question);
+    await expect(conversationCard).toBeVisible();
+    await expect(
+      conversationCard.getByRole('list', { name: 'Dit kun je wel vragen:' }),
+    ).toBeHidden();
+  },
+);
 
-Then('I see the explanation of the unsupported question', async ({ page }) => {
-  await expect(getUnsupportedQuestion(page)).toContainText(MISSING_REVENUE.explanation);
-});
-
-Then('I do not see a list of missing data', async ({ page }) => {
-  await expect(getUnsupportedQuestion(page).getByRole('list')).toBeHidden();
+Then('I do not see the missing data', async ({ page }) => {
+  await expect(page.getByText(/^Er ontbreekt:/)).toBeHidden();
 });
 
 Then(
@@ -454,18 +481,6 @@ function getChart(page: Page) {
 // The bars have no accessible names, so the steps read the table.
 function getChartTable(page: Page) {
   return getChart(page).getByRole('table');
-}
-
-// The newest card of an unsupported question is the last one in the conversation.
-function getUnsupportedQuestion(page: Page) {
-  return page
-    .getByRole('region')
-    .filter({ has: page.getByText(UNSUPPORTED_QUESTION_TEXT, { exact: true }) })
-    .last();
-}
-
-function getMissingDataList(page: Page) {
-  return getUnsupportedQuestion(page).getByRole('list', { name: 'Ontbrekende gegevens' });
 }
 
 // The fixed answers come from `page.route`, so the steps read the request body from the page.
