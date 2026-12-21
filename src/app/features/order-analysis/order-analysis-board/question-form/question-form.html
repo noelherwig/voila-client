@@ -17,7 +17,7 @@
         cdkTextareaAutosize
         cdkAutosizeMinRows="1"
         cdkAutosizeMaxRows="3"
-        class="mr-2 ml-4 box-content field-sizing-fixed min-h-0 min-w-0 px-0 py-3 md:leading-6"
+        class="mr-2 ml-4 box-content field-sizing-fixed min-h-0 min-w-0 px-0 py-3 read-only:text-muted-foreground md:leading-6"
         [formField]="questionForm.question"
         (keydown)="submitOnEnter($event)"
       ></textarea>
