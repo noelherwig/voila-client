@@ -78,7 +78,7 @@ the full workflow.
 ### In hindsight
 
 - **The polish of the UI.** I would spend less time on it. Most of the work after the first working
-  version went to the UI.
+  version went to the UI, because I wanted to show what I can do.
 - **The API contract.** I would generate the types of the client from the server from the start. The
   contract is now written by hand in two repositories, and only the e2e scenarios find a difference.
   This is on the [roadmap](docs/roadmap.md).
