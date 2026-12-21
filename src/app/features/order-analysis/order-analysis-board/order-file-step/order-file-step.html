@@ -5,9 +5,7 @@
 >
   <div class="flex min-w-0 flex-col gap-0.5">
     <span class="truncate font-medium">{{ orderFileName() }}</span>
-    @if (orderCountsText(); as orderCountsText) {
-      <span class="text-sm text-muted-foreground">{{ orderCountsText }}</span>
-    }
+    <span class="min-h-5 text-sm text-muted-foreground">{{ orderCountsText() }}</span>
   </div>
 
   <div class="flex shrink-0 items-center gap-1">
