@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.19.0](https://github.com/noelherwig/voila-client/compare/v0.18.0...v0.19.0) (2026-12-21)
+
+
+### Features
+
+* keep each answer in the conversation ([#86](https://github.com/noelherwig/voila-client/issues/86)) ([62778ad](https://github.com/noelherwig/voila-client/commit/62778ad0471efa038f9fd23ce03ba3e0910a6f79))
+
 ## [0.18.0](https://github.com/noelherwig/voila-client/compare/v0.17.0...v0.18.0) (2026-12-20)
 
 
