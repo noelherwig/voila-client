@@ -22,17 +22,18 @@ UI. Use one word for each meaning.
 
 ## The order file
 
-| Code name     | Dutch UI text         | Meaning                                                                 |
-| ------------- | --------------------- | ----------------------------------------------------------------------- |
-| order file    | CSV-bestand           | The CSV file that the user selects. It contains one order on each line. |
-| order         | order                 | One line in the order file.                                             |
-| order ID      | Order ID              | The code of an order, for example `ORD-1001`. The column is `order_id`. |
-| branch        | vestiging             | The branch that handles the order. The API value is `vestiging`.        |
-| carrier       | vervoerder            | The company that delivers the order. The API value is `vervoerder`.     |
-| promised date | beloofde leverdatum   | The date that the branch promised for the delivery.                     |
-| actual date   | werkelijke leverdatum | The date of the delivery. It is empty for an open order.                |
-| column        | kolom                 | One field of the order file, for example `vestiging`.                   |
-| order table   | Orders                | The table that shows the orders of the order file, 10 on each page.     |
+| Code name     | Dutch UI text            | Meaning                                                                                   |
+| ------------- | ------------------------ | ----------------------------------------------------------------------------------------- |
+| order file    | CSV-bestand              | The CSV file that the user selects. It contains one order on each line.                   |
+| order         | order                    | One line in the order file.                                                               |
+| order ID      | Order ID                 | The code of an order, for example `ORD-1001`. The column is `order_id`.                   |
+| branch        | vestiging                | The branch that handles the order. The API value is `vestiging`.                          |
+| carrier       | vervoerder               | The company that delivers the order. The API value is `vervoerder`.                       |
+| promised date | beloofde leverdatum      | The date that the branch promised for the delivery.                                       |
+| actual date   | werkelijke leverdatum    | The date of the delivery. It is empty for an open order.                                  |
+| column        | kolom                    | One field of the order file, for example `vestiging`.                                     |
+| order table   | Orders                   | The table that shows the orders of the order file in the panel "Orders", 10 on each page. |
+| order counts  | orders · geleverd · open | The number of orders, delivered orders and open orders in the order file.                 |
 
 ## The calculation
 

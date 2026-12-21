@@ -303,6 +303,92 @@ describe('Conversation', () => {
     });
   });
 
+  describe('Order counts', () => {
+    it('should have no order counts at the start', () => {
+      const { conversation } = createConversation();
+
+      expect(conversation.orderCounts()).toBeNull();
+    });
+
+    it('should count the orders, the delivered orders and the open orders', async () => {
+      const { conversation } = createConversation();
+
+      conversation.selectOrderFile(
+        createOrderFile(
+          'order_id,werkelijke_leverdatum\nORD-1001,2026-09-01\nORD-1002,2026-09-02\nORD-1003,\n',
+        ),
+      );
+      await waitForOrderFileTable();
+
+      expect(conversation.orderCounts()).toEqual({
+        orderCount: 3,
+        deliveredOrderCount: 2,
+        openOrderCount: 1,
+      });
+    });
+
+    it('should count one order', async () => {
+      const { conversation } = createConversation();
+
+      conversation.selectOrderFile(
+        createOrderFile('order_id,werkelijke_leverdatum\nORD-1001,2026-09-01\n'),
+      );
+      await waitForOrderFileTable();
+
+      expect(conversation.orderCounts()).toEqual({
+        orderCount: 1,
+        deliveredOrderCount: 1,
+        openOrderCount: 0,
+      });
+    });
+
+    it('should count no orders for a file with only a header line', async () => {
+      const { conversation } = createConversation();
+
+      conversation.selectOrderFile(createOrderFile('order_id,werkelijke_leverdatum\n'));
+      await waitForOrderFileTable();
+
+      expect(conversation.orderCounts()).toEqual({
+        orderCount: 0,
+        deliveredOrderCount: 0,
+        openOrderCount: 0,
+      });
+    });
+
+    it('should count an order with only spaces as the actual date as open', async () => {
+      const { conversation } = createConversation();
+
+      conversation.selectOrderFile(createOrderFile('order_id,werkelijke_leverdatum\nORD-1001, \n'));
+      await waitForOrderFileTable();
+
+      expect(conversation.orderCounts()?.openOrderCount).toBe(1);
+    });
+
+    it('should count each order as open when the file has no actual date column', async () => {
+      const { conversation } = createConversation();
+
+      conversation.selectOrderFile(createOrderFile('order_id,vestiging\nORD-1001,Eindhoven\n'));
+      await waitForOrderFileTable();
+
+      expect(conversation.orderCounts()).toEqual({
+        orderCount: 1,
+        deliveredOrderCount: 0,
+        openOrderCount: 1,
+      });
+    });
+
+    it('should remove the order counts with the order file', async () => {
+      const { conversation } = createConversation();
+      conversation.selectOrderFile(createFile('orders.csv'));
+      await waitForOrderFileTable();
+
+      conversation.removeOrderFile();
+      await waitForOrderFileTable();
+
+      expect(conversation.orderCounts()).toBeNull();
+    });
+  });
+
   describe('Question', () => {
     it('should have no questions with answers at the start', () => {
       const { conversation } = createConversation();
