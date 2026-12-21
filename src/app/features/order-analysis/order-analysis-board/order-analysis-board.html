@@ -85,7 +85,7 @@
         }
 
         <app-question-form
-          [hasEarlierQuestions]="conversation.hasEarlierQuestions()"
+          [earlierQuestions]="conversation.earlierQuestions()"
           [isAsking]="conversation.isAsking()"
           [isAnswerSlow]="conversation.isAnswerSlow()"
           (questionAsked)="conversation.askQuestion($event)"

@@ -206,6 +206,14 @@ Then('I do not see the example questions', async ({ page }) => {
   await expect(page.getByRole('list', { name: 'Probeer bijvoorbeeld:' })).toBeHidden();
 });
 
+Then('the question field shows {string}', async ({ page }, question: string) => {
+  await expect(getQuestionField(page)).toHaveValue(question);
+});
+
+Then('I cannot change the question', async ({ page }) => {
+  await expect(getQuestionField(page)).not.toBeEditable();
+});
+
 Then('the question field is empty', async ({ page }) => {
   await expect(getQuestionField(page)).toHaveValue('');
 });

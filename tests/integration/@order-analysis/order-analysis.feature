@@ -174,9 +174,9 @@ Feature: Order analysis
   Rule: Ask a question about an order file
     The app shows the question field only after the selection of an order file. Enter sends the
     question, and Shift+Enter adds a new line. Before the first answer, the user can choose an
-    example question. The app clears the field after each question. The app sends the order file
-    and the question to the server. The chart shows the late count of each group, in the order of
-    the server.
+    example question. The question stays in the field until its answer shows, also after an error.
+    The user cannot change the question while it waits for its answer. The app sends the order file and the question to the server. The chart shows the late count of
+    each group, in the order of the server.
 
     Scenario: Do not show the question field before an order file is selected
       Given I open the dashboard
@@ -235,13 +235,36 @@ Feature: Order analysis
       Then I do not see the example questions
       And the page has no accessibility violations
 
-    Scenario: Clear the question field after a question
+    Scenario: Clear the question field after the answer
       Given I open the dashboard
       And I logged in with the access code "obvious-fake-access-code"
       And the server answers with the late orders per branch
       When I select the order file "orders.csv"
       And I ask "Welke vestiging heeft de meeste orders te laat geleverd?"
-      Then the question field is empty
+      Then I see the answer card "Welke vestiging heeft de meeste orders te laat geleverd?"
+      And the question field is empty
+      And the page has no accessibility violations
+
+    Scenario: Keep the question in the field during a slow answer
+      Given I open the dashboard
+      And I logged in with the access code "obvious-fake-access-code"
+      And the server answers slowly
+      When I select the order file "orders.csv"
+      And I ask "Welke vestiging heeft de meeste orders te laat geleverd?"
+      And 5 seconds pass
+      Then I see the message "De server start op. Dit kan een minuut duren."
+      And the question field shows "Welke vestiging heeft de meeste orders te laat geleverd?"
+      And I cannot change the question
+      And the page has no accessibility violations
+
+    Scenario: Keep the question in the field after an error
+      Given I open the dashboard
+      And I logged in with the access code "obvious-fake-access-code"
+      And the server cannot be reached
+      When I select the order file "orders.csv"
+      And I ask "Welke vestiging heeft de meeste orders te laat geleverd?"
+      Then I see the message "De server is niet bereikbaar. Probeer het later opnieuw."
+      And the question field shows "Welke vestiging heeft de meeste orders te laat geleverd?"
       And the page has no accessibility violations
 
     Scenario: Add a new line with Shift+Enter

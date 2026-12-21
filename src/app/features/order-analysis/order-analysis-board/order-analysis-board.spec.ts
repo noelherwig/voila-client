@@ -531,6 +531,31 @@ describe('OrderAnalysisBoard', () => {
       expect(screen.getByLabelText('Stel een vervolgvraag')).toBeInTheDocument();
     });
 
+    it('should clear the question field after the answer', async () => {
+      const user = userEvent.setup();
+      await renderBoard();
+      await user.upload(getOrderFileInput(), createFile('orders.csv'));
+
+      await askQuestion(user, QUESTION);
+      await screen.findByRole('region', { name: QUESTION });
+
+      expect(screen.getByLabelText('Stel een vervolgvraag')).toHaveValue('');
+    });
+
+    it('should keep the question in the field after a question error', async () => {
+      const user = userEvent.setup();
+      await renderBoard({
+        serverAnswer: throwError(() => new HttpErrorResponse({ status: 0 })),
+      });
+      await user.upload(getOrderFileInput(), createFile('orders.csv'));
+
+      await askQuestion(user, QUESTION);
+      await screen.findByRole('alert');
+
+      expect(screen.getByLabelText('Stel een vraag over je orders')).toHaveValue(QUESTION);
+      expect(screen.getByRole('button', { name: 'Vraag stellen' })).toBeEnabled();
+    });
+
     it('should keep the earlier answer card after a question error', async () => {
       const user = userEvent.setup();
       await renderBoard({
