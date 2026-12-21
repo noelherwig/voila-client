@@ -25,6 +25,12 @@ const GROUP_NAME_GAP_PX = 12;
 const CHARACTER_EM = 0.6;
 
 /**
+ * The distance that moves a label down, in em. The chart centers the lowercase letters of a label
+ * on its bar. The capitals and the digits are taller, so without this distance they look too high.
+ */
+const LABEL_SHIFT_EM = 0.1;
+
+/**
  * The group names use the muted color of the theme. That color is too light for the names, so the
  * chart uses the foreground color there.
  */
@@ -116,6 +122,7 @@ export class LateOrderChart {
                 anchor: (chartRow) => (chartRow.isBarLabelInside ? 'end' : 'start'),
                 dx: (chartRow) =>
                   chartRow.isBarLabelInside ? -BAR_LABEL_GAP_PX : BAR_LABEL_GAP_PX,
+                dy: BAR_LABEL_SIZE_PX * LABEL_SHIFT_EM,
                 fill: (chartRow) =>
                   chartRow.isAnswer && chartRow.isBarLabelInside
                     ? ANSWER_BAR_LABEL_COLOR
@@ -130,7 +137,11 @@ export class LateOrderChart {
                   line: false,
                   ticks: { size: 0, padding: GROUP_NAME_GAP_PX },
                   // The axis makes its labels transparent by default.
-                  tickLabels: { fontSize: GROUP_NAME_SIZE_PX, opacity: 1 },
+                  tickLabels: {
+                    fontSize: GROUP_NAME_SIZE_PX,
+                    dy: GROUP_NAME_SIZE_PX * LABEL_SHIFT_EM,
+                    opacity: 1,
+                  },
                 },
               },
             },
