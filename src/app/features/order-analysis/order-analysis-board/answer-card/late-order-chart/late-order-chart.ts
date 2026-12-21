@@ -51,9 +51,6 @@ interface PlacedChartRow extends ChartRow {
   isBarLabelInside: boolean;
 }
 
-/** The number of the next chart. Each chart then has a unique id for its caption. */
-let nextChartNumber = 0;
-
 /**
  * Shows the metric of each group in a horizontal bar chart: the late count or the late percentage.
  * A table with the same groups is the text alternative for screen readers.
@@ -72,13 +69,10 @@ let nextChartNumber = 0;
 })
 export class LateOrderChart {
   readonly caption = input.required<string>();
-  readonly descriptionId = input.required<string>();
   readonly groups = input.required<Group[]>();
   readonly metric = input.required<Metric>();
   readonly groupColumnHeader = input.required<string>();
   readonly valueColumnHeader = input.required<string>();
-
-  protected readonly captionId = `late-order-chart-caption-${(nextChartNumber++).toString()}`;
 
   protected readonly isOrderCountShown = computed(() => this.metric() === 'late_percentage');
 

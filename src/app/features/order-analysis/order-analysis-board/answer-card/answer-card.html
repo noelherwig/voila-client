@@ -1,11 +1,11 @@
-<section class="flex flex-col gap-3" [attr.aria-labelledby]="headingId">
-  <h2 [id]="headingId" class="text-base leading-7 font-medium italic">
+<section class="flex flex-col gap-3" [attr.aria-label]="question()">
+  <h2 class="text-base leading-7 font-medium italic">
     <span aria-hidden="true">“</span>{{ question() }}<span aria-hidden="true">”</span>
   </h2>
 
   <div hlmCard class="gap-0 py-0">
     <hlm-card-header class="pt-5">
-      <p [id]="summaryId" class="text-base font-medium">
+      <p class="text-base font-medium">
         {{ answeredQuestion().summary }}
       </p>
     </hlm-card-header>
@@ -13,7 +13,6 @@
     <div hlmCardContent class="flex flex-col gap-3 pt-4 pb-6">
       <app-late-order-chart
         [caption]="caption()"
-        [descriptionId]="summaryId"
         [groups]="answeredQuestion().groups"
         [metric]="answeredQuestion().metric"
         [groupColumnHeader]="groupColumnHeader()"

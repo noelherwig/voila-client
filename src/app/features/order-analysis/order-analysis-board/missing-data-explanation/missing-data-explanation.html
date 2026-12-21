@@ -1,5 +1,5 @@
-<section class="flex flex-col gap-3" [attr.aria-labelledby]="headingId">
-  <h2 [id]="headingId" class="text-base leading-7 font-medium italic">
+<section class="flex flex-col gap-3" [attr.aria-label]="question()">
+  <h2 class="text-base leading-7 font-medium italic">
     <span aria-hidden="true">“</span>{{ question() }}<span aria-hidden="true">”</span>
   </h2>
 
