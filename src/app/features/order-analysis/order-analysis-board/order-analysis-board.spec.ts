@@ -316,7 +316,16 @@ describe('OrderAnalysisBoard', () => {
       ).toBeInTheDocument();
     });
 
-    it('should show the answer card and the question field as steps of the conversation', async () => {
+    it('should show no conversation before the first question', async () => {
+      const user = userEvent.setup();
+      await renderBoard();
+
+      await user.upload(getOrderFileInput(), createFile('orders.csv'));
+
+      expect(screen.queryByRole('list', { name: 'Gesprek' })).not.toBeInTheDocument();
+    });
+
+    it('should show the answer card as a step of the conversation', async () => {
       const user = userEvent.setup();
       await renderBoard({ answers: [LATE_ORDERS_PER_BRANCH] });
       await user.upload(getOrderFileInput(), createFile('orders.csv'));
@@ -326,9 +335,21 @@ describe('OrderAnalysisBoard', () => {
       const conversationList = screen.getByRole('list', { name: 'Gesprek' });
 
       expect(within(conversationList).getByRole('region', { name: QUESTION })).toBeInTheDocument();
-      expect(
-        within(conversationList).getByRole('textbox', { name: 'Stel een vervolgvraag' }),
-      ).toBeInTheDocument();
+    });
+
+    it('should show the question field under the conversation', async () => {
+      const user = userEvent.setup();
+      await renderBoard({ answers: [LATE_ORDERS_PER_BRANCH] });
+      await user.upload(getOrderFileInput(), createFile('orders.csv'));
+
+      await askQuestion(user, QUESTION);
+      await screen.findByRole('region', { name: QUESTION });
+      const conversationList = screen.getByRole('list', { name: 'Gesprek' });
+      const questionField = screen.getByRole('textbox', { name: 'Stel een vervolgvraag' });
+
+      expect(conversationList.compareDocumentPosition(questionField)).toBe(
+        Node.DOCUMENT_POSITION_FOLLOWING,
+      );
     });
 
     it('should show the newest answer card under the earlier answer card', async () => {
