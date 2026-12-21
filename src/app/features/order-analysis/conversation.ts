@@ -57,8 +57,6 @@ export interface OrderCounts {
   openOrderCount: number;
 }
 
-const ACTUAL_DATE_COLUMN_NAME = 'werkelijke_leverdatum';
-
 /** The questions and answers without a selected order file. */
 const NO_QUESTIONS_WITH_ANSWERS: readonly QuestionWithAnswer[] = [];
 
@@ -263,7 +261,7 @@ function toOrderFileTable(orderFileText: string): OrderFileTable {
 
 // TODO: Let the server calculate the order counts. Then remove this function.
 function toOrderCounts({ columnNames, orders }: OrderFileTable): OrderCounts {
-  const actualDateIndex = columnNames.indexOf(ACTUAL_DATE_COLUMN_NAME);
+  const actualDateIndex = columnNames.indexOf('werkelijke_leverdatum');
   const deliveredOrderCount = orders.filter(
     (order) => (order[actualDateIndex] ?? '').trim() !== '',
   ).length;
