@@ -7,9 +7,12 @@ question in Dutch, for example "Welke vestiging heeft de meeste orders te laat g
 shows the answer in a bar chart, with an explanation of the calculation.
 
 This repository contains the client: an [Angular](https://angular.dev) app with
-[Spartan NG](https://www.spartan.ng) on GitHub Pages. The server is in the repository
-[voila-server](https://github.com/noelherwig/voila-server). A Claude agent on the server chooses the
-calculation. Django checks that choice and calculates the answer.
+[Spartan NG](https://www.spartan.ng) on GitHub Pages. The server is in the private repository
+`voila-server`. A Claude agent on the server chooses the calculation. Django checks that choice and
+calculates the answer.
+
+Open the live app: <https://noelherwig.github.io/voila-client/>. The access code is in the message
+with the link to this repository.
 
 ## For reviewers
 
