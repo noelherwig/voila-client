@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.22.0](https://github.com/noelherwig/voila-client/compare/v0.21.0...v0.22.0) (2026-12-21)
+
+
+### Features
+
+* show the question while it waits for its answer ([#115](https://github.com/noelherwig/voila-client/issues/115)) ([d56d824](https://github.com/noelherwig/voila-client/commit/d56d824dbc7b6feab83f5bbe9cf4fc528f673eb8))
+
 ## [0.21.0](https://github.com/noelherwig/voila-client/compare/v0.20.1...v0.21.0) (2026-12-21)
 
 
