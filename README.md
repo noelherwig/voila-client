@@ -52,6 +52,25 @@ numbers in the scenario:
 The private repository of the server also has a unit test for each rule. You can check both rules by
 hand with [small-orders.csv](demo/README.md#a-calculation-that-you-can-check-by-hand).
 
+### Use of AI
+
+Claude Code wrote most of the code. I made the decisions and checked the work.
+
+| Step              | What I did                                                                                                                                                                                                                                                                                                        |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Order of the work | I decided to make a working version first, and to improve the UX after that. [#23](https://github.com/noelherwig/voila-client/pull/23) to [#50](https://github.com/noelherwig/voila-client/pull/50) contain the working version. The UX work starts at [#53](https://github.com/noelherwig/voila-client/pull/53). |
+| Plan              | Claude Code made a plan for each slice. I approved or corrected the plan before it wrote code.                                                                                                                                                                                                                    |
+| Review            | I read the code of this repository before I merged it. The only exception is the generated code in `libs/ui`.                                                                                                                                                                                                     |
+| Merge             | I merged each pull request. The settings of this repository block the merge commands for Claude Code.                                                                                                                                                                                                             |
+
+Claude Code also wrote the server. I read that code, but my backend knowledge is limited. I cannot
+confirm that each line is correct. The e2e scenario therefore compares the answers of the server
+with known numbers.
+
+A repeated mistake becomes a lint rule, a CI check or a rule in the documentation. Claude Code then
+gets the same feedback each time. [CONTRIBUTING.md](CONTRIBUTING.md#work-with-claude-code) describes
+the full workflow.
+
 ## Contents
 
 | Area       | Contents                                                                                         |
