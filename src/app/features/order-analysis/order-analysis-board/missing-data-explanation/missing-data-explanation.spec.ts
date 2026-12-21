@@ -1,6 +1,7 @@
 import { render, screen, within } from '@testing-library/angular';
 import { MissingDataExplanation } from './missing-data-explanation';
 
+const QUESTION = 'Wat is de omzet per vestiging?';
 const EXPLANATION =
   'Deze vraag is niet te beantwoorden met dit bestand. Er ontbreekt: omzet per order, kostprijs per order.';
 
@@ -21,8 +22,26 @@ describe('MissingDataExplanation', () => {
     });
   });
 
+  describe('Question', () => {
+    it('should show the question as the heading above the card', async () => {
+      await renderMissingDataExplanation();
+
+      expect(
+        within(getUnsupportedQuestionRegion()).getByRole('heading', { level: 2, name: QUESTION }),
+      ).toBeInTheDocument();
+    });
+
+    it('should tell that the question cannot be answered', async () => {
+      await renderMissingDataExplanation();
+
+      expect(
+        within(getUnsupportedQuestionRegion()).getByText('Niet te beantwoorden'),
+      ).toBeInTheDocument();
+    });
+  });
+
   describe('Explanation', () => {
-    it('should show the explanation under the heading "Niet te beantwoorden"', async () => {
+    it('should show the explanation in the card', async () => {
       await renderMissingDataExplanation();
 
       expect(within(getUnsupportedQuestionRegion()).getByText(EXPLANATION)).toBeInTheDocument();
@@ -39,6 +58,7 @@ describe('MissingDataExplanation', () => {
 async function renderMissingDataExplanation(inputs: { missingData?: string[] } = {}) {
   await render(MissingDataExplanation, {
     inputs: {
+      question: QUESTION,
       missingData: inputs.missingData ?? ['omzet per order'],
       explanation: EXPLANATION,
     },
@@ -46,7 +66,7 @@ async function renderMissingDataExplanation(inputs: { missingData?: string[] } =
 }
 
 function getUnsupportedQuestionRegion(): HTMLElement {
-  return screen.getByRole('region', { name: 'Niet te beantwoorden' });
+  return screen.getByRole('region', { name: QUESTION });
 }
 
 function getMissingDataItems(): string[] {

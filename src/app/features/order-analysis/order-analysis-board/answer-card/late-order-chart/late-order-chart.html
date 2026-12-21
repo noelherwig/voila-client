@@ -1,10 +1,4 @@
-<figure
-  class="flex flex-col"
-  aria-labelledby="late-order-chart-caption"
-  [attr.aria-describedby]="descriptionId()"
->
-  <figcaption id="late-order-chart-caption" class="sr-only">{{ caption() }}</figcaption>
-
+<figure class="flex flex-col" [attr.aria-label]="caption()">
   <tanstack-chart hlmChart [options]="chartOptions()" />
 
   <div class="sr-only">

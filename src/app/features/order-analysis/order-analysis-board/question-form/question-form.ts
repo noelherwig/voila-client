@@ -1,17 +1,21 @@
 import { CdkTextareaAutosize } from '@angular/cdk/text-field';
-import { Component, input, output, signal } from '@angular/core';
-import { form, FormField, FormRoot, required, submit, validate } from '@angular/forms/signals';
+import { Component, computed, input, output, signal } from '@angular/core';
+import { form, FormField, FormRoot, submit } from '@angular/forms/signals';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideArrowUp, lucideClock } from '@ng-icons/lucide';
+import { lucideArrowUp, lucideClock, lucideSparkles } from '@ng-icons/lucide';
 import { HlmAlertImports } from '@spartan-ng/helm/alert';
+import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputGroupImports } from '@spartan-ng/helm/input-group';
 import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
 
 /**
- * Lets the user ask a question in Dutch about the order file, in a chat input. Enter sends the
- * question, and Shift+Enter adds a new line. It rejects an empty question. While a question waits
- * for its answer, it disables the send button and shows a spinner. For a slow answer, it tells the
+ * Lets the user ask a question in Dutch about the order file, in a chat input. After the first
+ * answer, it asks for a follow-up question. Before the first answer, it shows example questions:
+ * one click asks an example question. Enter sends the question, and Shift+Enter adds a new line.
+ * After each question, it clears the field. The send button stays disabled while the field is
+ * empty, as in other chat inputs, so the field needs no error message. While a question waits for
+ * its answer, it also disables the send button and shows a spinner. For a slow answer, it tells the
  * user that the server can need a minute to start.
  */
 @Component({
@@ -22,14 +26,16 @@ import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
     FormRoot,
     NgIcon,
     HlmAlertImports,
+    HlmButtonImports,
     HlmFieldImports,
     HlmInputGroupImports,
     HlmSpinnerImports,
   ],
-  providers: [provideIcons({ lucideArrowUp, lucideClock })],
+  providers: [provideIcons({ lucideArrowUp, lucideClock, lucideSparkles })],
   templateUrl: './question-form.html',
 })
 export class QuestionForm {
+  readonly hasEarlierQuestions = input.required<boolean>();
   readonly isAsking = input.required<boolean>();
   readonly isAnswerSlow = input.required<boolean>();
 
@@ -37,23 +43,18 @@ export class QuestionForm {
 
   private readonly questionModel = signal({ question: '' });
 
-  protected readonly questionForm = form(
-    this.questionModel,
-    (schemaPath) => {
-      required(schemaPath.question);
-      validate(schemaPath.question, ({ value }) =>
-        value().trim() === '' ? { kind: 'blank' } : null,
-      );
-    },
-    {
-      submission: {
-        action: (questionTree) => {
-          this.questionAsked.emit(questionTree.question().value().trim());
-          return Promise.resolve();
-        },
-        onInvalid: (questionTree) => questionTree.question().focusBoundControl(),
+  protected readonly questionForm = form(this.questionModel, {
+    submission: {
+      action: (questionTree) => {
+        this.questionAsked.emit(questionTree.question().value().trim());
+        this.questionModel.set({ question: '' });
+        return Promise.resolve();
       },
     },
+  });
+
+  protected readonly canAskQuestion = computed(
+    () => !this.isAsking() && this.questionModel().question.trim() !== '',
   );
 
   // An input method also sends Enter to end a composed word: that Enter must not send the question.
@@ -64,7 +65,7 @@ export class QuestionForm {
 
     event.preventDefault();
 
-    if (!this.isAsking()) {
+    if (this.canAskQuestion()) {
       void submit(this.questionForm);
     }
   }

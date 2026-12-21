@@ -1,7 +1,14 @@
-import { Component, inject } from '@angular/core';
+import {
+  afterRenderEffect,
+  Component,
+  type ElementRef,
+  inject,
+  Injector,
+  type OnInit,
+  viewChildren,
+} from '@angular/core';
 import { Conversation } from '../conversation';
 import { AnswerCard } from './answer-card/answer-card';
-import { EarlierQuestionList } from './earlier-question-list/earlier-question-list';
 import { MissingDataExplanation } from './missing-data-explanation/missing-data-explanation';
 import { OrderFilePicker } from './order-file-picker/order-file-picker';
 import { OrderTable } from './order-table/order-table';
@@ -10,15 +17,14 @@ import { QuestionForm } from './question-form/question-form';
 
 /**
  * The order analysis: it provides the conversation and shows its parts: the order file, its
- * orders, the earlier questions, the question and the answer card. For an unsupported question, it
- * shows the missing data in place of the answer card. When the server gives no answer, it shows the
- * question error.
+ * orders, a card for each question with its answer, and the question field under the cards. An
+ * answered question shows an answer card. An unsupported question shows its missing data. When the
+ * server gives no answer, it shows the question error and adds no card.
  */
 @Component({
   selector: 'app-order-analysis-board',
   imports: [
     AnswerCard,
-    EarlierQuestionList,
     MissingDataExplanation,
     OrderFilePicker,
     OrderTable,
@@ -28,6 +34,27 @@ import { QuestionForm } from './question-form/question-form';
   providers: [Conversation],
   templateUrl: './order-analysis-board.html',
 })
-export class OrderAnalysisBoard {
+export class OrderAnalysisBoard implements OnInit {
   protected readonly conversation = inject(Conversation);
+  private readonly injector = inject(Injector);
+
+  private readonly conversationCards = viewChildren<ElementRef<HTMLElement>>('conversationCard');
+
+  private shownCardCount = 0;
+
+  /** Scrolls to each new card after it shows. The focus stays where it is. */
+  ngOnInit(): void {
+    afterRenderEffect(
+      () => {
+        const conversationCards = this.conversationCards();
+
+        if (conversationCards.length > this.shownCardCount) {
+          conversationCards.at(-1)?.nativeElement.scrollIntoView({ block: 'start' });
+        }
+
+        this.shownCardCount = conversationCards.length;
+      },
+      { injector: this.injector },
+    );
+  }
 }

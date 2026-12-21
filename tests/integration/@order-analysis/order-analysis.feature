@@ -109,20 +109,22 @@ Feature: Order analysis
 
   Rule: Ask a question about an order file
     The app shows the question field only after the selection of an order file. Enter sends the
-    question, and Shift+Enter adds a new line. The app sends the order file and the question to the
-    server. The chart shows the late count of each group, in the order of the server.
+    question, and Shift+Enter adds a new line. Before the first answer, the user can choose an
+    example question. The app clears the field after each question. The app sends the order file
+    and the question to the server. The chart shows the late count of each group, in the order of
+    the server.
 
     Scenario: Do not show the question field before an order file is selected
       Given I open the dashboard
       And I logged in with the access code "obvious-fake-access-code"
-      Then I do not see the field "Typ je vraag"
+      Then I do not see the field "Stel een vraag over je orders"
       And the page has no accessibility violations
 
     Scenario: Show the question field after the selection of an order file
       Given I open the dashboard
       And I logged in with the access code "obvious-fake-access-code"
       When I select the order file "orders.csv"
-      Then I see the field "Typ je vraag"
+      Then I see the field "Stel een vraag over je orders"
       And the page has no accessibility violations
 
     Scenario: Hide the question field again after a removal
@@ -130,7 +132,7 @@ Feature: Order analysis
       And I logged in with the access code "obvious-fake-access-code"
       And I selected the order file "orders.csv"
       When I remove the order file
-      Then I do not see the field "Typ je vraag"
+      Then I do not see the field "Stel een vraag over je orders"
       And the page has no accessibility violations
 
     Scenario: Show the late orders per branch
@@ -149,6 +151,33 @@ Feature: Order analysis
       When I select the order file "orders.csv"
       And I type "Welke vestiging heeft de meeste orders te laat geleverd?" and press Enter
       Then the chart shows "Utrecht" with 9 late orders
+      And the page has no accessibility violations
+
+    Scenario: Ask an example question
+      Given I open the dashboard
+      And I logged in with the access code "obvious-fake-access-code"
+      And the server answers with the late orders per branch
+      When I select the order file "orders.csv"
+      And I choose "Welke vestiging heeft de meeste orders te laat geleverd?"
+      Then the chart shows "Utrecht" with 9 late orders
+      And the page has no accessibility violations
+
+    Scenario: Hide the example questions after the first answer
+      Given I open the dashboard
+      And I logged in with the access code "obvious-fake-access-code"
+      And the server answers with the late orders per branch
+      When I select the order file "orders.csv"
+      And I ask "Welke vestiging heeft de meeste orders te laat geleverd?"
+      Then I do not see the example questions
+      And the page has no accessibility violations
+
+    Scenario: Clear the question field after a question
+      Given I open the dashboard
+      And I logged in with the access code "obvious-fake-access-code"
+      And the server answers with the late orders per branch
+      When I select the order file "orders.csv"
+      And I ask "Welke vestiging heeft de meeste orders te laat geleverd?"
+      Then the question field is empty
       And the page has no accessibility violations
 
     Scenario: Add a new line with Shift+Enter
@@ -233,10 +262,10 @@ Feature: Order analysis
       And the page has no accessibility violations
 
   Rule: Show the answer in a card
-    The app shows each answer in a card. The question is the heading of the card. The card also
-    shows the choice of the agent: the metric and the grouping of the answer.
+    The app shows each answer in a card. The question is the heading above the card, as a quote. The
+    card shows the choice of the agent: the metric and the grouping of the answer.
 
-    Scenario: Show the question as the heading of the card
+    Scenario: Show the question as the heading above the card
       Given I open the dashboard
       And I logged in with the access code "obvious-fake-access-code"
       And the server answers with the late orders per branch
@@ -278,7 +307,7 @@ Feature: Order analysis
 
   Rule: Ask a follow-up question
     The app keeps the order file after an answer. It sends the earlier questions with each new
-    question and shows them. A new order file starts a new conversation.
+    question.
 
     Scenario: Ask a follow-up question without a second upload
       Given I open the dashboard
@@ -300,23 +329,61 @@ Feature: Order analysis
       Then the server receives "Welke vestiging heeft de meeste orders te laat geleverd?" as an earlier question
       And the page has no accessibility violations
 
-    Scenario: Show the earlier questions
+  Rule: Keep each answer in the conversation
+    The app shows each question with its answer in the conversation. A new answer comes under the
+    earlier answers. A new order file starts an empty conversation.
+
+    Scenario: Keep the first answer after a follow-up question
+      Given I open the dashboard
+      And I logged in with the access code "obvious-fake-access-code"
+      And the server answers with the late orders per branch
+      And I asked "Welke vestiging heeft de meeste orders te laat geleverd?" about the order file "orders.csv"
+      And the server answers with the late percentage per branch
+      When I ask "En bij welke vestiging is het percentage te late leveringen het hoogst?"
+      Then I see 2 answer cards
+      And the answer card "Welke vestiging heeft de meeste orders te laat geleverd?" shows "Utrecht" with 9 late orders
+      And the answer card "En bij welke vestiging is het percentage te late leveringen het hoogst?" shows "Zwolle" with 40%
+      And the page has no accessibility violations
+
+    Scenario: Keep an unsupported question in the conversation
+      Given I open the dashboard
+      And I logged in with the access code "obvious-fake-access-code"
+      And the server answers with the late orders per branch
+      And I asked "Welke vestiging heeft de meeste orders te laat geleverd?" about the order file "orders.csv"
+      And the server answers that the revenue is missing
+      When I ask "Wat is de omzet per vestiging?"
+      Then I see the answer card "Welke vestiging heeft de meeste orders te laat geleverd?"
+      And I see that the question "Wat is de omzet per vestiging?" cannot be answered
+      And the page has no accessibility violations
+
+    Scenario: Ask a follow-up question after the first answer
       Given I open the dashboard
       And I logged in with the access code "obvious-fake-access-code"
       And the server answers with the late orders per branch
       When I select the order file "orders.csv"
       And I ask "Welke vestiging heeft de meeste orders te laat geleverd?"
-      Then I see the earlier question "Welke vestiging heeft de meeste orders te laat geleverd?"
+      Then I see the field "Stel een vervolgvraag"
       And the page has no accessibility violations
 
-    Scenario: Start a new conversation with a new order file
+    Scenario: Add no card for a question error
+      Given I open the dashboard
+      And I logged in with the access code "obvious-fake-access-code"
+      And the server answers with the late orders per branch
+      And I asked "Welke vestiging heeft de meeste orders te laat geleverd?" about the order file "orders.csv"
+      And the server answers with the error "Te veel vragen. Probeer het over een uur opnieuw." and status 429
+      When I ask "En bij welke vestiging is het percentage te late leveringen het hoogst?"
+      Then I see the message "Te veel vragen. Probeer het over een uur opnieuw."
+      And I see 1 answer card
+      And the page has no accessibility violations
+
+    Scenario: Start an empty conversation with a new order file
       Given I open the dashboard
       And I logged in with the access code "obvious-fake-access-code"
       And the server answers with the late orders per branch
       And I asked "Welke vestiging heeft de meeste orders te laat geleverd?" about the order file "orders.csv"
       When I remove the order file
       And I select the order file "other-orders.csv"
-      Then I do not see the earlier questions
+      Then I do not see an answer card
       And the page has no accessibility violations
 
   Rule: Show the missing data
@@ -348,8 +415,8 @@ Feature: Order analysis
       And I asked "Welke vestiging heeft de meeste orders te laat geleverd?" about the order file "orders.csv"
       And the server answers that the revenue is missing
       When I ask "Wat is de omzet per vestiging?"
-      Then I see that the question cannot be answered
-      And I do not see a chart
+      Then I see that the question "Wat is de omzet per vestiging?" cannot be answered
+      And the card of the question "Wat is de omzet per vestiging?" shows no chart
       And the page has no accessibility violations
 
     Scenario: Show only the explanation when the server names no missing data
@@ -358,7 +425,7 @@ Feature: Order analysis
       And the server answers that unknown data is missing
       When I select the order file "orders.csv"
       And I ask "Wat is de omzet per vestiging?"
-      Then I see that the question cannot be answered
+      Then I see that the question "Wat is de omzet per vestiging?" cannot be answered
       And I do not see a list of missing data
       And the page has no accessibility violations
 

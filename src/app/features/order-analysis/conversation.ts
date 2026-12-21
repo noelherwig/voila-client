@@ -2,13 +2,31 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { computed, DestroyRef, inject, resource, Service, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { from, type Subscription, switchMap, timer } from 'rxjs';
-import { type Answer, type ErrorBody } from '@open-api/voila-server';
+import {
+  type Answer,
+  type AnsweredQuestion,
+  type ErrorBody,
+  type UnsupportedQuestion,
+} from '@open-api/voila-server';
 import { OrderAnalysisApi } from './order-analysis-api';
 
 /**
- * State of the order file: no file, a selected CSV file with the earlier questions about it, or a
- * rejected file. The earlier questions belong to the file, so a new file starts without them. The
- * service reads the text of a selected file one time, for the orders and for each question.
+ * One question of the conversation with its answer: an answered question with its delivered orders,
+ * or an unsupported question.
+ */
+export type QuestionWithAnswer =
+  | {
+      status: 'answered';
+      question: string;
+      answeredQuestion: AnsweredQuestion;
+      deliveredOrderCount: number;
+    }
+  | { status: 'unsupported'; question: string; unsupportedQuestion: UnsupportedQuestion };
+
+/**
+ * State of the order file: no file, a selected CSV file with the questions and answers about it, or
+ * a rejected file. The questions belong to the file, so a new file starts without them. The service
+ * reads the text of a selected file one time, for the orders and for each question.
  */
 type OrderFileState =
   | { status: 'none' }
@@ -16,7 +34,7 @@ type OrderFileState =
       status: 'selected';
       fileName: string;
       orderFileText: Promise<string>;
-      earlierQuestions: readonly string[];
+      questionsWithAnswers: readonly QuestionWithAnswer[];
     }
   | { status: 'rejected' };
 
@@ -29,8 +47,8 @@ interface OrderFileTable {
   orders: readonly Order[];
 }
 
-/** The earlier questions without a selected order file. */
-const NO_EARLIER_QUESTIONS: readonly string[] = [];
+/** The questions and answers without a selected order file. */
+const NO_QUESTIONS_WITH_ANSWERS: readonly QuestionWithAnswer[] = [];
 
 /**
  * The reason that the server gave no answer: an error with a Dutch message of the server, a server
@@ -42,21 +60,20 @@ export type QuestionError =
   | { status: 'unknownError' };
 
 /**
- * State of the current question: no question, a question that waits for the server, the answer of
- * the server, or a question error.
+ * State of the current question: no question, a question that waits for the server, or a question
+ * error. An answer goes to the questions and answers of the order file.
  */
 type QuestionState =
   | { status: 'none' }
   | { status: 'asking'; isAnswerSlow: boolean }
-  | { status: 'answered'; question: string; answer: Answer }
   | { status: 'failed'; questionError: QuestionError };
 
 /** The time after which the service marks an answer as slow. The server can then be starting. */
 const SLOW_ANSWER_DELAY_MS = 5000;
 
 /**
- * Keeps the state of one conversation about an order file: the file, its orders, the earlier
- * questions and the current question. The parent `OrderAnalysisBoard` provides it, so each board
+ * Keeps the state of one conversation about an order file: the file, its orders, the questions with
+ * their answers and the current question. The parent `OrderAnalysisBoard` provides it, so each board
  * has its own conversation.
  */
 @Service({ autoProvided: false })
@@ -88,14 +105,15 @@ export class Conversation {
     this.loadedOrderFileText.hasValue() ? toOrderFileTable(this.loadedOrderFileText.value()) : null,
   );
 
-  readonly earlierQuestions = computed(() => {
+  readonly questionsWithAnswers = computed(() => {
     const orderFileState = this.orderFileState();
     return orderFileState.status === 'selected'
-      ? orderFileState.earlierQuestions
-      : NO_EARLIER_QUESTIONS;
+      ? orderFileState.questionsWithAnswers
+      : NO_QUESTIONS_WITH_ANSWERS;
   });
 
-  readonly hasEarlierQuestions = computed(() => this.earlierQuestions().length > 0);
+  readonly hasEarlierQuestions = computed(() => this.questionsWithAnswers().length > 0);
+  readonly newestQuestion = computed(() => this.questionsWithAnswers().at(-1)?.question ?? null);
   readonly isOrderFileRejected = computed(() => this.orderFileState().status === 'rejected');
   readonly isAsking = computed(() => this.questionState().status === 'asking');
 
@@ -108,30 +126,6 @@ export class Conversation {
     const questionState = this.questionState();
     return questionState.status === 'failed' ? questionState.questionError : null;
   });
-
-  readonly questionWithAnswer = computed(() => {
-    const questionState = this.questionState();
-    return questionState.status === 'answered' && questionState.answer.status === 'answered'
-      ? { question: questionState.question, answeredQuestion: questionState.answer }
-      : null;
-  });
-
-  readonly answeredQuestion = computed(() => this.questionWithAnswer()?.answeredQuestion ?? null);
-
-  readonly unsupportedQuestion = computed(() => {
-    const questionState = this.questionState();
-    return questionState.status === 'answered' && questionState.answer.status === 'unsupported'
-      ? questionState.answer
-      : null;
-  });
-
-  readonly deliveredOrderCount = computed(
-    () =>
-      this.answeredQuestion()?.groups.reduce(
-        (deliveredOrderSum, group) => deliveredOrderSum + group.deliveredCount,
-        0,
-      ) ?? 0,
-  );
 
   /**
    * Selects the order file. The service rejects a file that does not end in ".csv". A rejected
@@ -147,7 +141,7 @@ export class Conversation {
             status: 'selected',
             fileName: file.name,
             orderFileText: file.text(),
-            earlierQuestions: NO_EARLIER_QUESTIONS,
+            questionsWithAnswers: NO_QUESTIONS_WITH_ANSWERS,
           }
         : { status: 'rejected' },
     );
@@ -155,8 +149,8 @@ export class Conversation {
   }
 
   /**
-   * Removes the order file, the earlier questions, the message about a rejected file and the
-   * answer.
+   * Removes the order file, the questions with their answers and the message about a rejected
+   * file.
    */
   removeOrderFile(): void {
     this.orderFileState.set({ status: 'none' });
@@ -165,9 +159,9 @@ export class Conversation {
 
   /**
    * Sends the question, the earlier questions and the text of the order file to the server.
-   * Without an order file, the service sends nothing. A new question replaces the earlier answer.
-   * After an answer, the question becomes an earlier question. After 5 seconds without an answer,
-   * the service marks the answer as slow. A failed request gives a question error.
+   * Without an order file, the service sends nothing. The service adds the answer after the earlier
+   * answers, so the question becomes an earlier question. After 5 seconds without an answer, the
+   * service marks the answer as slow. A failed request gives a question error and adds no answer.
    *
    * @param question The question that the user asks.
    */
@@ -179,13 +173,14 @@ export class Conversation {
       return;
     }
 
-    const { earlierQuestions } = orderFileState;
+    const { questionsWithAnswers } = orderFileState;
+    const earlierQuestions = questionsWithAnswers.map(
+      (questionWithAnswer) => questionWithAnswer.question,
+    );
     this.questionState.set({ status: 'asking', isAnswerSlow: false });
     this.questionRequest = from(orderFileState.orderFileText)
       .pipe(
-        switchMap((csv) =>
-          this.orderAnalysisApi.ask({ csv, question, earlierQuestions: [...earlierQuestions] }),
-        ),
+        switchMap((csv) => this.orderAnalysisApi.ask({ csv, question, earlierQuestions })),
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe({
@@ -193,9 +188,9 @@ export class Conversation {
         next: (answer) => {
           this.orderFileState.set({
             ...orderFileState,
-            earlierQuestions: [...earlierQuestions, question],
+            questionsWithAnswers: [...questionsWithAnswers, toQuestionWithAnswer(question, answer)],
           });
-          this.questionState.set({ status: 'answered', question, answer });
+          this.questionState.set({ status: 'none' });
         },
         // The error interceptor logs the error.
         error: (error: unknown) => this.questionState.set(toFailedQuestionState(error)),
@@ -218,6 +213,19 @@ export class Conversation {
 
 function isCsvFile(file: File): boolean {
   return file.name.toLowerCase().endsWith('.csv');
+}
+
+function toQuestionWithAnswer(question: string, answer: Answer): QuestionWithAnswer {
+  if (answer.status === 'unsupported') {
+    return { status: 'unsupported', question, unsupportedQuestion: answer };
+  }
+
+  const deliveredOrderCount = answer.groups.reduce(
+    (deliveredOrderSum, group) => deliveredOrderSum + group.deliveredCount,
+    0,
+  );
+
+  return { status: 'answered', question, answeredQuestion: answer, deliveredOrderCount };
 }
 
 function toOrderFileTable(orderFileText: string): OrderFileTable {

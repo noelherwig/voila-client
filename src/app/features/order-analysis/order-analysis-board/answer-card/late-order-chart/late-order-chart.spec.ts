@@ -53,14 +53,6 @@ describe('LateOrderChart', () => {
     });
   });
 
-  describe('Summary', () => {
-    it('should link the chart to the element with its description', async () => {
-      await renderChart({ descriptionId: 'answer-card-summary' });
-
-      expect(screen.getByRole('figure')).toHaveAttribute('aria-describedby', 'answer-card-summary');
-    });
-  });
-
   describe('Answer bars', () => {
     it('should highlight the bar of the answer group', async () => {
       await renderChart();
@@ -337,7 +329,6 @@ describe('LateOrderChart', () => {
 async function renderChart(
   inputs: {
     caption?: string;
-    descriptionId?: string;
     groups?: Group[];
     metric?: Metric;
     groupColumnHeader?: string;
@@ -347,7 +338,6 @@ async function renderChart(
   await render(LateOrderChart, {
     inputs: {
       caption: inputs.caption ?? 'Aantal te late orders per vestiging',
-      descriptionId: inputs.descriptionId ?? 'answer-card-summary',
       groups: inputs.groups ?? BRANCH_GROUPS,
       metric: inputs.metric ?? 'late_count',
       groupColumnHeader: inputs.groupColumnHeader ?? 'Vestiging',

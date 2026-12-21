@@ -56,10 +56,11 @@ UI. Use one word for each meaning.
 | -------------------- | -------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
 | question             | vraag                | The text that the user types in Dutch.                                                                                              |
 | follow-up question   | vervolgvraag         | A question about the same order file, after an earlier question.                                                                    |
+| example question     | Probeer bijvoorbeeld | A question that the app suggests before the first answer. One click asks it.                                                        |
 | earlier questions    | eerdere vragen       | The questions before the current question, about the same order file.                                                               |
 | conversation         | gesprek              | The order file and all questions and answers about it. A new file starts a new one.                                                 |
 | answer               | antwoord             | The reply of the server to a question: answered or unsupported.                                                                     |
-| answer card          | —                    | The card of an answered question: the question, the choice of the agent, the summary, the chart and the explanation.                |
+| answer card          | —                    | An answered question: the question as a quote, and a card with the choice of the agent, the summary, the chart and the explanation. |
 | choice of the agent  | AI-assistent koos    | The metric and the grouping that the agent chose for a question.                                                                    |
 | summary              | —                    | One Dutch sentence of the server with the answer, for example "Zwolle heeft het hoogste percentage te laat: 40% (4 van 10 orders)." |
 | answer group         | —                    | A group that answers the question: the highest or the lowest group. A tie has more than one. The API field is `isAnswer`.           |

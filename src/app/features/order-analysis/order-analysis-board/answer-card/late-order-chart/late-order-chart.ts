@@ -69,7 +69,6 @@ interface PlacedChartRow extends ChartRow {
 })
 export class LateOrderChart {
   readonly caption = input.required<string>();
-  readonly descriptionId = input.required<string>();
   readonly groups = input.required<Group[]>();
   readonly metric = input.required<Metric>();
   readonly groupColumnHeader = input.required<string>();

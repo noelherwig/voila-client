@@ -2,7 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { ApplicationRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Subject } from 'rxjs';
-import { Conversation } from './conversation';
+import { Conversation, type QuestionWithAnswer } from './conversation';
 import {
   type Answer,
   type AnsweredQuestion,
@@ -31,6 +31,22 @@ const LATE_ORDERS_PER_BRANCH: AnsweredQuestion = {
   explanation:
     'Per vestiging is het aantal te late orders geteld. Een order is te laat als de werkelijke leverdatum na de beloofde leverdatum ligt.',
 };
+
+const LATE_PERCENTAGE_PER_CARRIER: AnsweredQuestion = {
+  status: 'answered',
+  metric: 'late_percentage',
+  groupBy: 'vervoerder',
+  groups: [
+    { name: 'PakketPlus', lateCount: 6, deliveredCount: 30, latePercentage: 20, isAnswer: true },
+    { name: 'BoxKoerier', lateCount: 2, deliveredCount: 20, latePercentage: 10, isAnswer: false },
+  ],
+  openOrderCount: 12,
+  summary: 'PakketPlus heeft het hoogste percentage te late orders: 20%.',
+  explanation:
+    'Per vervoerder is het percentage te late orders berekend. Alleen geleverde orders tellen mee.',
+};
+
+const REVENUE_QUESTION_TEXT = 'Welke vestiging heeft de meeste omzet?';
 
 const REVENUE_QUESTION: UnsupportedQuestion = {
   status: 'unsupported',
@@ -288,10 +304,10 @@ describe('Conversation', () => {
   });
 
   describe('Question', () => {
-    it('should have no answer at the start', () => {
+    it('should have no questions with answers at the start', () => {
       const { conversation } = createConversation();
 
-      expect(conversation.answeredQuestion()).toBeNull();
+      expect(conversation.questionsWithAnswers()).toEqual([]);
     });
 
     it('should send the text of the order file and the question to the server', async () => {
@@ -308,7 +324,7 @@ describe('Conversation', () => {
       });
     });
 
-    it('should keep the answer of the server with the groups in the server order', async () => {
+    it('should keep the question with its answer and the groups in the server order', async () => {
       const { conversation, pendingAnswers } = createConversation();
       conversation.selectOrderFile(createFile('orders.csv'));
       conversation.askQuestion(QUESTION);
@@ -316,31 +332,37 @@ describe('Conversation', () => {
 
       pendingAnswers[0]?.next(LATE_ORDERS_PER_BRANCH);
 
-      expect(conversation.answeredQuestion()).toEqual(LATE_ORDERS_PER_BRANCH);
+      expect(conversation.questionsWithAnswers()).toEqual([
+        {
+          status: 'answered',
+          question: QUESTION,
+          answeredQuestion: LATE_ORDERS_PER_BRANCH,
+          deliveredOrderCount: 100,
+        },
+      ]);
     });
 
-    it('should keep the question with its answer', async () => {
-      const { conversation, pendingAnswers } = createConversation();
-      conversation.selectOrderFile(createFile('orders.csv'));
-      conversation.askQuestion(QUESTION);
-      await waitForFileRead();
-
-      pendingAnswers[0]?.next(LATE_ORDERS_PER_BRANCH);
-
-      expect(conversation.questionWithAnswer()).toEqual({
-        question: QUESTION,
-        answeredQuestion: LATE_ORDERS_PER_BRANCH,
-      });
-    });
-
-    it('should hide the earlier answer while it asks a new question', async () => {
+    it('should keep the earlier answers while it asks a new question', async () => {
       const { conversation, pendingAnswers } = await createAnsweredConversation();
 
-      conversation.askQuestion(QUESTION);
+      conversation.askQuestion(FOLLOW_UP_QUESTION);
       await waitForFileRead();
 
       expect(pendingAnswers).toHaveLength(2);
-      expect(conversation.answeredQuestion()).toBeNull();
+      expect(toQuestions(conversation.questionsWithAnswers())).toEqual([QUESTION]);
+    });
+
+    it('should add a new answer after the earlier answers', async () => {
+      const { conversation, pendingAnswers } = await createAnsweredConversation();
+      conversation.askQuestion(FOLLOW_UP_QUESTION);
+      await waitForFileRead();
+
+      pendingAnswers[1]?.next(LATE_PERCENTAGE_PER_CARRIER);
+
+      expect(toQuestions(conversation.questionsWithAnswers())).toEqual([
+        QUESTION,
+        FOLLOW_UP_QUESTION,
+      ]);
     });
 
     it('should read the order file one time for the orders and each question', async () => {
@@ -360,7 +382,7 @@ describe('Conversation', () => {
       expect(pendingAnswers).toHaveLength(2);
     });
 
-    it('should ignore the answer to an earlier question', async () => {
+    it('should ignore the answer to a question that a newer question replaces', async () => {
       const { conversation, pendingAnswers } = createConversation();
       conversation.selectOrderFile(createFile('orders.csv'));
       conversation.askQuestion('Eerste vraag?');
@@ -369,22 +391,21 @@ describe('Conversation', () => {
       await waitForFileRead();
 
       pendingAnswers[0]?.next(LATE_ORDERS_PER_BRANCH);
+      pendingAnswers[1]?.next(LATE_ORDERS_PER_BRANCH);
 
-      expect(conversation.answeredQuestion()).toBeNull();
+      expect(toQuestions(conversation.questionsWithAnswers())).toEqual([QUESTION]);
     });
   });
 
   describe('Delivered orders', () => {
-    it('should have no delivered orders before an answer', () => {
-      const { conversation } = createConversation();
+    it('should count the delivered orders of all groups in each answer', async () => {
+      const { conversation, pendingAnswers } = await createAnsweredConversation();
+      conversation.askQuestion(FOLLOW_UP_QUESTION);
+      await waitForFileRead();
 
-      expect(conversation.deliveredOrderCount()).toBe(0);
-    });
+      pendingAnswers[1]?.next(LATE_PERCENTAGE_PER_CARRIER);
 
-    it('should count the delivered orders of all groups in the answer', async () => {
-      const { conversation } = await createAnsweredConversation();
-
-      expect(conversation.deliveredOrderCount()).toBe(100);
+      expect(toDeliveredOrderCounts(conversation.questionsWithAnswers())).toEqual([100, 50]);
     });
   });
 
@@ -399,20 +420,28 @@ describe('Conversation', () => {
   });
 
   describe('New order file', () => {
-    it('should remove the answer when the user selects a new order file', async () => {
+    it('should remove the answers when the user selects a new order file', async () => {
       const { conversation } = await createAnsweredConversation();
 
       conversation.selectOrderFile(createFile('other-orders.csv'));
 
-      expect(conversation.answeredQuestion()).toBeNull();
+      expect(conversation.questionsWithAnswers()).toEqual([]);
     });
 
-    it('should remove the answer when the user removes the order file', async () => {
+    it('should remove the answers when the user removes the order file', async () => {
       const { conversation } = await createAnsweredConversation();
 
       conversation.removeOrderFile();
 
-      expect(conversation.answeredQuestion()).toBeNull();
+      expect(conversation.questionsWithAnswers()).toEqual([]);
+    });
+
+    it('should remove the answers when the service rejects a file', async () => {
+      const { conversation } = await createAnsweredConversation();
+
+      conversation.selectOrderFile(createFile('orders.xlsx'));
+
+      expect(conversation.questionsWithAnswers()).toEqual([]);
     });
 
     it('should ignore the answer to a question about an earlier order file', async () => {
@@ -424,18 +453,27 @@ describe('Conversation', () => {
 
       pendingAnswers[0]?.next(LATE_ORDERS_PER_BRANCH);
 
-      expect(conversation.answeredQuestion()).toBeNull();
+      expect(conversation.questionsWithAnswers()).toEqual([]);
     });
   });
 
   describe('Other answers', () => {
-    it('should show no answer after an error of the server', async () => {
+    it('should add no answer after an error of the server', async () => {
       const { conversation, pendingAnswers } = await createAskingConversation();
 
       pendingAnswers[0]?.error(new Error('The server failed.'));
 
-      expect(conversation.answeredQuestion()).toBeNull();
-      expect(conversation.unsupportedQuestion()).toBeNull();
+      expect(conversation.questionsWithAnswers()).toEqual([]);
+    });
+
+    it('should keep the earlier answers after an error of the server', async () => {
+      const { conversation, pendingAnswers } = await createAnsweredConversation();
+      conversation.askQuestion(FOLLOW_UP_QUESTION);
+      await waitForFileRead();
+
+      pendingAnswers[1]?.error(new Error('The server failed.'));
+
+      expect(toQuestions(conversation.questionsWithAnswers())).toEqual([QUESTION]);
     });
   });
 
@@ -522,7 +560,7 @@ describe('Conversation', () => {
       pendingAnswers[0]?.next(LATE_ORDERS_PER_BRANCH);
 
       expect(conversation.isAnswerSlow()).toBe(false);
-      expect(conversation.answeredQuestion()).toEqual(LATE_ORDERS_PER_BRANCH);
+      expect(toQuestions(conversation.questionsWithAnswers())).toEqual([QUESTION]);
     });
 
     it('should keep the answer when it arrives before 5 seconds', async () => {
@@ -535,7 +573,7 @@ describe('Conversation', () => {
       await vi.advanceTimersByTimeAsync(5000);
 
       expect(conversation.isAnswerSlow()).toBe(false);
-      expect(conversation.answeredQuestion()).toEqual(LATE_ORDERS_PER_BRANCH);
+      expect(toQuestions(conversation.questionsWithAnswers())).toEqual([QUESTION]);
     });
 
     it('should start the 5 seconds again for a new question', async () => {
@@ -646,45 +684,34 @@ describe('Conversation', () => {
   });
 
   describe('Unsupported question', () => {
-    it('should have no unsupported answer at the start', () => {
-      const { conversation } = createConversation();
-
-      expect(conversation.unsupportedQuestion()).toBeNull();
-    });
-
-    it('should keep the unsupported answer of the server without an answered question', async () => {
+    it('should keep the question with its unsupported answer', async () => {
       const { conversation, pendingAnswers } = createConversation();
       conversation.selectOrderFile(createFile('orders.csv'));
-      conversation.askQuestion('Welke vestiging heeft de meeste omzet?');
+      conversation.askQuestion(REVENUE_QUESTION_TEXT);
       await waitForFileRead();
 
       pendingAnswers[0]?.next(REVENUE_QUESTION);
 
-      expect(conversation.unsupportedQuestion()).toEqual(REVENUE_QUESTION);
-      expect(conversation.answeredQuestion()).toBeNull();
+      expect(conversation.questionsWithAnswers()).toEqual([
+        {
+          status: 'unsupported',
+          question: REVENUE_QUESTION_TEXT,
+          unsupportedQuestion: REVENUE_QUESTION,
+        },
+      ]);
     });
 
-    it('should show no unsupported answer for an answered question', async () => {
-      const { conversation } = await createAnsweredConversation();
-
-      expect(conversation.unsupportedQuestion()).toBeNull();
-    });
-
-    it('should hide the unsupported answer while it asks a new question', async () => {
-      const { conversation } = await createUnsupportedConversation();
-
-      conversation.askQuestion(QUESTION);
+    it('should keep an unsupported answer after an answered question', async () => {
+      const { conversation, pendingAnswers } = await createAnsweredConversation();
+      conversation.askQuestion(REVENUE_QUESTION_TEXT);
       await waitForFileRead();
 
-      expect(conversation.unsupportedQuestion()).toBeNull();
-    });
+      pendingAnswers[1]?.next(REVENUE_QUESTION);
 
-    it('should remove the unsupported answer when the user selects a new order file', async () => {
-      const { conversation } = await createUnsupportedConversation();
-
-      conversation.selectOrderFile(createFile('other-orders.csv'));
-
-      expect(conversation.unsupportedQuestion()).toBeNull();
+      expect(toQuestions(conversation.questionsWithAnswers())).toEqual([
+        QUESTION,
+        REVENUE_QUESTION_TEXT,
+      ]);
     });
   });
 
@@ -692,14 +719,12 @@ describe('Conversation', () => {
     it('should have no earlier questions at the start', () => {
       const { conversation } = createConversation();
 
-      expect(conversation.earlierQuestions()).toEqual([]);
       expect(conversation.hasEarlierQuestions()).toBe(false);
     });
 
     it('should keep a question as an earlier question after its answer', async () => {
       const { conversation } = await createAnsweredConversation();
 
-      expect(conversation.earlierQuestions()).toEqual([QUESTION]);
       expect(conversation.hasEarlierQuestions()).toBe(true);
     });
 
@@ -720,7 +745,7 @@ describe('Conversation', () => {
       const { conversation, askSpy, pendingAnswers } = await createAnsweredConversation();
       conversation.askQuestion(FOLLOW_UP_QUESTION);
       await waitForFileRead();
-      pendingAnswers[1]?.next(LATE_ORDERS_PER_BRANCH);
+      pendingAnswers[1]?.next(LATE_PERCENTAGE_PER_CARRIER);
 
       conversation.askQuestion('En per vervoerder?');
       await waitForFileRead();
@@ -728,67 +753,53 @@ describe('Conversation', () => {
       expect(askSpy).toHaveBeenLastCalledWith(
         expect.objectContaining({ earlierQuestions: [QUESTION, FOLLOW_UP_QUESTION] }),
       );
-      expect(conversation.earlierQuestions()).toEqual([QUESTION, FOLLOW_UP_QUESTION]);
     });
 
-    it('should keep a question with an unsupported answer as an earlier question', async () => {
-      const { conversation, pendingAnswers } = createConversation();
-      conversation.selectOrderFile(createFile('orders.csv'));
-      conversation.askQuestion('Welke vestiging heeft de meeste omzet?');
-      await waitForFileRead();
+    it('should send a question with an unsupported answer as an earlier question', async () => {
+      const { conversation, askSpy } = await createUnsupportedConversation();
 
-      pendingAnswers[0]?.next(REVENUE_QUESTION);
-
-      expect(conversation.earlierQuestions()).toEqual(['Welke vestiging heeft de meeste omzet?']);
-    });
-
-    it('should not keep a question after an error of the server', async () => {
-      const { conversation, pendingAnswers } = createConversation();
-      conversation.selectOrderFile(createFile('orders.csv'));
       conversation.askQuestion(QUESTION);
       await waitForFileRead();
 
+      expect(askSpy).toHaveBeenLastCalledWith(
+        expect.objectContaining({ earlierQuestions: [REVENUE_QUESTION_TEXT] }),
+      );
+    });
+
+    it('should not send a question after an error of the server', async () => {
+      const { conversation, askSpy, pendingAnswers } = await createAskingConversation();
       pendingAnswers[0]?.error(new Error('The server failed.'));
 
-      expect(conversation.earlierQuestions()).toEqual([]);
-    });
-
-    it('should not keep a question that a newer question replaces', async () => {
-      const { conversation, pendingAnswers } = createConversation();
-      conversation.selectOrderFile(createFile('orders.csv'));
-      conversation.askQuestion('Eerste vraag?');
-      await waitForFileRead();
-      conversation.askQuestion(QUESTION);
+      conversation.askQuestion(FOLLOW_UP_QUESTION);
       await waitForFileRead();
 
-      pendingAnswers[0]?.next(LATE_ORDERS_PER_BRANCH);
-      pendingAnswers[1]?.next(LATE_ORDERS_PER_BRANCH);
-
-      expect(conversation.earlierQuestions()).toEqual([QUESTION]);
+      expect(askSpy).toHaveBeenLastCalledWith(expect.objectContaining({ earlierQuestions: [] }));
     });
 
-    it('should remove the earlier questions when the user selects a new order file', async () => {
+    it('should have no earlier questions after the user selects a new order file', async () => {
       const { conversation } = await createAnsweredConversation();
 
       conversation.selectOrderFile(createFile('other-orders.csv'));
 
-      expect(conversation.earlierQuestions()).toEqual([]);
+      expect(conversation.hasEarlierQuestions()).toBe(false);
+    });
+  });
+
+  describe('Newest question', () => {
+    it('should have no newest question at the start', () => {
+      const { conversation } = createConversation();
+
+      expect(conversation.newestQuestion()).toBeNull();
     });
 
-    it('should remove the earlier questions when the user removes the order file', async () => {
-      const { conversation } = await createAnsweredConversation();
+    it('should give the question of the newest answer', async () => {
+      const { conversation, pendingAnswers } = await createAnsweredConversation();
+      conversation.askQuestion(FOLLOW_UP_QUESTION);
+      await waitForFileRead();
 
-      conversation.removeOrderFile();
+      pendingAnswers[1]?.next(LATE_PERCENTAGE_PER_CARRIER);
 
-      expect(conversation.earlierQuestions()).toEqual([]);
-    });
-
-    it('should remove the earlier questions when the service rejects a file', async () => {
-      const { conversation } = await createAnsweredConversation();
-
-      conversation.selectOrderFile(createFile('orders.xlsx'));
-
-      expect(conversation.earlierQuestions()).toEqual([]);
+      expect(conversation.newestQuestion()).toBe(FOLLOW_UP_QUESTION);
     });
   });
 });
@@ -826,7 +837,7 @@ async function createAnsweredConversation() {
 async function createUnsupportedConversation() {
   const conversationParts = createConversation();
   conversationParts.conversation.selectOrderFile(createFile('orders.csv'));
-  conversationParts.conversation.askQuestion('Welke vestiging heeft de meeste omzet?');
+  conversationParts.conversation.askQuestion(REVENUE_QUESTION_TEXT);
   await waitForFileRead();
   conversationParts.pendingAnswers[0]?.next(REVENUE_QUESTION);
 
@@ -853,4 +864,14 @@ function createFile(fileName: string): File {
 
 function createOrderFile(orderFileText: string): File {
   return new File([orderFileText], 'orders.csv', { type: 'text/csv' });
+}
+
+function toQuestions(questionsWithAnswers: readonly QuestionWithAnswer[]): string[] {
+  return questionsWithAnswers.map((questionWithAnswer) => questionWithAnswer.question);
+}
+
+function toDeliveredOrderCounts(questionsWithAnswers: readonly QuestionWithAnswer[]): number[] {
+  return questionsWithAnswers.map((questionWithAnswer) =>
+    questionWithAnswer.status === 'answered' ? questionWithAnswer.deliveredOrderCount : 0,
+  );
 }

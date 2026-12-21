@@ -253,6 +253,8 @@ checks the other rules.
   error at two lines or less.
 - Write each error so that it tells the user what to do. The hint is not visible while the error
   shows.
+- A chat input has no hint and no error. Its send button stays disabled while the field is empty.
+  An example is `QuestionForm`.
 - The Spartan CLI generates the code in `libs/ui`. Change it only on purpose, and keep the Spartan
   conventions there.
 - Mark each change in `libs/ui` with a comment that links its ADR. Apply the change again after a

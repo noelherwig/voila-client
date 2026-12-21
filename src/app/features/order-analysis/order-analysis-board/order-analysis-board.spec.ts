@@ -41,6 +41,9 @@ const LATE_PERCENTAGE_PER_BRANCH: AnsweredQuestion = {
     'Per vestiging is het percentage te late orders berekend: de te late orders gedeeld door de geleverde orders van die vestiging. Een order is te laat als de werkelijke leverdatum na de beloofde leverdatum ligt.',
 };
 
+const FOLLOW_UP_QUESTION =
+  'En bij welke vestiging is het percentage te late leveringen het hoogst?';
+
 const REVENUE_QUESTION = 'Wat is de omzet per vestiging?';
 
 const MISSING_REVENUE: UnsupportedQuestion = {
@@ -54,7 +57,7 @@ describe('OrderAnalysisBoard', () => {
     it('should not show the question field before the user selects an order file', async () => {
       await renderBoard();
 
-      expect(screen.queryByLabelText('Typ je vraag')).not.toBeInTheDocument();
+      expect(screen.queryByLabelText('Stel een vraag over je orders')).not.toBeInTheDocument();
     });
 
     it('should show the question field after the user selects an order file', async () => {
@@ -63,7 +66,7 @@ describe('OrderAnalysisBoard', () => {
 
       await user.upload(getOrderFileInput(), createFile('orders.csv'));
 
-      expect(screen.getByLabelText('Typ je vraag')).toBeInTheDocument();
+      expect(screen.getByLabelText('Stel een vraag over je orders')).toBeInTheDocument();
     });
   });
 
@@ -72,7 +75,7 @@ describe('OrderAnalysisBoard', () => {
       const user = userEvent.setup();
       const { askSpy } = await renderBoard();
       await user.upload(getOrderFileInput(), createFile('orders.csv'));
-      await user.type(screen.getByLabelText('Typ je vraag'), QUESTION);
+      await user.type(screen.getByLabelText('Stel een vraag over je orders'), QUESTION);
 
       await user.click(screen.getByRole('button', { name: 'Vraag stellen' }));
       const chart = await screen.findByRole('figure', {
@@ -89,7 +92,7 @@ describe('OrderAnalysisBoard', () => {
         answer: LATE_PERCENTAGE_PER_BRANCH,
       });
       await user.upload(getOrderFileInput(), createFile('orders.csv'));
-      await user.type(screen.getByLabelText('Typ je vraag'), QUESTION);
+      await user.type(screen.getByLabelText('Stel een vraag over je orders'), QUESTION);
 
       await user.click(screen.getByRole('button', { name: 'Vraag stellen' }));
       const chart = await screen.findByRole('figure', {
@@ -103,7 +106,7 @@ describe('OrderAnalysisBoard', () => {
       const user = userEvent.setup();
       await renderBoard();
       await user.upload(getOrderFileInput(), createFile('orders.csv'));
-      await user.type(screen.getByLabelText('Typ je vraag'), QUESTION);
+      await user.type(screen.getByLabelText('Stel een vraag over je orders'), QUESTION);
 
       await user.click(screen.getByRole('button', { name: 'Vraag stellen' }));
       const answerCard = await screen.findByRole('region', { name: QUESTION });
@@ -115,7 +118,7 @@ describe('OrderAnalysisBoard', () => {
       const user = userEvent.setup();
       await renderBoard();
       await user.upload(getOrderFileInput(), createFile('orders.csv'));
-      await user.type(screen.getByLabelText('Typ je vraag'), QUESTION);
+      await user.type(screen.getByLabelText('Stel een vraag over je orders'), QUESTION);
 
       await user.click(screen.getByRole('button', { name: 'Vraag stellen' }));
       const answerCard = await screen.findByRole('region', { name: QUESTION });
@@ -131,7 +134,7 @@ describe('OrderAnalysisBoard', () => {
       const user = userEvent.setup();
       await renderBoard();
       await user.upload(getOrderFileInput(), createFile('orders.csv'));
-      await user.type(screen.getByLabelText('Typ je vraag'), QUESTION);
+      await user.type(screen.getByLabelText('Stel een vraag over je orders'), QUESTION);
 
       await user.click(screen.getByRole('button', { name: 'Vraag stellen' }));
       const answerCard = await screen.findByRole('region', { name: QUESTION });
@@ -145,12 +148,10 @@ describe('OrderAnalysisBoard', () => {
       const user = userEvent.setup();
       await renderBoard({ answer: MISSING_REVENUE });
       await user.upload(getOrderFileInput(), createFile('orders.csv'));
-      await user.type(screen.getByLabelText('Typ je vraag'), REVENUE_QUESTION);
+      await user.type(screen.getByLabelText('Stel een vraag over je orders'), REVENUE_QUESTION);
 
       await user.click(screen.getByRole('button', { name: 'Vraag stellen' }));
-      const unsupportedQuestion = await screen.findByRole('region', {
-        name: 'Niet te beantwoorden',
-      });
+      const unsupportedQuestion = await screen.findByRole('region', { name: REVENUE_QUESTION });
 
       expect(within(unsupportedQuestion).getByText('omzet per order')).toBeInTheDocument();
       expect(
@@ -172,7 +173,7 @@ describe('OrderAnalysisBoard', () => {
         ),
       });
       await user.upload(getOrderFileInput(), createFile('orders.csv'));
-      await user.type(screen.getByLabelText('Typ je vraag'), QUESTION);
+      await user.type(screen.getByLabelText('Stel een vraag over je orders'), QUESTION);
 
       await user.click(screen.getByRole('button', { name: 'Vraag stellen' }));
       const questionErrorMessage = await screen.findByRole('alert');
@@ -186,7 +187,7 @@ describe('OrderAnalysisBoard', () => {
       const user = userEvent.setup();
       await renderBoard({ serverAnswer: NEVER });
       await user.upload(getOrderFileInput(), createFile('orders.csv'));
-      await user.type(screen.getByLabelText('Typ je vraag'), QUESTION);
+      await user.type(screen.getByLabelText('Stel een vraag over je orders'), QUESTION);
 
       await user.click(screen.getByRole('button', { name: 'Vraag stellen' }));
 
@@ -214,7 +215,7 @@ describe('OrderAnalysisBoard', () => {
       const user = userEvent.setup({ advanceTimers: (delay) => vi.advanceTimersByTime(delay) });
       await renderBoard({ serverAnswer: NEVER });
       await user.upload(getOrderFileInput(), createFile('orders.csv'));
-      await user.type(screen.getByLabelText('Typ je vraag'), QUESTION);
+      await user.type(screen.getByLabelText('Stel een vraag over je orders'), QUESTION);
       await user.click(screen.getByRole('button', { name: 'Vraag stellen' }));
 
       await vi.advanceTimersByTimeAsync(5000);
@@ -292,43 +293,195 @@ describe('OrderAnalysisBoard', () => {
     });
   });
 
-  describe('Earlier questions', () => {
-    it('should show no earlier questions before the user asks a question', async () => {
-      await renderBoard();
+  describe('Conversation', () => {
+    it('should keep the first answer card after a follow-up question', async () => {
+      const user = userEvent.setup();
+      await renderBoard({ answers: [LATE_ORDERS_PER_BRANCH, LATE_PERCENTAGE_PER_BRANCH] });
+      await user.upload(getOrderFileInput(), createFile('orders.csv'));
+      await askQuestion(user, QUESTION);
+      await screen.findByRole('region', { name: QUESTION });
 
-      expect(screen.queryByRole('region', { name: 'Eerdere vragen' })).not.toBeInTheDocument();
+      await askQuestion(user, FOLLOW_UP_QUESTION);
+      const followUpAnswerCard = await screen.findByRole('region', { name: FOLLOW_UP_QUESTION });
+
+      expect(
+        within(screen.getByRole('region', { name: QUESTION })).getByRole('figure', {
+          name: 'Aantal te late orders per vestiging',
+        }),
+      ).toBeInTheDocument();
+      expect(
+        within(followUpAnswerCard).getByRole('figure', {
+          name: 'Percentage te late orders per vestiging',
+        }),
+      ).toBeInTheDocument();
     });
 
-    it('should show the question in the earlier questions after its answer', async () => {
+    it('should show no conversation before the first question', async () => {
+      const user = userEvent.setup();
+      await renderBoard();
+
+      await user.upload(getOrderFileInput(), createFile('orders.csv'));
+
+      expect(screen.queryByRole('list', { name: 'Gesprek' })).not.toBeInTheDocument();
+    });
+
+    it('should show the answer card as a step of the conversation', async () => {
+      const user = userEvent.setup();
+      await renderBoard({ answers: [LATE_ORDERS_PER_BRANCH] });
+      await user.upload(getOrderFileInput(), createFile('orders.csv'));
+
+      await askQuestion(user, QUESTION);
+      await screen.findByRole('region', { name: QUESTION });
+      const conversationList = screen.getByRole('list', { name: 'Gesprek' });
+
+      expect(within(conversationList).getByRole('region', { name: QUESTION })).toBeInTheDocument();
+    });
+
+    it('should show the question field under the conversation', async () => {
+      const user = userEvent.setup();
+      await renderBoard({ answers: [LATE_ORDERS_PER_BRANCH] });
+      await user.upload(getOrderFileInput(), createFile('orders.csv'));
+
+      await askQuestion(user, QUESTION);
+      await screen.findByRole('region', { name: QUESTION });
+      const conversationList = screen.getByRole('list', { name: 'Gesprek' });
+      const questionField = screen.getByRole('textbox', { name: 'Stel een vervolgvraag' });
+
+      expect(conversationList.compareDocumentPosition(questionField)).toBe(
+        Node.DOCUMENT_POSITION_FOLLOWING,
+      );
+    });
+
+    it('should show the newest answer card under the earlier answer card', async () => {
+      const user = userEvent.setup();
+      await renderBoard({ answers: [LATE_ORDERS_PER_BRANCH, LATE_PERCENTAGE_PER_BRANCH] });
+      await user.upload(getOrderFileInput(), createFile('orders.csv'));
+      await askQuestion(user, QUESTION);
+      const firstAnswerCard = await screen.findByRole('region', { name: QUESTION });
+
+      await askQuestion(user, FOLLOW_UP_QUESTION);
+      const followUpAnswerCard = await screen.findByRole('region', { name: FOLLOW_UP_QUESTION });
+
+      expect(firstAnswerCard.compareDocumentPosition(followUpAnswerCard)).toBe(
+        Node.DOCUMENT_POSITION_FOLLOWING,
+      );
+    });
+
+    it('should keep an unsupported question after an answered question', async () => {
+      const user = userEvent.setup();
+      await renderBoard({ answers: [LATE_ORDERS_PER_BRANCH, MISSING_REVENUE] });
+      await user.upload(getOrderFileInput(), createFile('orders.csv'));
+      await askQuestion(user, QUESTION);
+      await screen.findByRole('region', { name: QUESTION });
+
+      await askQuestion(user, REVENUE_QUESTION);
+      const unsupportedQuestion = await screen.findByRole('region', { name: REVENUE_QUESTION });
+
+      expect(within(unsupportedQuestion).getByText('Niet te beantwoorden')).toBeInTheDocument();
+      expect(screen.getByRole('region', { name: QUESTION })).toBeInTheDocument();
+    });
+
+    it('should ask for a follow-up question after the first answer', async () => {
       const user = userEvent.setup();
       await renderBoard();
       await user.upload(getOrderFileInput(), createFile('orders.csv'));
-      await user.type(screen.getByLabelText('Typ je vraag'), QUESTION);
 
-      await user.click(screen.getByRole('button', { name: 'Vraag stellen' }));
-      const earlierQuestions = await screen.findByRole('region', { name: 'Eerdere vragen' });
+      await askQuestion(user, QUESTION);
+      await screen.findByRole('region', { name: QUESTION });
 
-      expect(within(earlierQuestions).getByRole('listitem')).toHaveTextContent(QUESTION);
+      expect(screen.getByLabelText('Stel een vervolgvraag')).toBeInTheDocument();
     });
 
-    it('should hide the earlier questions after the user removes the order file', async () => {
+    it('should keep the earlier answer card after a question error', async () => {
+      const user = userEvent.setup();
+      await renderBoard({
+        serverAnswers: [
+          of(LATE_ORDERS_PER_BRANCH),
+          throwError(() => new HttpErrorResponse({ status: 0 })),
+        ],
+      });
+      await user.upload(getOrderFileInput(), createFile('orders.csv'));
+      await askQuestion(user, QUESTION);
+      await screen.findByRole('region', { name: QUESTION });
+
+      await askQuestion(user, FOLLOW_UP_QUESTION);
+      await screen.findByRole('alert');
+
+      expect(screen.getByRole('region', { name: QUESTION })).toBeInTheDocument();
+      expect(screen.queryByRole('region', { name: FOLLOW_UP_QUESTION })).not.toBeInTheDocument();
+    });
+
+    it('should remove the answer cards after the user removes the order file', async () => {
       const user = userEvent.setup();
       await renderBoard();
       await user.upload(getOrderFileInput(), createFile('orders.csv'));
-      await user.type(screen.getByLabelText('Typ je vraag'), QUESTION);
-      await user.click(screen.getByRole('button', { name: 'Vraag stellen' }));
-      await screen.findByRole('region', { name: 'Eerdere vragen' });
+      await askQuestion(user, QUESTION);
+      await screen.findByRole('region', { name: QUESTION });
 
       await user.click(screen.getByRole('button', { name: 'CSV-bestand verwijderen' }));
 
-      expect(screen.queryByRole('region', { name: 'Eerdere vragen' })).not.toBeInTheDocument();
+      expect(screen.queryByRole('region', { name: QUESTION })).not.toBeInTheDocument();
+    });
+  });
+
+  describe('New answer', () => {
+    it('should scroll to the new answer card', async () => {
+      const user = userEvent.setup();
+      const scrollIntoViewSpy = vi.spyOn(Element.prototype, 'scrollIntoView');
+      await renderBoard();
+      await user.upload(getOrderFileInput(), createFile('orders.csv'));
+
+      await askQuestion(user, QUESTION);
+      const answerCard = await screen.findByRole('region', { name: QUESTION });
+
+      expect(scrollIntoViewSpy).toHaveBeenCalledOnce();
+      expect(scrollIntoViewSpy.mock.contexts[0]).toContainElement(answerCard);
+    });
+
+    it('should not scroll when the user removes the order file', async () => {
+      const user = userEvent.setup();
+      const scrollIntoViewSpy = vi.spyOn(Element.prototype, 'scrollIntoView');
+      await renderBoard();
+      await user.upload(getOrderFileInput(), createFile('orders.csv'));
+      await askQuestion(user, QUESTION);
+      await screen.findByRole('region', { name: QUESTION });
+
+      await user.click(screen.getByRole('button', { name: 'CSV-bestand verwijderen' }));
+
+      expect(scrollIntoViewSpy).toHaveBeenCalledOnce();
+    });
+
+    it('should tell a screen reader that a new answer is available', async () => {
+      const user = userEvent.setup();
+      await renderBoard();
+      await user.upload(getOrderFileInput(), createFile('orders.csv'));
+
+      await askQuestion(user, QUESTION);
+      await screen.findByRole('region', { name: QUESTION });
+
+      expect(screen.getByRole('status')).toHaveTextContent(`Nieuw antwoord op: ${QUESTION}`);
+    });
+
+    it('should announce nothing before the first answer', async () => {
+      await renderBoard();
+
+      expect(screen.getByRole('status')).toHaveTextContent('');
     });
   });
 });
 
-async function renderBoard(options: { answer?: Answer; serverAnswer?: Observable<Answer> } = {}) {
+async function renderBoard(
+  options: {
+    answer?: Answer;
+    answers?: Answer[];
+    serverAnswer?: Observable<Answer>;
+    serverAnswers?: Observable<Answer>[];
+  } = {},
+) {
+  const serverAnswers = options.serverAnswers ?? options.answers?.map((answer) => of(answer)) ?? [];
   const askSpy = vi.fn<(askRequest: AskRequest) => Observable<Answer>>(
-    () => options.serverAnswer ?? of(options.answer ?? LATE_ORDERS_PER_BRANCH),
+    () =>
+      serverAnswers.shift() ?? options.serverAnswer ?? of(options.answer ?? LATE_ORDERS_PER_BRANCH),
   );
 
   await render(OrderAnalysisBoard, {
@@ -336,6 +489,15 @@ async function renderBoard(options: { answer?: Answer; serverAnswer?: Observable
   });
 
   return { askSpy };
+}
+
+async function askQuestion(user: ReturnType<typeof userEvent.setup>, question: string) {
+  const questionField = screen.getByRole('textbox', {
+    name: /^(Stel een vraag over je orders|Stel een vervolgvraag)$/,
+  });
+  await user.clear(questionField);
+  await user.type(questionField, question);
+  await user.click(screen.getByRole('button', { name: 'Vraag stellen' }));
 }
 
 function getOrderFileInput(): HTMLInputElement {

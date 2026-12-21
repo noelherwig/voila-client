@@ -1,9 +1,0 @@
-<section class="flex flex-col gap-3" aria-labelledby="earlier-questions-heading">
-  <h2 id="earlier-questions-heading" class="text-xl font-semibold">Eerdere vragen</h2>
-
-  <ol class="list-decimal pl-6">
-    @for (earlierQuestion of earlierQuestions(); track $index) {
-      <li>{{ earlierQuestion }}</li>
-    }
-  </ol>
-</section>

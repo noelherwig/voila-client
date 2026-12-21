@@ -1,51 +1,92 @@
-<section class="flex flex-col gap-4">
-  <h2 class="text-xl font-semibold">Vraag</h2>
+<form [formRoot]="questionForm" class="flex max-w-2xl flex-col gap-4">
+  <hlm-field>
+    <label hlmFieldLabel for="question-input" class="sr-only">
+      @if (hasEarlierQuestions()) {
+        Stel een vervolgvraag
+      } @else {
+        Stel een vraag over je orders
+      }
+    </label>
+    <hlm-input-group class="items-end rounded-2xl">
+      <textarea
+        hlmInputGroupTextarea
+        id="question-input"
+        [placeholder]="
+          hasEarlierQuestions() ? 'Stel een vervolgvraag' : 'Stel een vraag over je orders'
+        "
+        cdkTextareaAutosize
+        cdkAutosizeMinRows="1"
+        cdkAutosizeMaxRows="3"
+        class="mr-2 ml-4 box-content field-sizing-fixed min-h-0 min-w-0 px-0 py-3 md:leading-6"
+        [formField]="questionForm.question"
+        (keydown)="submitOnEnter($event)"
+      ></textarea>
+      <hlm-input-group-addon align="inline-end" class="gap-3 p-2 has-[>button]:me-0">
+        @if (isAsking()) {
+          <hlm-spinner aria-label="Antwoord laden" />
+        }
+        <button
+          hlmInputGroupButton
+          type="submit"
+          variant="default"
+          size="icon-sm"
+          class="rounded-full"
+          aria-label="Vraag stellen"
+          title="Vraag stellen"
+          [disabled]="!canAskQuestion()"
+        >
+          <ng-icon name="lucideArrowUp" aria-hidden="true" />
+        </button>
+      </hlm-input-group-addon>
+    </hlm-input-group>
+  </hlm-field>
 
-  <form [formRoot]="questionForm" class="flex max-w-2xl flex-col gap-4">
-    <hlm-field>
-      <label hlmFieldLabel for="question-input" class="sr-only">Typ je vraag</label>
-      <hlm-input-group class="rounded-2xl">
-        <textarea
-          hlmInputGroupTextarea
-          id="question-input"
-          placeholder="Stel een vraag over de te late orders…"
-          cdkTextareaAutosize
-          cdkAutosizeMinRows="2"
-          cdkAutosizeMaxRows="8"
-          class="px-4 pt-3"
-          [formField]="questionForm.question"
-          (keydown)="submitOnEnter($event)"
-        ></textarea>
-        <hlm-input-group-addon align="block-end" class="justify-end gap-3 px-3 pb-3">
-          @if (isAsking()) {
-            <hlm-spinner aria-label="Antwoord laden" />
-          }
+  @if (!hasEarlierQuestions()) {
+    <div class="flex flex-col gap-2">
+      <p id="example-questions-label" class="text-xs text-muted-foreground">
+        Probeer bijvoorbeeld:
+      </p>
+      <ul class="flex flex-wrap gap-2" aria-labelledby="example-questions-label">
+        <li>
           <button
-            hlmInputGroupButton
-            type="submit"
-            variant="default"
-            size="icon-sm"
-            class="rounded-full"
-            aria-label="Vraag stellen"
-            title="Vraag stellen"
+            hlmBtn
+            type="button"
+            variant="secondary"
+            size="sm"
+            class="h-auto gap-2 rounded-full px-3 py-1.5 text-start font-normal text-pretty whitespace-normal"
             [disabled]="isAsking()"
+            (click)="questionAsked.emit('Welke vestiging heeft de meeste orders te laat geleverd?')"
           >
-            <ng-icon name="lucideArrowUp" aria-hidden="true" />
+            <ng-icon name="lucideSparkles" aria-hidden="true" />
+            Welke vestiging heeft de meeste orders te laat geleverd?
           </button>
-        </hlm-input-group-addon>
-      </hlm-input-group>
-      <hlm-field-description>
-        Vraag naar de te late orders per vestiging of vervoerder. Enter verstuurt, Shift+Enter geeft
-        een nieuwe regel.
-      </hlm-field-description>
-      <hlm-field-error>Vul een vraag in.</hlm-field-error>
-    </hlm-field>
+        </li>
+        <li>
+          <button
+            hlmBtn
+            type="button"
+            variant="secondary"
+            size="sm"
+            class="h-auto gap-2 rounded-full px-3 py-1.5 text-start font-normal text-pretty whitespace-normal"
+            [disabled]="isAsking()"
+            (click)="
+              questionAsked.emit(
+                'Bij welke vestiging is het percentage te late leveringen het hoogst?'
+              )
+            "
+          >
+            <ng-icon name="lucideSparkles" aria-hidden="true" />
+            Bij welke vestiging is het percentage te late leveringen het hoogst?
+          </button>
+        </li>
+      </ul>
+    </div>
+  }
 
-    @if (isAnswerSlow()) {
-      <div hlmAlert>
-        <ng-icon name="lucideClock" aria-hidden="true" />
-        <p hlmAlertTitle>De server start op. Dit kan een minuut duren.</p>
-      </div>
-    }
-  </form>
-</section>
+  @if (isAnswerSlow()) {
+    <div hlmAlert>
+      <ng-icon name="lucideClock" aria-hidden="true" />
+      <p hlmAlertTitle>De server start op. Dit kan een minuut duren.</p>
+    </div>
+  }
+</form>

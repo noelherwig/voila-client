@@ -41,7 +41,7 @@ const LATE_PERCENTAGE_PER_CARRIER: AnsweredQuestion = {
 
 describe('AnswerCard', () => {
   describe('Heading', () => {
-    it('should show the question as the heading of the card', async () => {
+    it('should show the question as the heading above the card', async () => {
       await renderCard();
 
       expect(screen.getByRole('heading', { level: 2, name: QUESTION })).toBeInTheDocument();
@@ -72,14 +72,6 @@ describe('AnswerCard', () => {
       await renderCard();
 
       expect(screen.getByText(LATE_ORDERS_PER_BRANCH.summary)).toBeInTheDocument();
-    });
-
-    it('should describe the chart with the summary', async () => {
-      await renderCard();
-
-      expect(
-        screen.getByRole('figure', { description: LATE_ORDERS_PER_BRANCH.summary }),
-      ).toBeInTheDocument();
     });
   });
 
