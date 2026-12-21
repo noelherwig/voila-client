@@ -109,9 +109,10 @@ Feature: Order analysis
 
   Rule: Ask a question about an order file
     The app shows the question field only after the selection of an order file. Enter sends the
-    question, and Shift+Enter adds a new line. The app clears the field after each question. The app
-    sends the order file and the question to the server. The chart shows the late count of each
-    group, in the order of the server.
+    question, and Shift+Enter adds a new line. Before the first answer, the user can choose an
+    example question. The app clears the field after each question. The app sends the order file
+    and the question to the server. The chart shows the late count of each group, in the order of
+    the server.
 
     Scenario: Do not show the question field before an order file is selected
       Given I open the dashboard
@@ -150,6 +151,24 @@ Feature: Order analysis
       When I select the order file "orders.csv"
       And I type "Welke vestiging heeft de meeste orders te laat geleverd?" and press Enter
       Then the chart shows "Utrecht" with 9 late orders
+      And the page has no accessibility violations
+
+    Scenario: Ask an example question
+      Given I open the dashboard
+      And I logged in with the access code "obvious-fake-access-code"
+      And the server answers with the late orders per branch
+      When I select the order file "orders.csv"
+      And I choose "Welke vestiging heeft de meeste orders te laat geleverd?"
+      Then the chart shows "Utrecht" with 9 late orders
+      And the page has no accessibility violations
+
+    Scenario: Hide the example questions after the first answer
+      Given I open the dashboard
+      And I logged in with the access code "obvious-fake-access-code"
+      And the server answers with the late orders per branch
+      When I select the order file "orders.csv"
+      And I ask "Welke vestiging heeft de meeste orders te laat geleverd?"
+      Then I do not see the example questions
       And the page has no accessibility violations
 
     Scenario: Clear the question field after a question

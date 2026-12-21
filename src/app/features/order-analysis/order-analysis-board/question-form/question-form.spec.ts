@@ -1,9 +1,13 @@
-import { fireEvent, render, screen } from '@testing-library/angular';
+import { fireEvent, render, screen, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { QuestionForm } from './question-form';
 
 const QUESTION = 'Welke vestiging heeft de meeste orders te laat geleverd?';
 const SLOW_ANSWER_MESSAGE = 'De server start op. Dit kan een minuut duren.';
+const EXAMPLE_QUESTIONS = [
+  'Welke vestiging heeft de meeste orders te laat geleverd?',
+  'Bij welke vestiging is het percentage te late leveringen het hoogst?',
+];
 
 describe('QuestionForm', () => {
   describe('Question field', () => {
@@ -145,6 +149,54 @@ describe('QuestionForm', () => {
     });
   });
 
+  describe('Example questions', () => {
+    it('should show the example questions before the first answer', async () => {
+      await renderForm();
+
+      expect(getExampleQuestionNames()).toEqual(EXAMPLE_QUESTIONS);
+    });
+
+    it('should show the example questions under the question field', async () => {
+      await renderForm();
+
+      expect(
+        getQuestionField().compareDocumentPosition(
+          screen.getByRole('list', { name: 'Probeer bijvoorbeeld:' }),
+        ),
+      ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    });
+
+    it('should hide the example questions after the first answer', async () => {
+      await renderForm({ hasEarlierQuestions: true });
+
+      expect(screen.queryByRole('list', { name: 'Probeer bijvoorbeeld:' })).not.toBeInTheDocument();
+    });
+
+    it('should emit the example question about the late count', async () => {
+      const user = userEvent.setup();
+      const { questionAskedSpy } = await renderForm();
+
+      await user.click(screen.getByRole('button', { name: EXAMPLE_QUESTIONS[0] }));
+
+      expect(questionAskedSpy).toHaveBeenCalledWith(EXAMPLE_QUESTIONS[0]);
+    });
+
+    it('should emit the example question about the late percentage', async () => {
+      const user = userEvent.setup();
+      const { questionAskedSpy } = await renderForm();
+
+      await user.click(screen.getByRole('button', { name: EXAMPLE_QUESTIONS[1] }));
+
+      expect(questionAskedSpy).toHaveBeenCalledWith(EXAMPLE_QUESTIONS[1]);
+    });
+
+    it('should disable the example questions while a question waits', async () => {
+      await renderForm({ isAsking: true });
+
+      expect(screen.getByRole('button', { name: EXAMPLE_QUESTIONS[0] })).toBeDisabled();
+    });
+  });
+
   describe('Waiting for an answer', () => {
     it('should enable the button "Vraag stellen" while no question waits', async () => {
       const user = userEvent.setup();
@@ -199,6 +251,12 @@ async function renderForm(
   });
 
   return { questionAskedSpy };
+}
+
+function getExampleQuestionNames(): string[] {
+  return within(screen.getByRole('list', { name: 'Probeer bijvoorbeeld:' }))
+    .getAllByRole('button')
+    .map((exampleQuestionButton) => exampleQuestionButton.textContent.trim());
 }
 
 function getQuestionField(): HTMLTextAreaElement {

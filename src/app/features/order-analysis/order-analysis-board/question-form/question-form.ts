@@ -2,16 +2,18 @@ import { CdkTextareaAutosize } from '@angular/cdk/text-field';
 import { Component, computed, input, output, signal } from '@angular/core';
 import { form, FormField, FormRoot, submit } from '@angular/forms/signals';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideArrowUp, lucideClock } from '@ng-icons/lucide';
+import { lucideArrowUp, lucideClock, lucideSparkles } from '@ng-icons/lucide';
 import { HlmAlertImports } from '@spartan-ng/helm/alert';
+import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputGroupImports } from '@spartan-ng/helm/input-group';
 import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
 
 /**
  * Lets the user ask a question in Dutch about the order file, in a chat input. After the first
- * answer, it asks for a follow-up question. Enter sends the question, and Shift+Enter adds a new
- * line. After each question, it clears the field. The send button stays disabled while the field is
+ * answer, it asks for a follow-up question. Before the first answer, it shows example questions:
+ * one click asks an example question. Enter sends the question, and Shift+Enter adds a new line.
+ * After each question, it clears the field. The send button stays disabled while the field is
  * empty, as in other chat inputs, so the field needs no error message. While a question waits for
  * its answer, it also disables the send button and shows a spinner. For a slow answer, it tells the
  * user that the server can need a minute to start.
@@ -24,11 +26,12 @@ import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
     FormRoot,
     NgIcon,
     HlmAlertImports,
+    HlmButtonImports,
     HlmFieldImports,
     HlmInputGroupImports,
     HlmSpinnerImports,
   ],
-  providers: [provideIcons({ lucideArrowUp, lucideClock })],
+  providers: [provideIcons({ lucideArrowUp, lucideClock, lucideSparkles })],
   templateUrl: './question-form.html',
 })
 export class QuestionForm {

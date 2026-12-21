@@ -56,6 +56,7 @@ UI. Use one word for each meaning.
 | -------------------- | -------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
 | question             | vraag                | The text that the user types in Dutch.                                                                                              |
 | follow-up question   | vervolgvraag         | A question about the same order file, after an earlier question.                                                                    |
+| example question     | Probeer bijvoorbeeld | A question that the app suggests before the first answer. One click asks it.                                                        |
 | earlier questions    | eerdere vragen       | The questions before the current question, about the same order file.                                                               |
 | conversation         | gesprek              | The order file and all questions and answers about it. A new file starts a new one.                                                 |
 | answer               | antwoord             | The reply of the server to a question: answered or unsupported.                                                                     |

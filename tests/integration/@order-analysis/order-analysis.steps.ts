@@ -202,6 +202,10 @@ Then('the question field shows a new line after {string}', async ({ page }, ques
   await expect(getQuestionField(page)).toHaveValue(`${question}\n`);
 });
 
+Then('I do not see the example questions', async ({ page }) => {
+  await expect(page.getByRole('list', { name: 'Probeer bijvoorbeeld:' })).toBeHidden();
+});
+
 Then('the question field is empty', async ({ page }) => {
   await expect(getQuestionField(page)).toHaveValue('');
 });

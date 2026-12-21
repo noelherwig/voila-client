@@ -41,6 +41,48 @@
     </hlm-input-group>
   </hlm-field>
 
+  @if (!hasEarlierQuestions()) {
+    <div class="flex flex-col gap-2">
+      <p id="example-questions-label" class="text-xs text-muted-foreground">
+        Probeer bijvoorbeeld:
+      </p>
+      <ul class="flex flex-wrap gap-2" aria-labelledby="example-questions-label">
+        <li>
+          <button
+            hlmBtn
+            type="button"
+            variant="secondary"
+            size="sm"
+            class="h-auto gap-2 rounded-full px-3 py-1.5 text-start font-normal text-pretty whitespace-normal"
+            [disabled]="isAsking()"
+            (click)="questionAsked.emit('Welke vestiging heeft de meeste orders te laat geleverd?')"
+          >
+            <ng-icon name="lucideSparkles" aria-hidden="true" />
+            Welke vestiging heeft de meeste orders te laat geleverd?
+          </button>
+        </li>
+        <li>
+          <button
+            hlmBtn
+            type="button"
+            variant="secondary"
+            size="sm"
+            class="h-auto gap-2 rounded-full px-3 py-1.5 text-start font-normal text-pretty whitespace-normal"
+            [disabled]="isAsking()"
+            (click)="
+              questionAsked.emit(
+                'Bij welke vestiging is het percentage te late leveringen het hoogst?'
+              )
+            "
+          >
+            <ng-icon name="lucideSparkles" aria-hidden="true" />
+            Bij welke vestiging is het percentage te late leveringen het hoogst?
+          </button>
+        </li>
+      </ul>
+    </div>
+  }
+
   @if (isAnswerSlow()) {
     <div hlmAlert>
       <ng-icon name="lucideClock" aria-hidden="true" />
