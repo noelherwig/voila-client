@@ -127,8 +127,12 @@ export class Conversation {
       : NO_QUESTIONS_WITH_ANSWERS;
   });
 
-  readonly hasEarlierQuestions = computed(() => this.questionsWithAnswers().length > 0);
-  readonly newestQuestion = computed(() => this.questionsWithAnswers().at(-1)?.question ?? null);
+  readonly earlierQuestions = computed(() =>
+    this.questionsWithAnswers().map((questionWithAnswer) => questionWithAnswer.question),
+  );
+
+  readonly hasEarlierQuestions = computed(() => this.earlierQuestions().length > 0);
+  readonly newestQuestion = computed(() => this.earlierQuestions().at(-1) ?? null);
   readonly isOrderFileRejected = computed(() => this.orderFileState().status === 'rejected');
   readonly isAsking = computed(() => this.questionState().status === 'asking');
 
@@ -189,9 +193,7 @@ export class Conversation {
     }
 
     const { questionsWithAnswers } = orderFileState;
-    const earlierQuestions = questionsWithAnswers.map(
-      (questionWithAnswer) => questionWithAnswer.question,
-    );
+    const earlierQuestions = this.earlierQuestions();
     this.questionState.set({ status: 'asking', isAnswerSlow: false });
     this.questionRequest = from(orderFileState.orderFileText)
       .pipe(

@@ -44,10 +44,12 @@
                 />
               }
               @default {
-                <app-missing-data-explanation
+                <app-unsupported-question-card
                   [question]="questionWithAnswer.question"
                   [missingData]="questionWithAnswer.unsupportedQuestion.missingData"
-                  [explanation]="questionWithAnswer.unsupportedQuestion.explanation"
+                  [hasExampleQuestions]="$last"
+                  [isAsking]="conversation.isAsking()"
+                  (questionAsked)="conversation.askQuestion($event)"
                 />
               }
             }
@@ -83,7 +85,7 @@
         }
 
         <app-question-form
-          [hasEarlierQuestions]="conversation.hasEarlierQuestions()"
+          [earlierQuestions]="conversation.earlierQuestions()"
           [isAsking]="conversation.isAsking()"
           [isAnswerSlow]="conversation.isAnswerSlow()"
           (questionAsked)="conversation.askQuestion($event)"

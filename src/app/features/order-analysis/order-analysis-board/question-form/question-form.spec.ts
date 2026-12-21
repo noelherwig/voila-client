@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { QuestionForm } from './question-form';
 
 const QUESTION = 'Welke vestiging heeft de meeste orders te laat geleverd?';
+const FOLLOW_UP_QUESTION = 'En bij welke vervoerder?';
 const SLOW_ANSWER_MESSAGE = 'De server start op. Dit kan een minuut duren.';
 const EXAMPLE_QUESTIONS = [
   'Welke vestiging heeft de meeste orders te laat geleverd?',
@@ -21,7 +22,7 @@ describe('QuestionForm', () => {
     });
 
     it('should ask for a follow-up question after the first answer', async () => {
-      await renderForm({ hasEarlierQuestions: true });
+      await renderForm({ earlierQuestions: [QUESTION] });
 
       expect(screen.getByLabelText('Stel een vervolgvraag')).toHaveAttribute(
         'placeholder',
@@ -57,14 +58,46 @@ describe('QuestionForm', () => {
       expect(questionAskedSpy).toHaveBeenCalledWith(QUESTION);
     });
 
-    it('should clear the field after the user asks the question', async () => {
+    it('should keep the question in the field after the user asks it', async () => {
       const user = userEvent.setup();
       await renderForm();
       await user.type(getQuestionField(), QUESTION);
 
       await user.click(screen.getByRole('button', { name: 'Vraag stellen' }));
 
+      expect(getQuestionField()).toHaveValue(QUESTION);
+    });
+  });
+
+  describe('New answer', () => {
+    it('should clear the field after the answer to the question', async () => {
+      const user = userEvent.setup();
+      const { rerender } = await renderForm();
+      await user.type(getQuestionField(), `  ${QUESTION}  `);
+
+      await rerender({ inputs: { earlierQuestions: [QUESTION] }, partialUpdate: true });
+
       expect(getQuestionField()).toHaveValue('');
+    });
+
+    it('should clear the field after a second answer to the same question', async () => {
+      const user = userEvent.setup();
+      const { rerender } = await renderForm({ earlierQuestions: [QUESTION] });
+      await user.type(getQuestionField(), QUESTION);
+
+      await rerender({ inputs: { earlierQuestions: [QUESTION, QUESTION] }, partialUpdate: true });
+
+      expect(getQuestionField()).toHaveValue('');
+    });
+
+    it('should keep a typed question after the answer to an example question', async () => {
+      const user = userEvent.setup();
+      const { rerender } = await renderForm();
+      await user.type(getQuestionField(), FOLLOW_UP_QUESTION);
+
+      await rerender({ inputs: { earlierQuestions: [QUESTION] }, partialUpdate: true });
+
+      expect(getQuestionField()).toHaveValue(FOLLOW_UP_QUESTION);
     });
   });
 
@@ -77,7 +110,7 @@ describe('QuestionForm', () => {
       await user.keyboard('{Enter}');
 
       expect(questionAskedSpy).toHaveBeenCalledWith(QUESTION);
-      expect(getQuestionField()).toHaveValue('');
+      expect(getQuestionField()).toHaveValue(QUESTION);
     });
 
     it('should add a new line and emit nothing when the user presses Shift+Enter', async () => {
@@ -103,8 +136,9 @@ describe('QuestionForm', () => {
 
     it('should emit nothing when the user presses Enter while a question waits', async () => {
       const user = userEvent.setup();
-      const { questionAskedSpy } = await renderForm({ isAsking: true });
+      const { questionAskedSpy, rerender } = await renderForm();
       await user.type(getQuestionField(), QUESTION);
+      await rerender({ inputs: { isAsking: true }, partialUpdate: true });
 
       await user.keyboard('{Enter}');
 
@@ -167,7 +201,7 @@ describe('QuestionForm', () => {
     });
 
     it('should hide the example questions after the first answer', async () => {
-      await renderForm({ hasEarlierQuestions: true });
+      await renderForm({ earlierQuestions: [QUESTION] });
 
       expect(screen.queryByRole('list', { name: 'Probeer bijvoorbeeld:' })).not.toBeInTheDocument();
     });
@@ -209,9 +243,36 @@ describe('QuestionForm', () => {
     });
 
     it('should disable the button "Vraag stellen" while a question waits', async () => {
-      await renderForm({ isAsking: true });
+      const user = userEvent.setup();
+      const { rerender } = await renderForm();
+      await user.type(getQuestionField(), QUESTION);
+
+      await rerender({ inputs: { isAsking: true }, partialUpdate: true });
 
       expect(screen.getByRole('button', { name: 'Vraag stellen' })).toBeDisabled();
+    });
+
+    it('should not let the user change the question while it waits', async () => {
+      const user = userEvent.setup();
+      const { rerender } = await renderForm();
+      await user.type(getQuestionField(), QUESTION);
+      await rerender({ inputs: { isAsking: true }, partialUpdate: true });
+
+      await user.type(getQuestionField(), ' En nu?');
+
+      expect(getQuestionField()).toHaveValue(QUESTION);
+    });
+
+    it('should let the user change the question again when no question waits', async () => {
+      const user = userEvent.setup();
+      const { rerender } = await renderForm();
+      await user.type(getQuestionField(), QUESTION);
+      await rerender({ inputs: { isAsking: true }, partialUpdate: true });
+
+      await rerender({ inputs: { isAsking: false }, partialUpdate: true });
+      await user.type(getQuestionField(), ' En nu?');
+
+      expect(getQuestionField()).toHaveValue(`${QUESTION} En nu?`);
     });
 
     it('should show that the answer loads while a question waits', async () => {
@@ -237,20 +298,20 @@ describe('QuestionForm', () => {
 });
 
 async function renderForm(
-  inputs: { hasEarlierQuestions?: boolean; isAsking?: boolean; isAnswerSlow?: boolean } = {},
+  inputs: { earlierQuestions?: string[]; isAsking?: boolean; isAnswerSlow?: boolean } = {},
 ) {
   const questionAskedSpy = vi.fn();
 
-  await render(QuestionForm, {
+  const { rerender } = await render(QuestionForm, {
     inputs: {
-      hasEarlierQuestions: inputs.hasEarlierQuestions ?? false,
+      earlierQuestions: inputs.earlierQuestions ?? [],
       isAsking: inputs.isAsking ?? false,
       isAnswerSlow: inputs.isAnswerSlow ?? false,
     },
     on: { questionAsked: questionAskedSpy },
   });
 
-  return { questionAskedSpy };
+  return { questionAskedSpy, rerender };
 }
 
 function getExampleQuestionNames(): string[] {
@@ -260,5 +321,5 @@ function getExampleQuestionNames(): string[] {
 }
 
 function getQuestionField(): HTMLTextAreaElement {
-  return screen.getByLabelText('Stel een vraag over je orders');
+  return screen.getByRole('textbox');
 }
