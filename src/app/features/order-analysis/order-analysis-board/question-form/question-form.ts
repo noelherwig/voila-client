@@ -2,22 +2,20 @@ import { CdkTextareaAutosize } from '@angular/cdk/text-field';
 import { Component, computed, input, linkedSignal, output } from '@angular/core';
 import { form, FormField, FormRoot, readonly, submit } from '@angular/forms/signals';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideArrowUp, lucideClock, lucideSparkles } from '@ng-icons/lucide';
-import { HlmAlertImports } from '@spartan-ng/helm/alert';
+import { lucideArrowUp, lucideSparkles } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputGroupImports } from '@spartan-ng/helm/input-group';
-import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
+import { type FailedQuestion } from '../../conversation';
 
 /**
  * Lets the user ask a question in Dutch about the order file, in a chat input. After the first
  * answer, it asks for a follow-up question. Before the first answer, it shows example questions:
  * one click asks an example question. Enter sends the question, and Shift+Enter adds a new line.
- * The question stays in the field until its answer shows, so the user can send it again after an
- * error. The send button stays disabled while the field is empty, as in other chat inputs, so the
- * field needs no error message. While a question waits for its answer, the user cannot change or
- * send the question, and a spinner shows. For a slow answer, it tells the user that the server can
- * need a minute to start.
+ * The field clears when the user sends the question. A failed question comes back in the field, so
+ * the user can send it again. The send button stays disabled while the field is empty, as in other
+ * chat inputs, so the field needs no error message. While a question waits for its answer, the user
+ * cannot type or send a new question.
  */
 @Component({
   selector: 'app-question-form',
@@ -26,31 +24,41 @@ import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
     FormField,
     FormRoot,
     NgIcon,
-    HlmAlertImports,
     HlmButtonImports,
     HlmFieldImports,
     HlmInputGroupImports,
-    HlmSpinnerImports,
   ],
-  providers: [provideIcons({ lucideArrowUp, lucideClock, lucideSparkles })],
+  providers: [provideIcons({ lucideArrowUp, lucideSparkles })],
   templateUrl: './question-form.html',
 })
 export class QuestionForm {
-  readonly earlierQuestions = input.required<readonly string[]>();
-  readonly isAsking = input.required<boolean>();
-  readonly isAnswerSlow = input.required<boolean>();
+  readonly hasEarlierQuestions = input.required<boolean>();
+  readonly waitingQuestion = input.required<string | null>();
+  readonly failedQuestion = input.required<FailedQuestion | null>();
 
   readonly questionAsked = output<string>();
 
-  // Each answer adds an earlier question. The field then clears, but it keeps a typed question when
-  // the answer belongs to an example question.
-  private readonly questionModel = linkedSignal<readonly string[], { question: string }>({
-    source: this.earlierQuestions,
-    computation: (earlierQuestions, previousModel) =>
-      previousModel && previousModel.value.question.trim() !== earlierQuestions.at(-1)
-        ? previousModel.value
-        : { question: '' },
+  // An example question can also wait or fail. The field then keeps a different typed question.
+  private readonly questionModel = linkedSignal<
+    { waitingQuestion: string | null; failedQuestion: FailedQuestion | null },
+    { question: string }
+  >({
+    source: () => ({
+      waitingQuestion: this.waitingQuestion(),
+      failedQuestion: this.failedQuestion(),
+    }),
+    computation: ({ waitingQuestion, failedQuestion }, previousModel) => {
+      const typedQuestion = previousModel?.value.question ?? '';
+
+      if (failedQuestion && typedQuestion.trim() === '') {
+        return { question: failedQuestion.question };
+      }
+
+      return { question: typedQuestion.trim() === waitingQuestion ? '' : typedQuestion };
+    },
   });
+
+  protected readonly isAsking = computed(() => this.waitingQuestion() !== null);
 
   protected readonly questionForm = form(
     this.questionModel,
@@ -61,13 +69,12 @@ export class QuestionForm {
       submission: {
         action: (questionTree) => {
           this.questionAsked.emit(questionTree.question().value().trim());
+          this.questionModel.set({ question: '' });
           return Promise.resolve();
         },
       },
     },
   );
-
-  protected readonly hasEarlierQuestions = computed(() => this.earlierQuestions().length > 0);
 
   protected readonly canAskQuestion = computed(
     () => !this.isAsking() && this.questionModel().question.trim() !== '',

@@ -56,6 +56,26 @@
           </div>
         </li>
       }
+
+      @if (conversation.waitingQuestion(); as waitingQuestion) {
+        <li class="flex gap-4">
+          <div class="flex w-7 shrink-0 flex-col items-center" aria-hidden="true">
+            <span
+              class="flex size-7 items-center justify-center rounded-full border bg-background text-sm font-semibold"
+            >
+              {{ conversation.questionsWithAnswers().length + 1 }}
+            </span>
+            <span class="mt-1 w-0.5 flex-1 bg-border"></span>
+          </div>
+
+          <div #waitingQuestionStep class="min-w-0 flex-1 pb-8">
+            <app-waiting-question
+              [question]="waitingQuestion"
+              [isAnswerSlow]="conversation.isAnswerSlow()"
+            />
+          </div>
+        </li>
+      }
     </ol>
 
     <div
@@ -75,7 +95,7 @@
         <span
           class="flex size-7 items-center justify-center rounded-full border border-dashed bg-background text-sm font-semibold text-muted-foreground"
         >
-          {{ conversation.questionsWithAnswers().length + 1 }}
+          {{ questionFieldNumber() }}
         </span>
       </div>
 
@@ -85,9 +105,9 @@
         }
 
         <app-question-form
-          [earlierQuestions]="conversation.earlierQuestions()"
-          [isAsking]="conversation.isAsking()"
-          [isAnswerSlow]="conversation.isAnswerSlow()"
+          [hasEarlierQuestions]="conversation.hasEarlierQuestions()"
+          [waitingQuestion]="conversation.waitingQuestion()"
+          [failedQuestion]="conversation.failedQuestion()"
           (questionAsked)="conversation.askQuestion($event)"
         />
       </div>
@@ -101,8 +121,12 @@
   }
 
   <p role="status" class="sr-only">
-    @if (conversation.newestQuestion(); as newestQuestion) {
-      Nieuw antwoord op: {{ newestQuestion }}
+    @if (conversation.waitingQuestion(); as waitingQuestion) {
+      Wacht op antwoord op: {{ waitingQuestion }}
+    } @else if (!conversation.questionError()) {
+      @if (conversation.newestQuestion(); as newestQuestion) {
+        Nieuw antwoord op: {{ newestQuestion }}
+      }
     }
   </p>
 </div>

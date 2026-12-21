@@ -40,6 +40,8 @@ export default defineConfig({
   use: {
     baseURL: `http://localhost:${port.toString()}${basePath}`,
     trace: 'on-first-retry',
+    // axe measures the contrast of the page. A card that still fades in can fail that check.
+    reducedMotion: 'reduce',
   },
   projects: [
     { name: 'integration', testDir: integrationDir, use: { ...devices['Desktop Chrome'] } },
