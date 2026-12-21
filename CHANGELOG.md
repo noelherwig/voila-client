@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.0.0](https://github.com/noelherwig/voila-client/compare/v0.22.0...v1.0.0) (2026-12-21)
+
+
+### Documentation
+
+* add the architecture diagram and the README for reviewers ([f4b7df2](https://github.com/noelherwig/voila-client/commit/f4b7df294a69dcd93bac7a4aa0da0d770b5d3f7e))
+
 ## [0.22.0](https://github.com/noelherwig/voila-client/compare/v0.21.0...v0.22.0) (2026-12-21)
 
 
