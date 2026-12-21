@@ -75,16 +75,6 @@ A repeated mistake becomes a lint rule, a CI check or a rule in the documentatio
 gets the same feedback each time. [CONTRIBUTING.md](CONTRIBUTING.md#work-with-claude-code) describes
 the full workflow.
 
-### Another client tomorrow
-
-| The other client has                              | What changes                                                                                                                                                     |
-| ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| The same columns with other branches and carriers | Nothing. Try it with [other-client-orders.csv](demo/README.md#a-different-client).                                                                               |
-| Other column names                                | The server needs a list for each client that links their column names to the known columns.                                                                      |
-| Other questions, for example about revenue        | The server needs a new calculation with its own tests, and a new entry in the allowlist. The client needs the text and the number format of the new calculation. |
-
-The agent then still only chooses, and Django still checks each choice and calculates.
-
 ### In hindsight
 
 - **The polish of the UI.** I would spend less time on it. Most of the work after the first working
