@@ -43,10 +43,18 @@
                   [deliveredOrderCount]="questionWithAnswer.deliveredOrderCount"
                 />
               }
-              @default {
+              @case ('unsupported') {
                 <app-unsupported-question-card
                   [question]="questionWithAnswer.question"
                   [missingData]="questionWithAnswer.unsupportedQuestion.missingData"
+                  [hasExampleQuestions]="$last"
+                  [isAsking]="conversation.isAsking()"
+                  (questionAsked)="conversation.askQuestion($event)"
+                />
+              }
+              @default {
+                <app-help-card
+                  [question]="questionWithAnswer.question"
                   [hasExampleQuestions]="$last"
                   [isAsking]="conversation.isAsking()"
                   (questionAsked)="conversation.askQuestion($event)"

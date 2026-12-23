@@ -1,0 +1,113 @@
+@let exampleQuestions =
+  [
+    {
+      groupingIconName: 'lucideStore',
+      barWidthClasses: ['w-11/12', 'w-3/5', 'w-2/5'],
+      answerBarIndex: 0,
+      question: 'Welke vestiging heeft de meeste orders te laat geleverd?',
+      delayClass: 'delay-100',
+    },
+    {
+      groupingIconName: 'lucideStore',
+      barWidthClasses: ['w-10/12', 'w-1/2', 'w-1/3'],
+      answerBarIndex: 0,
+      question: 'Welke vestiging heeft het hoogste percentage te laat?',
+      delayClass: 'delay-200',
+    },
+    {
+      groupingIconName: 'lucideTruck',
+      barWidthClasses: ['w-4/5', 'w-3/5', 'w-1/2'],
+      answerBarIndex: 2,
+      question: 'Welke vervoerder heeft de minste te late orders?',
+      delayClass: 'delay-300',
+    },
+    {
+      groupingIconName: 'lucideTruck',
+      barWidthClasses: ['w-3/4', 'w-2/3', 'w-1/3'],
+      answerBarIndex: null,
+      question: 'Hoeveel procent levert elke vervoerder te laat?',
+      delayClass: 'delay-400',
+    },
+  ];
+
+<section class="flex flex-col gap-3" [attr.aria-label]="question()">
+  <h2 class="text-base leading-7 font-medium italic">
+    <span aria-hidden="true">“</span>{{ question() }}<span aria-hidden="true">”</span>
+  </h2>
+
+  <div
+    hlmCard
+    class="gap-0 py-0 motion-safe:animate-in motion-safe:duration-300 motion-safe:fade-in"
+  >
+    <div class="relative isolate overflow-hidden bg-banner text-banner-foreground">
+      <div
+        aria-hidden="true"
+        class="absolute inset-0 -z-10 bg-[repeating-conic-gradient(currentColor_0_25%,transparent_0_50%)] mask-l-from-10% mask-l-to-90% bg-size-[5rem_5rem] bg-right-top opacity-10"
+      ></div>
+      <div class="flex items-center justify-between gap-4 px-6 py-4 sm:gap-8">
+        <div class="flex flex-col gap-1.5">
+          <p class="text-xl leading-snug font-semibold tracking-tight text-balance">
+            Je kunt vragen stellen over te late leveringen.
+          </p>
+          <p class="text-sm text-pretty opacity-80">
+            Per vestiging of per vervoerder, als aantal of als percentage.
+          </p>
+        </div>
+        <ng-icon
+          name="lucideChessKnight"
+          strokeWidth="1.25"
+          aria-hidden="true"
+          class="shrink-0 text-5xl motion-safe:animate-in motion-safe:duration-700 motion-safe:ease-out motion-safe:fade-in motion-safe:slide-in-from-right-8 sm:text-7xl"
+        />
+      </div>
+    </div>
+
+    @if (hasExampleQuestions()) {
+      <div hlmCardContent class="p-4">
+        <ul class="grid auto-rows-fr gap-3 sm:grid-cols-2" aria-label="Voorbeeldvragen">
+          @for (exampleQuestion of exampleQuestions; track exampleQuestion.question) {
+            <li
+              class="flex motion-safe:animate-in motion-safe:duration-500 motion-safe:fill-mode-backwards motion-safe:fade-in motion-safe:slide-in-from-bottom-4"
+              [class]="exampleQuestion.delayClass"
+            >
+              <button
+                hlmBtn
+                type="button"
+                variant="outline"
+                class="group h-auto w-full flex-col items-stretch justify-start gap-0 overflow-hidden rounded-xl p-0 text-start whitespace-normal hover:border-foreground/30 hover:shadow-md motion-safe:hover:-translate-y-0.5"
+                [disabled]="isAsking()"
+                (click)="questionAsked.emit(exampleQuestion.question)"
+              >
+                <span class="flex-1 px-4 py-3 font-medium text-pretty">{{
+                  exampleQuestion.question
+                }}</span>
+                <span class="flex flex-col gap-2 border-t bg-muted/50 px-4 py-3" aria-hidden="true">
+                  @for (barWidthClass of exampleQuestion.barWidthClasses; track $index) {
+                    <span class="flex items-center gap-2">
+                      <ng-icon
+                        [name]="exampleQuestion.groupingIconName"
+                        size="14"
+                        class="text-muted-foreground"
+                      />
+                      <span class="flex-1">
+                        <span
+                          class="block h-3 origin-left rounded-r-sm transition-transform duration-300 motion-safe:group-hover:scale-x-105"
+                          [class]="[
+                            barWidthClass,
+                            $index === exampleQuestion.answerBarIndex
+                              ? 'bg-primary'
+                              : 'bg-foreground/20',
+                          ]"
+                        ></span>
+                      </span>
+                    </span>
+                  }
+                </span>
+              </button>
+            </li>
+          }
+        </ul>
+      </div>
+    }
+  </div>
+</section>

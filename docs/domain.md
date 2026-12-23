@@ -57,17 +57,19 @@ UI. Use one word for each meaning.
 | -------------------- | ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
 | question             | vraag                                | The text that the user types in Dutch.                                                                                              |
 | follow-up question   | vervolgvraag                         | A question about the same order file, after an earlier question.                                                                    |
-| example question     | Probeer bijvoorbeeld                 | A question that the app suggests before the first answer or on the newest card of an unsupported question. One click asks it.       |
+| example question     | Probeer bijvoorbeeld                 | A question that the app suggests before the first answer or on the newest unsupported or help card. One click asks it.              |
 | waiting question     | De AI-assistent kiest de berekening… | A question that waits for its answer. It is the last step of the conversation, until its answer card takes its place.               |
 | earlier questions    | eerdere vragen                       | The questions before the current question, about the same order file.                                                               |
 | conversation         | gesprek                              | The order file and all questions and answers about it. A new file starts a new one.                                                 |
-| answer               | antwoord                             | The reply of the server to a question: answered or unsupported.                                                                     |
+| answer               | antwoord                             | The reply of the server to a question: answered, unsupported or help.                                                               |
 | answer card          | —                                    | An answered question: the question as a quote, and a card with the choice of the agent, the summary, the chart and the explanation. |
 | choice of the agent  | AI-assistent koos                    | The metric and the grouping that the agent chose for a question.                                                                    |
 | summary              | —                                    | One Dutch sentence of the server with the answer, for example "Zwolle heeft het hoogste percentage te laat: 40% (4 van 10 orders)." |
 | answer group         | —                                    | A group that answers the question: the highest or the lowest group. A tie has more than one. The API field is `isAnswer`.           |
 | explanation          | uitleg                               | The Dutch text of the server that explains the method of the calculation. It does not give the answer.                              |
 | unsupported question | niet beantwoorden                    | A question that the order file cannot answer, for example about revenue.                                                            |
+| help question        | Wat kan ik vragen?                   | A question about what the user can ask. It needs no calculation.                                                                    |
+| help card            | Je kunt vragen stellen over…         | The card of a help question. It shows one example question for each grouping and metric.                                            |
 | missing data         | Er ontbreekt                         | The data that the order file needs for an unsupported question.                                                                     |
 | agent                | AI-assistent                         | The Claude agent on the server. It chooses the metric and the grouping.                                                             |
 | question error       | foutmelding                          | The message when the server gives no answer: its own error, no connection or other.                                                 |
