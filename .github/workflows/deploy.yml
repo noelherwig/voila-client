@@ -1,6 +1,7 @@
-# Deploys main to GitHub Pages (gh-pages branch). After CI passes on main, the job "e2e" runs the
-# e2e scenarios on the same commit. The job "deploy" runs only when the scenarios pass. When the
-# server is down, re-run the failed jobs of this run.
+# Deploys a release to GitHub Pages (gh-pages branch). After CI passes on main, the job "e2e" runs
+# the e2e scenarios on the same commit. The job "release" checks if the commit has a version tag. The
+# job "deploy" runs only when the scenarios pass and the commit has a version tag. The merge of the
+# Release PR makes that tag. When the server is down, re-run the failed jobs of this run.
 name: Deploy
 
 on:
@@ -8,10 +9,6 @@ on:
     workflows: [CI]
     types: [completed]
     branches: [main]
-
-concurrency:
-  group: pages-deploy
-  cancel-in-progress: false
 
 permissions: {}
 
@@ -26,8 +23,37 @@ jobs:
     secrets:
       VOILA_ACCESS_CODE: ${{ secrets.VOILA_ACCESS_CODE }}
 
+  release:
+    name: Check for a version tag
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      tag: ${{ steps.version-tag.outputs.tag }}
+    steps:
+      - id: version-tag
+        run: |
+          tag="$(gh api --paginate "repos/$GITHUB_REPOSITORY/tags" \
+            --jq '[.[] | select(.commit.sha == env.HEAD_SHA and (.name | startswith("v"))) | .name] | first // empty')"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          if [ -n "$tag" ]; then
+            echo "This commit is the release $tag. It goes live after the e2e scenarios pass." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "This commit is not a release. It goes live with the next release." >> "$GITHUB_STEP_SUMMARY"
+          fi
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+
   deploy:
-    needs: e2e
+    needs: [e2e, release]
+    if: needs.release.outputs.tag != ''
+    # Only a release waits in this group. A later merge without a version tag then cannot cancel the
+    # deployment of a release.
+    concurrency:
+      group: pages-deploy
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     permissions:
       contents: write

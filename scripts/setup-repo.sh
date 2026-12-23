@@ -69,7 +69,7 @@ if gh api "repos/$repo/branches/gh-pages" >/dev/null 2>&1; then
     || gh api -X PUT "repos/$repo/pages" -f "source[branch]=gh-pages" -f "source[path]=/" >/dev/null
   echo "  Pages URL: $(gh api "repos/$repo/pages" --jq .html_url)"
 else
-  echo "  gh-pages does not exist yet. It is created by the first deploy (push to main)."
+  echo "  gh-pages does not exist yet. It is created by the first deploy (merge the Release PR) or PR preview."
   echo "  Run this script again after that deploy to switch Pages on."
 fi
 

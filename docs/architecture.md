@@ -280,8 +280,8 @@ The project has three test layers.
   with status 404.
 - The integration scenarios run in Chromium on your computer. CI runs them in Chromium, Firefox and
   WebKit on each pull request.
-- The e2e scenarios run in Chromium, on your computer and before each deployment of `main`. They do
-  not run on pull requests, because each run calls the Claude API.
+- The e2e scenarios run in Chromium, on your computer and after each merge to `main`. They do not
+  run on pull requests, because each run calls the Claude API.
 - Both layers run with reduced motion. axe then does not measure the contrast of a card that still
   fades in. No test checks the motion, so check a change of the motion by hand.
 - The e2e scenarios read the access code of the server from `VOILA_ACCESS_CODE`. The workflow
@@ -301,20 +301,22 @@ The project has three test layers.
 
 ## Delivery
 
-| Topic         | Behaviour                                                                                           |
-| ------------- | --------------------------------------------------------------------------------------------------- |
-| Workflows     | The workflows are in `.github/workflows`.                                                           |
-| PR checks     | The workflow "PR checks" checks the PR title, `Closes #<issue>` and an ADR for each new dependency. |
-| Deployment    | After CI and the e2e scenarios pass on `main`, the deploy workflow publishes to `gh-pages`.         |
-| E2E           | The deploy workflow calls the workflow "E2E" on the commit that CI tested. You can also start it.   |
-| PR previews   | Each pull request gets a preview at `<pages-url>/pr-preview/pr-<number>/`.                          |
-| Base href     | CI calculates the base href from the repository name with `scripts/pages-base-href.mjs`.            |
-| Deep links    | The build copies `index.html` to `404.html`.                                                        |
-| Releases      | release-please keeps a Release PR open. Merge it after each slice. The merge makes a release.       |
-| Dependencies  | Dependabot opens weekly grouped updates for npm and GitHub Actions. Nothing merges automatically.   |
-| Repo settings | `scripts/setup-repo.sh` applies the GitHub settings one time for each new repository.               |
+| Topic         | Behaviour                                                                                                                |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| Workflows     | The workflows are in `.github/workflows`.                                                                                |
+| PR checks     | The workflow "PR checks" checks the PR title, `Closes #<issue>` and an ADR for each new dependency.                      |
+| Deployment    | After CI and the e2e scenarios pass on `main`, the deploy workflow publishes a release to `gh-pages`.                    |
+| E2E           | The deploy workflow calls the workflow "E2E" on the commit that CI tested. You can also start it.                        |
+| PR previews   | Each pull request gets a preview at `<pages-url>/pr-preview/pr-<number>/`.                                               |
+| Base href     | CI calculates the base href from the repository name with `scripts/pages-base-href.mjs`.                                 |
+| Deep links    | The build copies `index.html` to `404.html`.                                                                             |
+| Releases      | release-please keeps a Release PR open. Merge it after each slice. The merge makes a release, and the release goes live. |
+| Dependencies  | Dependabot opens weekly grouped updates for npm and GitHub Actions. Nothing merges automatically.                        |
+| Repo settings | `scripts/setup-repo.sh` applies the GitHub settings one time for each new repository.                                    |
 
-A deployment of `main` does not depend on a release.
+The deploy workflow publishes a commit only when the commit has a version tag. release-please makes
+the tag after the merge of the Release PR. Each other merge waits for the next release.
+[ADR-0016](adr/0016-deploy-to-github-pages-only-after-a-release.md) records the reasons.
 
 ## Change the architecture
 
