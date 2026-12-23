@@ -50,6 +50,10 @@
 
   /* The brightness of the image on the login page, as in the Spartan block login-02 (ADR-0010). */
   --login-image-brightness: 60%;
+
+  /* The banner of the help card. It is dark in both themes. */
+  --banner: oklch(0.205 0 0);
+  --banner-foreground: oklch(0.985 0 0);
 }
 
 :root.dark {
@@ -90,6 +94,7 @@
   --sidebar-ring: oklch(0.556 0 0);
 
   --login-image-brightness: 20%;
+  --banner: oklch(0.269 0 0);
 }
 
 @layer base {
@@ -139,4 +144,10 @@
 /* An extra semantic color for a positive status, for example a completed task. */
 @theme inline {
   --color-success: var(--success);
+}
+
+/* The colors of the banner of the help card. */
+@theme inline {
+  --color-banner: var(--banner);
+  --color-banner-foreground: var(--banner-foreground);
 }

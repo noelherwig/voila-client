@@ -554,6 +554,31 @@ Feature: Order analysis
       And the card of the question "Wat is de omzet per vestiging?" shows no example questions
       And the page has no accessibility violations
 
+  Rule: Show what the user can ask
+    The user can ask what the app can do. The app then shows a help card. The newest card also shows
+    example questions that the order file can answer.
+
+    Scenario: Show the help card for a help question
+      Given I open the dashboard
+      And I logged in with the access code "obvious-fake-access-code"
+      And the server answers that the user asks for help
+      When I select the order file "orders.csv"
+      And I ask "Wat kan ik vragen?"
+      Then I see the help card "Wat kan ik vragen?"
+      And the page has no accessibility violations
+
+    Scenario: Ask an example question from the help card
+      Given I open the dashboard
+      And I logged in with the access code "obvious-fake-access-code"
+      And the server answers that the user asks for help
+      And I asked "Wat kan ik vragen?" about the order file "orders.csv"
+      And the server answers with the late orders per branch
+      When I choose "Welke vestiging heeft de meeste orders te laat geleverd?"
+      Then I see the answer card "Welke vestiging heeft de meeste orders te laat geleverd?"
+      And I see the help card "Wat kan ik vragen?"
+      And the card of the question "Wat kan ik vragen?" shows no example questions
+      And the page has no accessibility violations
+
   Rule: Show errors and slow answers
     The server can fail or answer slowly. The app shows the Dutch message of the server unchanged, or
     a general message. After 5 seconds, the app tells the user that the server can need a minute to

@@ -12,7 +12,7 @@ import { OrderAnalysisApi } from './order-analysis-api';
 
 /**
  * One question of the conversation with its answer: an answered question with its delivered orders,
- * or an unsupported question.
+ * an unsupported question or a help question.
  */
 export type QuestionWithAnswer =
   | {
@@ -21,7 +21,8 @@ export type QuestionWithAnswer =
       answeredQuestion: AnsweredQuestion;
       deliveredOrderCount: number;
     }
-  | { status: 'unsupported'; question: string; unsupportedQuestion: UnsupportedQuestion };
+  | { status: 'unsupported'; question: string; unsupportedQuestion: UnsupportedQuestion }
+  | { status: 'help'; question: string };
 
 /**
  * State of the order file: no file, a selected CSV file with the questions and answers about it, or
@@ -252,6 +253,10 @@ function isCsvFile(file: File): boolean {
 function toQuestionWithAnswer(question: string, answer: Answer): QuestionWithAnswer {
   if (answer.status === 'unsupported') {
     return { status: 'unsupported', question, unsupportedQuestion: answer };
+  }
+
+  if (answer.status === 'help') {
+    return { status: 'help', question };
   }
 
   const deliveredOrderCount = answer.groups.reduce(

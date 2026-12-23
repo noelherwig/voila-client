@@ -17,6 +17,7 @@ import { lucideFileSpreadsheet } from '@ng-icons/lucide';
 import { TABLET_WIDTH_QUERY } from '@shared/browser-tokens';
 import { Conversation } from '../conversation';
 import { AnswerCard } from './answer-card/answer-card';
+import { HelpCard } from './help-card/help-card';
 import { OrderFilePicker } from './order-file-picker/order-file-picker';
 import { OrderFileStep } from './order-file-step/order-file-step';
 import { QuestionErrorMessage } from './question-error-message/question-error-message';
@@ -33,6 +34,7 @@ import { WaitingQuestion } from './waiting-question/waiting-question';
   imports: [
     NgIcon,
     AnswerCard,
+    HelpCard,
     OrderFilePicker,
     OrderFileStep,
     QuestionErrorMessage,
