@@ -44,7 +44,7 @@
     "@spartan-ng/brain": "1.11.3",
     "@tanstack/angular-charts": "0.16.0",
     "@tanstack/angular-table": "9.3.2",
-    "@tanstack/charts": "0.16.0",
+    "@tanstack/charts": "1.5.1",
     "class-variance-authority": "^0.7.0",
     "cn": "^0.5.2",
     "rxjs": "~7.8.0",
