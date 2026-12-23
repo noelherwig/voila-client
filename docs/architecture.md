@@ -311,7 +311,7 @@ The project has three test layers.
 | Base href     | CI calculates the base href from the repository name with `scripts/pages-base-href.mjs`.                                 |
 | Deep links    | The build copies `index.html` to `404.html`.                                                                             |
 | Releases      | release-please keeps a Release PR open. Merge it after each slice. The merge makes a release, and the release goes live. |
-| Dependencies  | Dependabot opens weekly grouped updates for npm and GitHub Actions. Nothing merges automatically.                        |
+| Dependencies  | The weekly updates of Dependabot are paused in `.github/dependabot.yml`. Nothing merges automatically.                   |
 | Repo settings | `scripts/setup-repo.sh` applies the GitHub settings one time for each new repository.                                    |
 
 The deploy workflow publishes a commit only when the commit has a version tag. release-please makes

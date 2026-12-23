@@ -1,3 +1,5 @@
+# The weekly updates are paused, because the proof of concept is complete. The limit 0 stops them.
+# Security updates do not use this limit. To start the weekly updates again, set the limits to 10.
 version: 2
 updates:
   - package-ecosystem: npm
@@ -7,10 +9,15 @@ updates:
       day: monday
       time: '06:00'
       timezone: Europe/Amsterdam
-    open-pull-requests-limit: 10
+    open-pull-requests-limit: 0
     commit-message:
       prefix: chore
       include: scope
+    ignore:
+      # Angular 22.3 supports only TypeScript 6.0. Change this rule when a new version of Angular
+      # supports a later version. See the peer dependency of @angular/compiler-cli.
+      - dependency-name: typescript
+        versions: ['>=6.1']
     groups:
       angular:
         patterns:
@@ -52,6 +59,7 @@ updates:
       day: monday
       time: '06:00'
       timezone: Europe/Amsterdam
+    open-pull-requests-limit: 0
     commit-message:
       prefix: ci
     groups:
