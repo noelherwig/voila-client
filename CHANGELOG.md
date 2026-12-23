@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.1.0](https://github.com/noelherwig/voila-client/compare/v1.0.0...v1.1.0) (2026-12-23)
+
+
+### Features
+
+* show a help card for a help question ([#124](https://github.com/noelherwig/voila-client/issues/124)) ([0165cf3](https://github.com/noelherwig/voila-client/commit/0165cf335392f82a2074b2a0c95e1998d2aeaae9))
+
+
+### Bug Fixes
+
+* replace the vulnerable domutils version ([#121](https://github.com/noelherwig/voila-client/issues/121)) ([8a333a1](https://github.com/noelherwig/voila-client/commit/8a333a1bcbab5696e521a6358a2d7633475c5d80))
+
 ## [1.0.0](https://github.com/noelherwig/voila-client/compare/v0.22.0...v1.0.0) (2026-12-21)
 
 
