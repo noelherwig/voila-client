@@ -4,12 +4,12 @@ import { HelpCard } from './help-card';
 
 const HELP_QUESTION = 'Wat kan ik vragen?';
 const BRANCH_QUESTION = 'Welke vestiging heeft de meeste orders te laat geleverd?';
-const CARRIER_QUESTION = 'Welke vervoerder levert het vaakst te laat?';
+const CARRIER_QUESTION = 'Welke vervoerder heeft de minste te late orders?';
 const EXAMPLE_QUESTIONS = [
   BRANCH_QUESTION,
-  'Bij welke vestiging is het percentage te late leveringen het hoogst?',
+  'Welke vestiging heeft het hoogste percentage te laat?',
   CARRIER_QUESTION,
-  'Bij welke vervoerder is het percentage te late leveringen het hoogst?',
+  'Hoeveel procent levert elke vervoerder te laat?',
 ];
 
 describe('HelpCard', () => {
@@ -37,7 +37,7 @@ describe('HelpCard', () => {
       await renderCard();
 
       const exampleQuestionButtons = within(
-        screen.getByRole('list', { name: 'Kies je zet:' }),
+        screen.getByRole('list', { name: 'Voorbeeldvragen' }),
       ).getAllByRole('button');
 
       expect(exampleQuestionButtons).toHaveLength(EXAMPLE_QUESTIONS.length);
@@ -50,7 +50,7 @@ describe('HelpCard', () => {
     it('should show no example questions on an older card', async () => {
       await renderCard({ hasExampleQuestions: false });
 
-      expect(screen.queryByText('Kies je zet:')).not.toBeInTheDocument();
+      expect(screen.queryByRole('list', { name: 'Voorbeeldvragen' })).not.toBeInTheDocument();
       expect(screen.queryByRole('button')).not.toBeInTheDocument();
     });
 
