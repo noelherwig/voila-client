@@ -118,13 +118,16 @@ the full workflow.
 
 ## Getting started
 
-You need Node (the version in `.nvmrc`) and pnpm. Run `corepack enable` to get the correct pnpm
-version.
+You need Node (the version in `.nvmrc`) and pnpm 10 or later. pnpm automatically switches to the
+version in the `packageManager` field of `package.json`.
 
 ```bash
+npm install -g pnpm            # only when you do not have pnpm
 pnpm install
 pnpm start                     # http://localhost:4200
 ```
+
+If Windows PowerShell blocks these commands, use `npm.cmd` and `pnpm.cmd`.
 
 The app calls the live server on Render. You do not need to start a server.
 
@@ -154,6 +157,7 @@ follow-up questions.
 | "Hoeveel orders zijn per vestiging te laat geleverd?"                     | Utrecht 9, Eindhoven 6 and Zwolle 4                              |
 | "Wat is de omzet per vestiging?"                                          | No answer. The order file has no data for revenue.               |
 | "Hoe tevreden zijn de klanten per vestiging?"                             | No answer. The order file has no data for customer satisfaction. |
+| "Wat kan ik vragen?"                                                      | A help card with four example questions.                         |
 
 The [demo guide](demo/README.md) explains the answers and contains more order files.
 

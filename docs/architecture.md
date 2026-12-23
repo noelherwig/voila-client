@@ -52,7 +52,7 @@ sequenceDiagram
     Django->>Django: Checks the access code and the columns
     Django->>Agent: Question, earlier questions, column names
     Note over Django,Agent: The agent never gets the orders
-    Agent-->>Django: Choice: metric, grouping and target, or the missing data
+    Agent-->>Django: Choice: metric, grouping and target, the missing data, or help
     Django->>Django: Checks the choice against the allowlist
 
     alt The choice is allowed
@@ -62,6 +62,9 @@ sequenceDiagram
     else The order file cannot answer the question
         Django-->>Angular: Missing data, explanation
         Angular-->>User: Message with the missing data
+    else The user asks what the app can do
+        Django-->>Angular: Help, no calculation
+        Angular-->>User: Help card with example questions
     else The choice is not allowed
         Django-->>Angular: Error, no calculation
         Angular-->>User: Error message
