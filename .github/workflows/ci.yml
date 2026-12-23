@@ -5,8 +5,10 @@ on:
   push:
     branches: [main]
 
+# Each commit on main has its own group. GitHub keeps only one waiting run in a group, so a later
+# merge can otherwise cancel the run of a release. The release then does not go live.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:

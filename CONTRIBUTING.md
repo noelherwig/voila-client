@@ -43,7 +43,8 @@ small.
 6. Make sure that CI passes.
 7. Read the full diff. Run the app one time.
 8. Merge the pull request.
-9. When release-please opens or updates the Release PR, merge it after CI passes.
+9. When release-please opens or updates the Release PR, merge it after CI passes. The new version
+   then goes live.
 
 Do not push directly to `main`. Do not use `--no-verify` to skip the Git hooks.
 
