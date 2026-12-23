@@ -42,7 +42,7 @@
     "@ng-icons/core": "^33.0.0",
     "@ng-icons/lucide": "^33.0.0",
     "@spartan-ng/brain": "1.11.3",
-    "@tanstack/angular-charts": "0.16.0",
+    "@tanstack/angular-charts": "1.5.1",
     "@tanstack/angular-table": "9.3.2",
     "@tanstack/charts": "0.16.0",
     "class-variance-authority": "^0.7.0",
