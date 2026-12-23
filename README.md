@@ -154,6 +154,7 @@ follow-up questions.
 | "Hoeveel orders zijn per vestiging te laat geleverd?"                     | Utrecht 9, Eindhoven 6 and Zwolle 4                              |
 | "Wat is de omzet per vestiging?"                                          | No answer. The order file has no data for revenue.               |
 | "Hoe tevreden zijn de klanten per vestiging?"                             | No answer. The order file has no data for customer satisfaction. |
+| "Wat kan ik vragen?"                                                      | A help card with four example questions.                         |
 
 The [demo guide](demo/README.md) explains the answers and contains more order files.
 
