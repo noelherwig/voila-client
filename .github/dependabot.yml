@@ -11,6 +11,11 @@ updates:
     commit-message:
       prefix: chore
       include: scope
+    ignore:
+      # Angular 22.3 supports only TypeScript 6.0. Change this rule when a new version of Angular
+      # supports a later version. See the peer dependency of @angular/compiler-cli.
+      - dependency-name: typescript
+        versions: ['>=6.1']
     groups:
       angular:
         patterns:
