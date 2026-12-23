@@ -118,13 +118,16 @@ the full workflow.
 
 ## Getting started
 
-You need Node (the version in `.nvmrc`) and pnpm. Run `corepack enable` to get the correct pnpm
-version.
+You need Node (the version in `.nvmrc`) and pnpm 10 or later. pnpm automatically switches to the
+version in the `packageManager` field of `package.json`.
 
 ```bash
+npm install -g pnpm            # only when you do not have pnpm
 pnpm install
 pnpm start                     # http://localhost:4200
 ```
+
+If Windows PowerShell blocks these commands, use `npm.cmd` and `pnpm.cmd`.
 
 The app calls the live server on Render. You do not need to start a server.
 
