@@ -1,0 +1,35 @@
+<section class="flex flex-col gap-3" [attr.aria-label]="question()">
+  <h2 class="text-base leading-7 font-medium italic">
+    <span aria-hidden="true">“</span>{{ question() }}<span aria-hidden="true">”</span>
+  </h2>
+
+  <div
+    hlmCard
+    class="gap-0 py-0 motion-safe:animate-in motion-safe:duration-300 motion-safe:fade-in"
+  >
+    <hlm-card-header class="py-5">
+      <p class="text-base font-medium">Je kunt vragen stellen over te late leveringen.</p>
+      <p class="text-pretty text-muted-foreground">
+        Per vestiging of per vervoerder, als aantal of als percentage.
+      </p>
+    </hlm-card-header>
+
+    @if (hasExampleQuestions()) {
+      <hlm-card-footer
+        class="flex-col items-start gap-3 border-t bg-muted/50 py-5 text-sm text-muted-foreground [.border-t]:pt-5"
+      >
+        <p id="help-questions-label">Probeer bijvoorbeeld:</p>
+        <app-example-questions
+          labelId="help-questions-label"
+          variant="outline"
+          [questions]="[
+            'Welke vestiging heeft de meeste orders te laat geleverd?',
+            'Welke vervoerder levert het vaakst te laat?',
+          ]"
+          [isAsking]="isAsking()"
+          (questionAsked)="questionAsked.emit($event)"
+        />
+      </hlm-card-footer>
+    }
+  </div>
+</section>

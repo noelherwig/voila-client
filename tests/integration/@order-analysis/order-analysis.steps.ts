@@ -2,6 +2,7 @@ import type {
   AnsweredQuestion,
   AskRequest,
   ErrorBody,
+  HelpAnswer,
   UnsupportedQuestion,
 } from '@open-api/voila-server';
 import {
@@ -66,6 +67,9 @@ const MISSING_UNKNOWN_DATA: UnsupportedQuestion = {
     'Deze vraag is niet te beantwoorden met dit bestand. Er ontbreekt: gegevens die niet in het bestand staan. Het bestand bevat alleen de kolommen: vestiging, vervoerder, beloofde_leverdatum, werkelijke_leverdatum.',
 };
 
+/** The answer of the server to a question about what the user can ask. */
+const HELP_ANSWER: HelpAnswer = { status: 'help' };
+
 /** The answer of the server to a wrong access code. */
 const WRONG_ACCESS_CODE_ERROR: ErrorBody = {
   error: 'De toegangscode is onjuist.',
@@ -79,6 +83,12 @@ const CHART_NAME = / te late orders per /;
 
 /** The text in the card of an unsupported question. */
 const UNSUPPORTED_QUESTION_TEXT = 'Dit bestand kan deze vraag niet beantwoorden.';
+
+/** The text in the card of a help question. */
+const HELP_TEXT = 'Je kunt vragen stellen over te late leveringen.';
+
+/** The names of the example questions in a card of the conversation. */
+const EXAMPLE_QUESTIONS_NAME = /^(Dit kun je wel vragen:|Probeer bijvoorbeeld:)$/;
 
 /** The line under a waiting question. */
 const WAITING_TEXT = 'De AI-assistent kiest de berekening…';
@@ -142,6 +152,10 @@ Given('the server answers that the revenue is missing', async ({ page }) => {
 
 Given('the server answers that unknown data is missing', async ({ page }) => {
   await page.route('**/api/ask', (route) => route.fulfill({ json: MISSING_UNKNOWN_DATA }));
+});
+
+Given('the server answers that the user asks for help', async ({ page }) => {
+  await page.route('**/api/ask', (route) => route.fulfill({ json: HELP_ANSWER }));
 });
 
 Given('the server rejects the access code', async ({ page }) => {
@@ -359,6 +373,12 @@ Then('I see that the question {string} cannot be answered', async ({ page }, que
   ).toBeVisible();
 });
 
+Then('I see the help card {string}', async ({ page }, question: string) => {
+  await expect(
+    getConversationCard(page, question).getByText(HELP_TEXT, { exact: true }),
+  ).toBeVisible();
+});
+
 Then('the card of the question {string} shows no chart', async ({ page }, question: string) => {
   const conversationCard = getConversationCard(page, question);
   await expect(conversationCard).toBeVisible();
@@ -370,9 +390,7 @@ Then(
   async ({ page }, question: string) => {
     const conversationCard = getConversationCard(page, question);
     await expect(conversationCard).toBeVisible();
-    await expect(
-      conversationCard.getByRole('list', { name: 'Dit kun je wel vragen:' }),
-    ).toBeHidden();
+    await expect(conversationCard.getByRole('list', { name: EXAMPLE_QUESTIONS_NAME })).toBeHidden();
   },
 );
 

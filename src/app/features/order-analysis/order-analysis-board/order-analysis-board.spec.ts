@@ -722,6 +722,22 @@ describe('OrderAnalysisBoard', () => {
     });
   });
 
+  describe('Help question', () => {
+    it('should ask the example question that the user chooses on the help card', async () => {
+      const user = userEvent.setup();
+      await renderBoard({ answers: [{ status: 'help' }, LATE_ORDERS_PER_BRANCH] });
+      await user.upload(getOrderFileInput(), createFile('orders.csv'));
+      await askQuestion(user, 'Wat kan ik vragen?');
+      const helpCard = await screen.findByRole('region', { name: 'Wat kan ik vragen?' });
+
+      await user.click(within(helpCard).getByRole('button', { name: QUESTION }));
+      const answerCard = await screen.findByRole('region', { name: QUESTION });
+
+      expect(within(answerCard).getByRole('figure')).toBeInTheDocument();
+      expect(within(helpCard).queryByRole('button')).not.toBeInTheDocument();
+    });
+  });
+
   describe('New answer', () => {
     it('should scroll to the waiting question', async () => {
       const user = userEvent.setup();

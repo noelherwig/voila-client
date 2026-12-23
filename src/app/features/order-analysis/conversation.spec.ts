@@ -875,6 +875,21 @@ describe('Conversation', () => {
     });
   });
 
+  describe('Help question', () => {
+    it('should keep the question with its help answer', async () => {
+      const { conversation, pendingAnswers } = createConversation();
+      conversation.selectOrderFile(createFile('orders.csv'));
+      conversation.askQuestion('Wat kan ik vragen?');
+      await waitForFileRead();
+
+      pendingAnswers[0]?.next({ status: 'help' });
+
+      expect(conversation.questionsWithAnswers()).toEqual([
+        { status: 'help', question: 'Wat kan ik vragen?' },
+      ]);
+    });
+  });
+
   describe('Earlier questions', () => {
     it('should have no earlier questions at the start', () => {
       const { conversation } = createConversation();

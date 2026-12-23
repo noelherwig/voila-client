@@ -2,11 +2,11 @@ import { CdkTextareaAutosize } from '@angular/cdk/text-field';
 import { Component, computed, input, linkedSignal, output } from '@angular/core';
 import { form, FormField, FormRoot, readonly, submit } from '@angular/forms/signals';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideArrowUp, lucideSparkles } from '@ng-icons/lucide';
-import { HlmButtonImports } from '@spartan-ng/helm/button';
+import { lucideArrowUp } from '@ng-icons/lucide';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputGroupImports } from '@spartan-ng/helm/input-group';
 import { type FailedQuestion } from '../../conversation';
+import { ExampleQuestions } from '../example-questions/example-questions';
 
 /**
  * Lets the user ask a question in Dutch about the order file, in a chat input. After the first
@@ -21,14 +21,14 @@ import { type FailedQuestion } from '../../conversation';
   selector: 'app-question-form',
   imports: [
     CdkTextareaAutosize,
+    ExampleQuestions,
     FormField,
     FormRoot,
     NgIcon,
-    HlmButtonImports,
     HlmFieldImports,
     HlmInputGroupImports,
   ],
-  providers: [provideIcons({ lucideArrowUp, lucideSparkles })],
+  providers: [provideIcons({ lucideArrowUp })],
   templateUrl: './question-form.html',
 })
 export class QuestionForm {

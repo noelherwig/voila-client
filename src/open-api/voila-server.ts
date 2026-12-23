@@ -17,7 +17,7 @@ export interface paths {
         };
       };
       responses: {
-        /** The answer: answered or unsupported. */
+        /** The answer: answered, unsupported or help. */
         200: {
           content: {
             'application/json': components['schemas']['Answer'];
@@ -90,9 +90,15 @@ export interface components {
       missingData: string[];
       explanation: string;
     };
-    /** The reply of the server to a question: answered or unsupported. */
+    /** An answer to a question about what the user can ask. */
+    HelpAnswer: {
+      status: 'help';
+    };
+    /** The reply of the server to a question: answered, unsupported or help. */
     Answer:
-      components['schemas']['AnsweredQuestion'] | components['schemas']['UnsupportedQuestion'];
+      | components['schemas']['AnsweredQuestion']
+      | components['schemas']['UnsupportedQuestion']
+      | components['schemas']['HelpAnswer'];
     /** The body of an error response, with a Dutch message. */
     ErrorBody: {
       error: string;
@@ -118,7 +124,10 @@ export type AnsweredQuestion = components['schemas']['AnsweredQuestion'];
 /** An answer to a question that the order file cannot answer. */
 export type UnsupportedQuestion = components['schemas']['UnsupportedQuestion'];
 
-/** The reply of the server to a question: answered or unsupported. */
+/** An answer to a question about what the user can ask. */
+export type HelpAnswer = components['schemas']['HelpAnswer'];
+
+/** The reply of the server to a question: answered, unsupported or help. */
 export type Answer = components['schemas']['Answer'];
 
 /** The body of an error response, with a Dutch message. */
