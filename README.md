@@ -35,7 +35,7 @@ Each test is in the cheapest layer that can prove the behaviour.
 | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Unit        | The logic and each branch of the code. The coverage of the own code is 100%.                                                                        |
 | Integration | Each acceptance criterion and each edge case in the built app, with fixed answers of the server. The scenarios run in Chromium, Firefox and WebKit. |
-| E2E         | The three questions of the client, with the real server and the real agent. The scenarios run before each deployment.                               |
+| E2E         | The three questions of the client, with the real server and the real agent. The scenarios run after each merge and before each deployment.          |
 
 GitHub blocks the merge of a pull request until these checks pass:
 
@@ -184,8 +184,8 @@ The [demo guide](demo/README.md) explains the answers and contains more order fi
 
 ## Repository setup
 
-Run the one-time setup with the [GitHub CLI](https://cli.github.com) after the first **Deploy**
-run. On Windows, use Git Bash.
+Run the one-time setup with the [GitHub CLI](https://cli.github.com) after the first release.
+On Windows, use Git Bash.
 
 ```bash
 bash scripts/setup-repo.sh
@@ -196,11 +196,15 @@ permissions, Dependabot alerts and GitHub Pages.
 
 ## Deployment
 
-- Each push to `main` that passes CI and the e2e scenarios goes to GitHub Pages.
+- Only a release goes to GitHub Pages. The merge of the Release PR makes the release.
+- Each other merge to `main` waits for the next release.
+- [ADR-0016](docs/adr/0016-deploy-to-github-pages-only-after-a-release.md) records the reasons.
 - Each pull request gets a preview at `<pages-url>/pr-preview/pr-<number>/`. The workflow removes
   the preview when the pull request closes.
-- Before each deployment, the workflow "E2E" runs the e2e scenarios against the real server.
-- Merge the Release PR after each slice. The merge makes a version tag and a GitHub Release.
+- After each merge, the workflow "E2E" runs the e2e scenarios against the real server. A release goes
+  live only when they pass.
+- Merge the Release PR after each slice. The merge makes a version tag and a GitHub Release. The new
+  version then goes live.
 
 ## AI-assisted development
 

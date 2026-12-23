@@ -1,6 +1,6 @@
 # Runs the e2e scenarios against the real voila-server. The workflow "Deploy" calls this workflow
-# after CI passes on main, and deploys only when the scenarios pass. The scenarios call the Claude
-# API, so they do not run on pull requests. A manual run tests the default branch.
+# after CI passes on main, and deploys a release only when the scenarios pass. The scenarios call the
+# Claude API, so they do not run on pull requests. A manual run tests the default branch.
 name: E2E
 
 on:

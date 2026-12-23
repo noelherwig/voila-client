@@ -32,5 +32,6 @@ This folder holds the architecture decisions of the project. Each decision is on
 - [ADR-0013](./0013-load-the-shell-lazily-to-keep-the-initial-bundle-in-the-budget.md): Load the shell lazily to keep the initial bundle in the budget
 - [ADR-0014](./0014-show-the-orders-of-the-order-file-with-tanstack-table.md): Show the orders of the order file with TanStack Table
 - [ADR-0015](./0015-call-the-live-server-from-each-build.md): Call the live server from each build
+- [ADR-0016](./0016-deploy-to-github-pages-only-after-a-release.md): Deploy to GitHub Pages only after a release
 
 <!-- adr-index:end -->
