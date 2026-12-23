@@ -19,16 +19,38 @@
         class="flex-col items-start gap-3 border-t bg-muted/50 py-5 text-sm text-muted-foreground [.border-t]:pt-5"
       >
         <p id="answerable-questions-label">Dit kun je wel vragen:</p>
-        <app-example-questions
-          labelId="answerable-questions-label"
-          variant="outline"
-          [questions]="[
-            'Welke vestiging heeft de meeste orders te laat geleverd?',
-            'Welke vervoerder levert het vaakst te laat?',
-          ]"
-          [isAsking]="isAsking()"
-          (questionAsked)="questionAsked.emit($event)"
-        />
+        <ul class="flex flex-wrap gap-2" aria-labelledby="answerable-questions-label">
+          <li>
+            <button
+              hlmBtn
+              type="button"
+              variant="outline"
+              size="sm"
+              class="h-auto gap-2 rounded-full px-3 py-1.5 text-start font-normal text-pretty whitespace-normal text-foreground"
+              [disabled]="isAsking()"
+              (click)="
+                questionAsked.emit('Welke vestiging heeft de meeste orders te laat geleverd?')
+              "
+            >
+              <ng-icon name="lucideSparkles" aria-hidden="true" />
+              Welke vestiging heeft de meeste orders te laat geleverd?
+            </button>
+          </li>
+          <li>
+            <button
+              hlmBtn
+              type="button"
+              variant="outline"
+              size="sm"
+              class="h-auto gap-2 rounded-full px-3 py-1.5 text-start font-normal text-pretty whitespace-normal text-foreground"
+              [disabled]="isAsking()"
+              (click)="questionAsked.emit('Welke vervoerder levert het vaakst te laat?')"
+            >
+              <ng-icon name="lucideSparkles" aria-hidden="true" />
+              Welke vervoerder levert het vaakst te laat?
+            </button>
+          </li>
+        </ul>
       </hlm-card-footer>
     }
   </div>

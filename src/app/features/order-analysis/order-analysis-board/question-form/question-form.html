@@ -43,16 +43,40 @@
       <p id="example-questions-label" class="text-xs text-muted-foreground">
         Probeer bijvoorbeeld:
       </p>
-      <app-example-questions
-        labelId="example-questions-label"
-        variant="secondary"
-        [questions]="[
-          'Welke vestiging heeft de meeste orders te laat geleverd?',
-          'Bij welke vestiging is het percentage te late leveringen het hoogst?',
-        ]"
-        [isAsking]="isAsking()"
-        (questionAsked)="questionAsked.emit($event)"
-      />
+      <ul class="flex flex-wrap gap-2" aria-labelledby="example-questions-label">
+        <li>
+          <button
+            hlmBtn
+            type="button"
+            variant="secondary"
+            size="sm"
+            class="h-auto gap-2 rounded-full px-3 py-1.5 text-start font-normal text-pretty whitespace-normal"
+            [disabled]="isAsking()"
+            (click)="questionAsked.emit('Welke vestiging heeft de meeste orders te laat geleverd?')"
+          >
+            <ng-icon name="lucideSparkles" aria-hidden="true" />
+            Welke vestiging heeft de meeste orders te laat geleverd?
+          </button>
+        </li>
+        <li>
+          <button
+            hlmBtn
+            type="button"
+            variant="secondary"
+            size="sm"
+            class="h-auto gap-2 rounded-full px-3 py-1.5 text-start font-normal text-pretty whitespace-normal"
+            [disabled]="isAsking()"
+            (click)="
+              questionAsked.emit(
+                'Bij welke vestiging is het percentage te late leveringen het hoogst?'
+              )
+            "
+          >
+            <ng-icon name="lucideSparkles" aria-hidden="true" />
+            Bij welke vestiging is het percentage te late leveringen het hoogst?
+          </button>
+        </li>
+      </ul>
     </div>
   }
 </form>

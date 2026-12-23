@@ -5,6 +5,12 @@ import { HelpCard } from './help-card';
 const HELP_QUESTION = 'Wat kan ik vragen?';
 const BRANCH_QUESTION = 'Welke vestiging heeft de meeste orders te laat geleverd?';
 const CARRIER_QUESTION = 'Welke vervoerder levert het vaakst te laat?';
+const EXAMPLE_QUESTIONS = [
+  BRANCH_QUESTION,
+  'Bij welke vestiging is het percentage te late leveringen het hoogst?',
+  CARRIER_QUESTION,
+  'Bij welke vervoerder is het percentage te late leveringen het hoogst?',
+];
 
 describe('HelpCard', () => {
   it('should show the question as the heading', async () => {
@@ -27,22 +33,24 @@ describe('HelpCard', () => {
   });
 
   describe('Example questions', () => {
-    it('should show a question about branches and a question about carriers', async () => {
+    it('should show a question for each combination of a grouping and a metric', async () => {
       await renderCard();
 
-      const exampleQuestionNames = within(
-        screen.getByRole('list', { name: 'Probeer bijvoorbeeld:' }),
-      )
-        .getAllByRole('button')
-        .map((exampleQuestionButton) => exampleQuestionButton.textContent.trim());
+      const exampleQuestionButtons = within(
+        screen.getByRole('list', { name: 'Kies je zet:' }),
+      ).getAllByRole('button');
 
-      expect(exampleQuestionNames).toEqual([BRANCH_QUESTION, CARRIER_QUESTION]);
+      expect(exampleQuestionButtons).toHaveLength(EXAMPLE_QUESTIONS.length);
+
+      exampleQuestionButtons.forEach((exampleQuestionButton, questionIndex) => {
+        expect(exampleQuestionButton).toHaveAccessibleName(EXAMPLE_QUESTIONS[questionIndex]);
+      });
     });
 
     it('should show no example questions on an older card', async () => {
       await renderCard({ hasExampleQuestions: false });
 
-      expect(screen.queryByText('Probeer bijvoorbeeld:')).not.toBeInTheDocument();
+      expect(screen.queryByText('Kies je zet:')).not.toBeInTheDocument();
       expect(screen.queryByRole('button')).not.toBeInTheDocument();
     });
 

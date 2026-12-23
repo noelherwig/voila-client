@@ -69,7 +69,7 @@ UI. Use one word for each meaning.
 | explanation          | uitleg                               | The Dutch text of the server that explains the method of the calculation. It does not give the answer.                              |
 | unsupported question | niet beantwoorden                    | A question that the order file cannot answer, for example about revenue.                                                            |
 | help question        | Wat kan ik vragen?                   | A question about what the user can ask. It needs no calculation.                                                                    |
-| help card            | Je kunt vragen stellen over…         | The card of a help question. It tells which questions the user can ask, and it shows example questions.                             |
+| help card            | Je kunt vragen stellen over…         | The card of a help question. It shows one example question for each grouping and metric.                                            |
 | missing data         | Er ontbreekt                         | The data that the order file needs for an unsupported question.                                                                     |
 | agent                | AI-assistent                         | The Claude agent on the server. It chooses the metric and the grouping.                                                             |
 | question error       | foutmelding                          | The message when the server gives no answer: its own error, no connection or other.                                                 |

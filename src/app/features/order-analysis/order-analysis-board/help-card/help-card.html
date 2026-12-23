@@ -1,3 +1,35 @@
+@let exampleQuestions =
+  [
+    {
+      groupingIconName: 'lucideStore',
+      metricIconName: 'lucideHash',
+      choice: 'Vestiging · aantal',
+      question: 'Welke vestiging heeft de meeste orders te laat geleverd?',
+      delayClass: 'delay-100',
+    },
+    {
+      groupingIconName: 'lucideStore',
+      metricIconName: 'lucidePercent',
+      choice: 'Vestiging · percentage',
+      question: 'Bij welke vestiging is het percentage te late leveringen het hoogst?',
+      delayClass: 'delay-200',
+    },
+    {
+      groupingIconName: 'lucideTruck',
+      metricIconName: 'lucideHash',
+      choice: 'Vervoerder · aantal',
+      question: 'Welke vervoerder levert het vaakst te laat?',
+      delayClass: 'delay-300',
+    },
+    {
+      groupingIconName: 'lucideTruck',
+      metricIconName: 'lucidePercent',
+      choice: 'Vervoerder · percentage',
+      question: 'Bij welke vervoerder is het percentage te late leveringen het hoogst?',
+      delayClass: 'delay-400',
+    },
+  ];
+
 <section class="flex flex-col gap-3" [attr.aria-label]="question()">
   <h2 class="text-base leading-7 font-medium italic">
     <span aria-hidden="true">“</span>{{ question() }}<span aria-hidden="true">”</span>
@@ -7,29 +39,71 @@
     hlmCard
     class="gap-0 py-0 motion-safe:animate-in motion-safe:duration-300 motion-safe:fade-in"
   >
-    <hlm-card-header class="py-5">
-      <p class="text-base font-medium">Je kunt vragen stellen over te late leveringen.</p>
-      <p class="text-pretty text-muted-foreground">
-        Per vestiging of per vervoerder, als aantal of als percentage.
-      </p>
-    </hlm-card-header>
+    <div class="relative isolate overflow-hidden bg-banner text-banner-foreground">
+      <div
+        aria-hidden="true"
+        class="absolute inset-0 -z-10 bg-[repeating-conic-gradient(currentColor_0_25%,transparent_0_50%)] mask-l-from-10% mask-l-to-90% bg-size-[5rem_5rem] bg-right-top opacity-10"
+      ></div>
+      <ng-icon
+        name="lucideChessKnight"
+        size="176"
+        strokeWidth="1.25"
+        aria-hidden="true"
+        class="absolute -right-6 -bottom-8 -z-10 opacity-15 motion-safe:animate-in motion-safe:duration-700 motion-safe:ease-out motion-safe:fade-in motion-safe:slide-in-from-right-16 sm:right-4 sm:opacity-90"
+      />
+
+      <div class="flex min-h-40 flex-col justify-end gap-2 p-6 sm:pr-52">
+        <p class="text-2xl leading-tight font-semibold tracking-tight text-balance">
+          Je kunt vragen stellen over te late leveringen.
+        </p>
+        <p class="text-sm text-pretty opacity-80">
+          Per vestiging of per vervoerder, als aantal of als percentage.
+        </p>
+      </div>
+    </div>
 
     @if (hasExampleQuestions()) {
-      <hlm-card-footer
-        class="flex-col items-start gap-3 border-t bg-muted/50 py-5 text-sm text-muted-foreground [.border-t]:pt-5"
-      >
-        <p id="help-questions-label">Probeer bijvoorbeeld:</p>
-        <app-example-questions
-          labelId="help-questions-label"
-          variant="outline"
-          [questions]="[
-            'Welke vestiging heeft de meeste orders te laat geleverd?',
-            'Welke vervoerder levert het vaakst te laat?',
-          ]"
-          [isAsking]="isAsking()"
-          (questionAsked)="questionAsked.emit($event)"
-        />
-      </hlm-card-footer>
+      <div hlmCardContent class="flex flex-col gap-3 py-5">
+        <p id="help-questions-label" class="text-sm font-medium">Kies je zet:</p>
+        <ul class="grid gap-3 sm:grid-cols-2" aria-labelledby="help-questions-label">
+          @for (exampleQuestion of exampleQuestions; track exampleQuestion.question) {
+            <li
+              class="flex motion-safe:animate-in motion-safe:duration-500 motion-safe:fill-mode-backwards motion-safe:fade-in motion-safe:slide-in-from-bottom-4"
+              [class]="exampleQuestion.delayClass"
+            >
+              <button
+                hlmBtn
+                type="button"
+                variant="outline"
+                class="group h-auto w-full flex-col items-start justify-start gap-3 rounded-xl p-4 text-start font-normal whitespace-normal hover:border-foreground/30 hover:shadow-md motion-safe:hover:-translate-y-0.5"
+                [disabled]="isAsking()"
+                (click)="questionAsked.emit(exampleQuestion.question)"
+              >
+                <span class="flex w-full items-center gap-2" aria-hidden="true">
+                  <span
+                    class="flex size-9 items-center justify-center rounded-lg bg-primary text-primary-foreground"
+                  >
+                    <ng-icon [name]="exampleQuestion.groupingIconName" />
+                  </span>
+                  <span class="flex size-9 items-center justify-center rounded-lg border bg-muted">
+                    <ng-icon [name]="exampleQuestion.metricIconName" />
+                  </span>
+                  <ng-icon
+                    name="lucideArrowUpRight"
+                    class="ml-auto text-muted-foreground transition-transform motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5"
+                  />
+                </span>
+                <span class="flex flex-col gap-1">
+                  <span class="text-xs text-muted-foreground" aria-hidden="true">
+                    {{ exampleQuestion.choice }}
+                  </span>
+                  <span class="font-medium text-pretty">{{ exampleQuestion.question }}</span>
+                </span>
+              </button>
+            </li>
+          }
+        </ul>
+      </div>
     }
   </div>
 </section>

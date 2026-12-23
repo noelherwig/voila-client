@@ -1,6 +1,8 @@
 import { Component, computed, input, output } from '@angular/core';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import { lucideSparkles } from '@ng-icons/lucide';
+import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmCardImports } from '@spartan-ng/helm/card';
-import { ExampleQuestions } from '../example-questions/example-questions';
 
 /**
  * Shows an unsupported question: the question as a quote above a card. The top of the card tells
@@ -10,7 +12,8 @@ import { ExampleQuestions } from '../example-questions/example-questions';
  */
 @Component({
   selector: 'app-unsupported-question-card',
-  imports: [ExampleQuestions, HlmCardImports],
+  imports: [HlmButtonImports, HlmCardImports, NgIcon],
+  providers: [provideIcons({ lucideSparkles })],
   templateUrl: './unsupported-question-card.html',
 })
 export class UnsupportedQuestionCard {

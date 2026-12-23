@@ -88,7 +88,7 @@ const UNSUPPORTED_QUESTION_TEXT = 'Dit bestand kan deze vraag niet beantwoorden.
 const HELP_TEXT = 'Je kunt vragen stellen over te late leveringen.';
 
 /** The names of the example questions in a card of the conversation. */
-const EXAMPLE_QUESTIONS_NAME = /^(Dit kun je wel vragen:|Probeer bijvoorbeeld:)$/;
+const EXAMPLE_QUESTIONS_NAME = /^(Dit kun je wel vragen:|Kies je zet:)$/;
 
 /** The line under a waiting question. */
 const WAITING_TEXT = 'De AI-assistent kiest de berekening…';
